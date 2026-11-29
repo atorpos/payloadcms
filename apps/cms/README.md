@@ -391,13 +391,15 @@ content without logging in; drafts are only visible to logged-in users.
 | Blog page          | The texts of `/blog`                                                                                        |
 | Contact page       | The texts of `/contact` and the contact details next to the form                                            |
 | Pages              | Pages whose **Sites** include **Personal website**, at `/<slug>`, e.g. `/privacy-policy`                    |
+| App sites          | An app's own site, at `/<slug>`, e.g. `/hockolic` (see "App sites" below)                                   |
+| App pages          | The pages of an app's site, at `/<app>/<slug>`, e.g. `/hockolic/terms` and `/hockolic/launch`               |
 
 **Pages and Site settings** have no drafts (with MongoDB, Payload gives every global with drafts an index with the same
 name, so all but one of them fail to build): **Save** puts the change live, and the **Versions** tab can restore an
 earlier save. Until a page or Site settings is saved for the first time, the website keeps showing its own Markdown
 file or `theme.config.js`, so pages can move to the CMS one at a time.
 
-**Posts, projects, photos and photo albums** have drafts: **Save Draft** keeps changes private, **Publish** makes them
+**Posts, projects, app sites, app pages, photos and photo albums** have drafts: **Save Draft** keeps changes private, **Publish** makes them
 public.
 
 - **Icons** (skills, services, "Expert In" logos, project logos) must be SVG files; only those can be chosen. The
@@ -426,6 +428,39 @@ cd ~/payloadcms/apps/cms
 - Blog posts aren't copied; the website keeps showing its Markdown posts next to the CMS's.
 
 Locally, run `pnpm payload run scripts/import-personal-website.ts <website-folder> [--dry-run]` in this folder instead.
+
+### App sites
+
+An app gets a small site of its own on the personal website: **App sites** has its main page (`/hockolic`), **App
+pages** the pages under it (`/hockolic/terms`, `/hockolic/launch`). The website shows them in its `Product` and
+`AppDocument` layouts, with the App Store's Smart App Banner, structured data for search engines (MobileApplication
+with its offers, FAQPage, an Article for a story, breadcrumbs), `/sitemap-apps.xml`, and `/llms.txt` for AI assistants.
+
+| App site tab   | What it is                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Introduction   | Name, platforms, tagline, intro, icon (a square PNG) and an optional picture beside the name                 |
+| App Store      | App Store ID (the download buttons), category, OS, release date, languages, a price line, an optional banner |
+| Features       | Feature tiles with icons, screenshots, numbered steps with pictures, and a "Your data" section               |
+| Pricing & FAQ  | Plan cards (e.g. Free and Pro, one highlighted), questions and answers, and the closing download section     |
+| SEO & AI       | Search title, description and preview image, a plain summary for AI assistants, keywords                     |
+
+An **App page** belongs to an app and has a **Kind**: *Terms of Use* and *Privacy policy* show **Last updated** and a
+table of contents, *Story* shows its date and is an article for search engines. A **Menu label** puts it in the app
+site's menu, in **Order**. Its slug is unique within its app, so every app can have its own `terms`.
+
+The first version of Hockolic's site, Terms of Use and launch story is in `scripts/app-sites/hockolic/`. To add it, as
+drafts, on the app server:
+
+```bash
+cd ~/payloadcms/apps/cms
+./deploy/import-app-sites.sh --dry-run   # preview, nothing is saved
+./deploy/import-app-sites.sh
+```
+
+It lists what to fill in before publishing (the App Store ID, and in the Terms of Use your legal name, contact email,
+mailing address, privacy policy link and governing law). Fill those in under **Personal website → App sites / App
+pages**, then **Publish** the site and each page. What exists already is skipped; `--update` saves the text here as new
+drafts instead. Another app: add a folder like `hockolic/` (`site.json`, `icon.png`, `pages/*.md`).
 
 ### Posts
 
