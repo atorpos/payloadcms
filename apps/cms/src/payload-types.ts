@@ -112,21 +112,23 @@ export type LexicalNodes_8909F562 =
   | SerializedListItemNode<LexicalNodes_8909F562>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_3AC5795B".
+ * via the `definition` "LexicalNodes_B47966FF".
  */
-export type LexicalNodes_3AC5795B =
+export type LexicalNodes_B47966FF =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_3AC5795B>
+  | SerializedParagraphNode<LexicalNodes_B47966FF>
   | SerializedHorizontalRuleNode
   | SerializedUploadNode<'media'>
   | SerializedUploadNode<'personal-photos'>
-  | SerializedQuoteNode<LexicalNodes_3AC5795B>
+  | SerializedQuoteNode<LexicalNodes_B47966FF>
   | SerializedRelationshipNode<
       | 'users'
       | 'posts'
       | 'personal-projects'
+      | 'personal-apps'
+      | 'personal-app-pages'
       | 'personal-photo-albums'
       | 'flickr-photos'
       | 'pages'
@@ -157,11 +159,11 @@ export type LexicalNodes_3AC5795B =
       | 'payload-preferences'
       | 'payload-migrations'
     >
-  | SerializedAutoLinkNode<LexicalNodes_3AC5795B, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_3AC5795B, LexicalLinkFields>
-  | SerializedListNode<LexicalNodes_3AC5795B>
-  | SerializedListItemNode<LexicalNodes_3AC5795B>
-  | SerializedHeadingNode<LexicalNodes_3AC5795B>;
+  | SerializedAutoLinkNode<LexicalNodes_B47966FF, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_B47966FF, LexicalLinkFields>
+  | SerializedListNode<LexicalNodes_B47966FF>
+  | SerializedListItemNode<LexicalNodes_B47966FF>
+  | SerializedHeadingNode<LexicalNodes_B47966FF>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_3DE324E4".
@@ -185,6 +187,8 @@ export interface Config {
     media: Media;
     posts: Post;
     'personal-projects': PersonalProject;
+    'personal-apps': PersonalApp;
+    'personal-app-pages': PersonalAppPage;
     'personal-photos': PersonalPhoto;
     'personal-photo-albums': PersonalPhotoAlbum;
     'flickr-photos': FlickrPhoto;
@@ -247,6 +251,8 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     'personal-projects': PersonalProjectsSelect<false> | PersonalProjectsSelect<true>;
+    'personal-apps': PersonalAppsSelect<false> | PersonalAppsSelect<true>;
+    'personal-app-pages': PersonalAppPagesSelect<false> | PersonalAppPagesSelect<true>;
     'personal-photos': PersonalPhotosSelect<false> | PersonalPhotosSelect<true>;
     'personal-photo-albums': PersonalPhotoAlbumsSelect<false> | PersonalPhotoAlbumsSelect<true>;
     'flickr-photos': FlickrPhotosSelect<false> | FlickrPhotosSelect<true>;
@@ -597,6 +603,323 @@ export interface PersonalProject {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * An app’s own site on the website, at /<slug>. Its Terms of Use, launch story and other pages are in App pages.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "personal-apps".
+ */
+export interface PersonalApp {
+  id: string;
+  /**
+   * e.g. Hockolic
+   */
+  name: string;
+  /**
+   * Shown small above the name, e.g. iPhone · iPad · App Clip
+   */
+  platforms?: string | null;
+  /**
+   * The big sentence under the name: what the app is for, in a line or two.
+   */
+  tagline: string;
+  /**
+   * A paragraph or two under the tagline.
+   */
+  intro?: LexicalRichText<LexicalNodes_AD5CE431> | null;
+  /**
+   * The app icon, a square PNG (1024 × 1024).
+   */
+  icon?: (string | null) | Media;
+  /**
+   * Optional. Shown beside the name instead of the icon, e.g. the app on an iPhone.
+   */
+  heroImage?: (string | null) | Media;
+  /**
+   * The number in the app’s App Store link (App Store Connect → App Information → Apple ID). Without it, the page has no download buttons.
+   */
+  appStoreId?: string | null;
+  /**
+   * For search engines
+   */
+  category?:
+    | (
+        | 'SportsApplication'
+        | 'UtilitiesApplication'
+        | 'LifestyleApplication'
+        | 'EntertainmentApplication'
+        | 'HealthApplication'
+        | 'BusinessApplication'
+        | 'FinanceApplication'
+        | 'EducationalApplication'
+        | 'GameApplication'
+        | 'TravelApplication'
+      )
+    | null;
+  /**
+   * e.g. iOS 27.2 or later, iPadOS 27.2 or later
+   */
+  operatingSystem?: string | null;
+  /**
+   * When the app came out on the App Store
+   */
+  released?: string | null;
+  /**
+   * Language codes, e.g. en, fr-CA. Press Enter after each one.
+   */
+  languages?: string[] | null;
+  /**
+   * One line under the download button, e.g. Free to download. Hockolic Pro is $2.99 a month or $24.99 a year.
+   */
+  priceNote?: string | null;
+  /**
+   * Optional. A banner under the introduction, e.g. a launch offer. Leave the title empty to hide it.
+   */
+  offer?: {
+    title?: string | null;
+    /**
+     * The button text
+     */
+    label?: string | null;
+    /**
+     * e.g. /hockolic/launch
+     */
+    link?: string | null;
+    text?: string | null;
+  };
+  featuresTitle?: string | null;
+  /**
+   * Tiles of three, each with an icon, a title and a sentence or two.
+   */
+  features?:
+    | {
+        title: string;
+        symbol?:
+          | (
+              | 'check'
+              | 'chart'
+              | 'dollar'
+              | 'trade'
+              | 'bell'
+              | 'trophy'
+              | 'star'
+              | 'people'
+              | 'calendar'
+              | 'search'
+              | 'smartphone'
+              | 'watch'
+              | 'lock'
+              | 'shield'
+              | 'map'
+              | 'cloud'
+              | 'globe'
+              | 'zap'
+              | 'share'
+              | 'ticket'
+            )
+          | null;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Screenshots shown side by side, in order. Phone screenshots work best (portrait).
+   */
+  screenshots?:
+    | {
+        image: string | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  stepsTitle?: string | null;
+  /**
+   * Numbered steps, each with an optional picture.
+   */
+  steps?:
+    | {
+        title: string;
+        text: LexicalRichText<LexicalNodes_AD5CE431>;
+        image?: (string | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. What the app keeps, where, and what it shares.
+   */
+  privacy?: {
+    title?: string | null;
+    content?: LexicalRichText<LexicalNodes_AD5CE431> | null;
+  };
+  pricing?: {
+    title?: string | null;
+    intro?: string | null;
+    /**
+     * Cards side by side, e.g. the free app and the subscription.
+     */
+    plans?:
+      | {
+          /**
+           * e.g. Hockolic Pro
+           */
+          name: string;
+          /**
+           * e.g. $2.99
+           */
+          price: string;
+          /**
+           * e.g. / month
+           */
+          period?: string | null;
+          /**
+           * A second line under the price, e.g. or $24.99 a year
+           */
+          alternative?: string | null;
+          /**
+           * What it includes, one per line. Press Enter after each one.
+           */
+          features?: string[] | null;
+          /**
+           * Small text at the bottom
+           */
+          note?: string | null;
+          /**
+           * Outline this card in the accent color
+           */
+          highlighted?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Under the cards, e.g. how the subscription renews
+     */
+    footnote?: string | null;
+  };
+  faqTitle?: string | null;
+  /**
+   * Also given to search engines as a FAQ, and to AI assistants in /llms.txt. Answers are plain text.
+   */
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The closing section, with the download button again.
+   */
+  download?: {
+    title?: string | null;
+    text?: string | null;
+  };
+  /**
+   * Title and description for search engines and link previews. Empty fields use the defaults from Site settings.
+   */
+  seo?: {
+    /**
+     * The browser tab shows it in the Site settings title template, e.g. "Oskar Wong | <title>".
+     */
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Shown in link previews, e.g. on LinkedIn or X.
+     */
+    image?: (string | null) | Media;
+  };
+  /**
+   * A plain, factual summary for AI assistants and search engines: what the app is, who it’s for, what it does and what it costs. Shown in /llms.txt and the page’s structured data.
+   */
+  aiSummary?: string | null;
+  /**
+   * e.g. NHL salary cap, hockey pool. Press Enter after each one.
+   */
+  keywords?: string[] | null;
+  /**
+   * The app’s site is at /<slug>, e.g. hockolic for /hockolic.
+   */
+  slug: string;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Pages of an app’s site, at /<app>/<slug>, e.g. /hockolic/terms for the Terms of Use of Hockolic.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "personal-app-pages".
+ */
+export interface PersonalAppPage {
+  id: string;
+  title: string;
+  /**
+   * One or two sentences under the title, in search results and link previews.
+   */
+  description: string;
+  /**
+   * Optional. A wide picture above the text.
+   */
+  heroImage?: (string | null) | Media;
+  content: LexicalRichText<LexicalNodes_AD5CE431>;
+  /**
+   * Title and description for search engines and link previews. Empty fields use the defaults from Site settings.
+   */
+  seo?: {
+    /**
+     * The browser tab shows it in the Site settings title template, e.g. "Oskar Wong | <title>".
+     */
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Shown in link previews, e.g. on LinkedIn or X.
+     */
+    image?: (string | null) | Media;
+  };
+  app: string | PersonalApp;
+  /**
+   * The page is at /<app>/<slug>, e.g. terms for /hockolic/terms.
+   */
+  slug: string;
+  /**
+   * How the website presents it, and what it tells search engines.
+   */
+  kind: 'terms' | 'privacy' | 'story' | 'support' | 'page';
+  /**
+   * Shown in the app site’s menu, e.g. Terms. Empty: not in the menu.
+   */
+  menuLabel?: string | null;
+  /**
+   * Order in the menu, smallest first.
+   */
+  order?: number | null;
+  /**
+   * Shown on a story, e.g. the launch date. Empty: the day it’s first published.
+   */
+  publishedAt?: string | null;
+  /**
+   * Shown as “Last updated” at the top. Change it when the text changes.
+   */
+  effectiveDate?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * Drop in many photos at once with Bulk upload. With OPENAI_API_KEY set, empty titles, alt texts, descriptions and tags are written by AI on upload; review them before you publish.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -871,7 +1194,7 @@ export interface Profile {
    */
   headline?: string | null;
   photo?: (string | null) | Media;
-  bio?: LexicalRichText<LexicalNodes_3AC5795B> | null;
+  bio?: LexicalRichText<LexicalNodes_B47966FF> | null;
   links?:
     | {
         platform: 'github' | 'linkedin' | 'youtube' | 'x' | 'website' | 'other';
@@ -2506,6 +2829,14 @@ export interface PayloadLockedDocument {
         value: string | PersonalProject;
       } | null)
     | ({
+        relationTo: 'personal-apps';
+        value: string | PersonalApp;
+      } | null)
+    | ({
+        relationTo: 'personal-app-pages';
+        value: string | PersonalAppPage;
+      } | null)
+    | ({
         relationTo: 'personal-photos';
         value: string | PersonalPhoto;
       } | null)
@@ -2832,6 +3163,140 @@ export interface PersonalProjectsSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "personal-apps_select".
+ */
+export interface PersonalAppsSelect<T extends boolean = true> {
+  name?: T;
+  platforms?: T;
+  tagline?: T;
+  intro?: T;
+  icon?: T;
+  heroImage?: T;
+  appStoreId?: T;
+  category?: T;
+  operatingSystem?: T;
+  released?: T;
+  languages?: T;
+  priceNote?: T;
+  offer?:
+    | T
+    | {
+        title?: T;
+        label?: T;
+        link?: T;
+        text?: T;
+      };
+  featuresTitle?: T;
+  features?:
+    | T
+    | {
+        title?: T;
+        symbol?: T;
+        text?: T;
+        id?: T;
+      };
+  screenshots?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  stepsTitle?: T;
+  steps?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        image?: T;
+        id?: T;
+      };
+  privacy?:
+    | T
+    | {
+        title?: T;
+        content?: T;
+      };
+  pricing?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        plans?:
+          | T
+          | {
+              name?: T;
+              price?: T;
+              period?: T;
+              alternative?: T;
+              features?: T;
+              note?: T;
+              highlighted?: T;
+              id?: T;
+            };
+        footnote?: T;
+      };
+  faqTitle?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  download?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  aiSummary?: T;
+  keywords?: T;
+  slug?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "personal-app-pages_select".
+ */
+export interface PersonalAppPagesSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  heroImage?: T;
+  content?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  app?: T;
+  slug?: T;
+  kind?: T;
+  menuLabel?: T;
+  order?: T;
+  publishedAt?: T;
+  effectiveDate?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -5220,6 +5685,8 @@ export interface CollectionQueryWidget {
       | 'media'
       | 'posts'
       | 'personal-projects'
+      | 'personal-apps'
+      | 'personal-app-pages'
       | 'personal-photos'
       | 'personal-photo-albums'
       | 'flickr-photos'
@@ -5273,6 +5740,8 @@ export interface ActivityWidget {
           | 'media'
           | 'posts'
           | 'personal-projects'
+          | 'personal-apps'
+          | 'personal-app-pages'
           | 'personal-photos'
           | 'personal-photo-albums'
           | 'flickr-photos'

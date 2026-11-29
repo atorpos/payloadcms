@@ -4,25 +4,36 @@
  * belong to the "Personal website" site. The website reads it anonymously from the REST API
  * (README: "Personal website").
  *
- * Projects, photos and photo albums have drafts: only published ones are public. The page globals
+ * App sites (an app's own site, e.g. /hockolic) and their App pages (/hockolic/terms…) are there too.
+ *
+ * Projects, app sites and pages, photos and photo albums have drafts: only published ones are public. The page globals
  * don't (with MongoDB, every global with drafts gets an index of the same name in the shared
  * `globals` collection, so all but one fail to build): saving a page puts it live, and its Versions
  * tab can restore an earlier one.
  */
-import { PersonalPhotoAlbums } from './collections/PersonalPhotoAlbums'
-import { FlickrPhotos } from './collections/FlickrPhotos'
-import { PersonalPhotos } from './collections/PersonalPhotos'
-import { PersonalProjects } from './collections/PersonalProjects'
-import { PersonalAbout } from './globals/PersonalAbout'
-import { PersonalBlogPage } from './globals/PersonalBlogPage'
-import { PersonalContact } from './globals/PersonalContact'
-import { PersonalHome } from './globals/PersonalHome'
-import { PersonalPhotosPage } from './globals/PersonalPhotosPage'
-import { PersonalProjectsPage } from './globals/PersonalProjectsPage'
-import { PersonalServices } from './globals/PersonalServices'
-import { PersonalSettings } from './globals/PersonalSettings'
+import { PersonalAppPages } from "./collections/PersonalAppPages";
+import { PersonalApps } from "./collections/PersonalApps";
+import { PersonalPhotoAlbums } from "./collections/PersonalPhotoAlbums";
+import { FlickrPhotos } from "./collections/FlickrPhotos";
+import { PersonalPhotos } from "./collections/PersonalPhotos";
+import { PersonalProjects } from "./collections/PersonalProjects";
+import { PersonalAbout } from "./globals/PersonalAbout";
+import { PersonalBlogPage } from "./globals/PersonalBlogPage";
+import { PersonalContact } from "./globals/PersonalContact";
+import { PersonalHome } from "./globals/PersonalHome";
+import { PersonalPhotosPage } from "./globals/PersonalPhotosPage";
+import { PersonalProjectsPage } from "./globals/PersonalProjectsPage";
+import { PersonalServices } from "./globals/PersonalServices";
+import { PersonalSettings } from "./globals/PersonalSettings";
 
-export const personalCollections = [PersonalProjects, PersonalPhotos, PersonalPhotoAlbums, FlickrPhotos]
+export const personalCollections = [
+  PersonalProjects,
+  PersonalApps,
+  PersonalAppPages,
+  PersonalPhotos,
+  PersonalPhotoAlbums,
+  FlickrPhotos,
+];
 
 export const personalGlobals = [
   PersonalSettings,
@@ -33,4 +44,4 @@ export const personalGlobals = [
   PersonalPhotosPage,
   PersonalBlogPage,
   PersonalContact,
-]
+];

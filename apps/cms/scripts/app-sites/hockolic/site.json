@@ -1,0 +1,182 @@
+{
+  "name": "Hockolic",
+  "slug": "hockolic",
+  "platforms": "iPhone · iPad · App Clip",
+  "tagline": "The NHL salary cap, trades and your hockey pool, in one app.",
+  "intro": "Hockolic puts every NHL team's cap hit, cap space and contracts in your pocket, tells you the moment a trade is confirmed and what it does to each team's cap, and lets you build your own trades to see if they'd work. Your hockey pool lives there too, with standings counted from every game.",
+  "icon": {
+    "file": "icon.png",
+    "alt": "The Hockolic app icon, a blue hockey helmet"
+  },
+  "appStoreId": "",
+  "category": "SportsApplication",
+  "operatingSystem": "iOS 27.2 or later, iPadOS 27.2 or later",
+  "languages": ["en", "fr-CA"],
+  "priceNote": "Free to download. Hockolic Pro is $2.99 a month or $24.99 a year.",
+  "featuresTitle": "What it does",
+  "features": [
+    {
+      "symbol": "dollar",
+      "title": "Every team's cap",
+      "text": "Cap hit, cap space with LTIR relief, and contracts against the 50-contract limit for all 32 NHL teams, plus the draft picks each one owns."
+    },
+    {
+      "symbol": "bell",
+      "title": "Breaking trades, verified",
+      "text": "Trades appear as soon as official NHL sources confirm them, with every team's cap before and after. Turn on notifications to hear about them first."
+    },
+    {
+      "symbol": "trade",
+      "title": "Mock trades",
+      "text": "Trade players, draft picks and future considerations between two or three teams, retain salary, and see right away whether it fits under the cap."
+    },
+    {
+      "symbol": "chart",
+      "title": "Will it happen?",
+      "text": "Each team weighs what it gives and gets its own way: production, age, contract, UFA or RFA, where picks would fall, contender or rebuilding. Hockolic tells you if they'd say yes."
+    },
+    {
+      "symbol": "trophy",
+      "title": "Your hockey pool",
+      "text": "Your team and the teams you play against, with standings by fantasy points counted from every game, a code to share the league with friends, and pool trades."
+    },
+    {
+      "symbol": "people",
+      "title": "Players and stats",
+      "text": "The top forwards, defensemen and goalies, and every player's season, career, contract, draft and injuries."
+    },
+    {
+      "symbol": "ticket",
+      "title": "Game Day at the arena",
+      "text": "An App Clip for the rink: today's matchup, the two teams side by side, and your pool's players on the ice, without installing the app."
+    },
+    {
+      "symbol": "calendar",
+      "title": "A recap every morning",
+      "text": "How your favorite teams did, your favorite players' points, wins and shutouts, and your pool team's night, in the morning where you are."
+    },
+    {
+      "symbol": "shield",
+      "title": "Private by design",
+      "text": "No account needed. Mock trades and favorites stay on your iPhone. Sign in to keep your pool in your account, with Face ID, passkeys and two-step sign-in."
+    }
+  ],
+  "stepsTitle": "How it works",
+  "steps": [
+    {
+      "title": "Pick your teams",
+      "text": "Choose up to three favorite teams. Home shows each one's cap hit, cap space and how full its cap is, with the players you follow and the latest trades."
+    },
+    {
+      "title": "Build a trade",
+      "text": "Tap the trade button on any team. Add the players, picks and future considerations each team sends, and Hockolic shows every team's cap after the trade, what the NHL wouldn't allow, and whether the teams would make it."
+    },
+    {
+      "title": "Follow your pool",
+      "text": "Set up your league with your team and the teams you play against, or join a friend's with a code. The standings update from every game, by your league's scoring."
+    }
+  ],
+  "privacy": {
+    "title": "Your data",
+    "content": "- **No account needed.** Everything except keeping your pool in the cloud works without signing in.\n- **On your iPhone:** your mock trades stay on the device and aren't sent anywhere. So do your favorites, unless you turn on notifications.\n- **In your account, if you sign in:** your name, email and hockey pool, so your pool follows you to another iPhone. You can delete your account in the app at any time.\n- **Notifications are optional.** To write your morning recap, your favorite teams and players are sent to the Hockolic server with this iPhone's notification ID, and deleted there when you turn notifications off.\n- **Hockolic Pro** is paid through the App Store: Hockolic's server keeps a record of the subscription, never your payment details.\n- **Usage analytics are off** unless you turn on Share App Usage in Settings."
+  },
+  "pricing": {
+    "title": "Free and Pro",
+    "intro": "Hockolic is free to download, and the free app keeps everything above. Hockolic Pro is for when you trade a lot.",
+    "plans": [
+      {
+        "name": "Hockolic Free",
+        "price": "$0",
+        "features": [
+          "NHL statistics",
+          "Contracts and cap space",
+          "Breaking trade news",
+          "Favorite teams",
+          "Three saved mock trades, with the verdict",
+          "Your hockey pool"
+        ]
+      },
+      {
+        "name": "Hockolic Pro",
+        "price": "$2.99",
+        "period": "/ month",
+        "alternative": "or $24.99 a year",
+        "features": [
+          "Everything in Free",
+          "Unlimited mock trades",
+          "Detailed trade breakdowns: what each team gets, and why"
+        ],
+        "highlighted": true
+      }
+    ],
+    "footnote": "Prices are in US dollars; the App Store shows yours in your currency. Hockolic Pro renews automatically until you cancel it in your Apple Account settings, at least 24 hours before the period ends."
+  },
+  "faqTitle": "Questions and answers",
+  "faq": [
+    {
+      "question": "Is Hockolic free?",
+      "answer": "Yes. Hockolic is free to download, with NHL stats, every team's contracts and cap space, breaking trades, favorite teams, your hockey pool and three saved mock trades. Hockolic Pro, at $2.99 a month or $24.99 a year, adds unlimited mock trades and detailed trade breakdowns."
+    },
+    {
+      "question": "What does Hockolic Pro add?",
+      "answer": "Unlimited mock trades instead of three, and the detailed breakdown of each trade: what each team gets and gives as it would see it, and the reasons behind the verdict, such as a rental, a cheap contract or where a first-round pick would fall."
+    },
+    {
+      "question": "Where do the stats, contracts and trades come from?",
+      "answer": "Stats, rosters, standings and games come from the NHL's public data and are updated every night. Contracts and draft pick ownership are researched from public sources. A trade is shown only once an official NHL source confirms it."
+    },
+    {
+      "question": "How does Hockolic decide if a trade would happen?",
+      "answer": "Each team values what it gets and gives its own way: a player's production over this season and last, his age, his contract and whether he becomes a UFA or RFA, where draft picks would fall, and whether the team is contending or rebuilding. It's an estimate to argue over, not a prediction."
+    },
+    {
+      "question": "How are fantasy points counted?",
+      "answer": "From every game: skaters get 1 point a goal, 2 on the power play, 3 short-handed and 1 more for the game-winner, 1 an assist and 2 on a short-handed goal, plus 5 for a hat trick. Goalies get 2 a win, 5 a shutout win and 1 for a loss in overtime or the shootout."
+    },
+    {
+      "question": "Do I need an account?",
+      "answer": "No. An account only keeps your hockey pool in the cloud, so it follows you to another iPhone. You can sign in with a password, a passkey or two-step sign-in, and delete your account in the app at any time."
+    },
+    {
+      "question": "Can I share my pool with friends?",
+      "answer": "Yes. Share League gives you a code. A friend enters it in Join a Shared League and gets their own copy of the league with every team's points so far."
+    },
+    {
+      "question": "What is Game Day?",
+      "answer": "An App Clip for when you're at the arena: it opens from a link or code without installing Hockolic, and shows today's matchup, the two teams compared, and the players of your pool in the game."
+    },
+    {
+      "question": "Which devices and languages does Hockolic support?",
+      "answer": "iPhone and iPad with iOS 27.2 or iPadOS 27.2 or later, in English and French (Canada)."
+    },
+    {
+      "question": "Is Hockolic affiliated with the NHL?",
+      "answer": "No. Hockolic is an independent app. NHL and team names are trademarks of their owners and are used only to identify teams and players."
+    },
+    {
+      "question": "How do I cancel Hockolic Pro?",
+      "answer": "In your Apple Account settings, under Subscriptions, or with Manage Subscription in Hockolic's Settings. Pro stays on until the end of the period you paid for."
+    }
+  ],
+  "download": {
+    "title": "Get Hockolic",
+    "text": "Free on the App Store for iPhone and iPad."
+  },
+  "seo": {
+    "title": "Hockolic – NHL Salary Cap, Trades and Hockey Pool App for iPhone",
+    "description": "Every NHL team's cap hit, cap space and contracts, verified breaking trades, mock trades that check the cap and whether teams would agree, and your hockey pool. Free on the App Store."
+  },
+  "aiSummary": "Hockolic is an iPhone and iPad app (iOS and iPadOS 27.2 or later) for NHL fans and hockey pool players, made by an independent developer and not affiliated with the NHL. It shows every NHL team's salary cap hit, cap space (with LTIR relief), contracts and owned draft picks; reports NHL trades once official sources confirm them, with each team's cap before and after; lets users build mock trades between two or three teams with players, retained salary, draft picks and future considerations, checks them against cap and contract rules, and estimates whether the teams would agree; and keeps a fantasy hockey league (hockey pool) with standings from fantasy points counted from every game, shareable by code. It also includes player stats, a daily recap notification and Game Day, an App Clip for fans at the arena. Hockolic is free; Hockolic Pro ($2.99 a month or $24.99 a year) adds unlimited mock trades and detailed trade breakdowns. It is available in English and French (Canada).",
+  "keywords": [
+    "NHL salary cap",
+    "NHL cap space",
+    "NHL trades",
+    "mock trade",
+    "trade machine",
+    "hockey pool",
+    "fantasy hockey",
+    "NHL contracts",
+    "LTIR",
+    "hockey app"
+  ]
+}
