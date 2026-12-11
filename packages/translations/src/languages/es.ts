@@ -291,6 +291,7 @@ export const esTranslations: DefaultTranslationsObject = {
     aboutToTrashCount: 'Está a punto de mover {{count}} {{label}} a la papelera',
     accepts: 'Acepta',
     access: 'Acceso',
+    accessibilitySettings: 'Configuración de accesibilidad',
     addBelow: 'Añadir abajo',
     addFilter: 'Añadir filtro',
     adminTheme: 'Tema del admin',
@@ -301,7 +302,7 @@ export const esTranslations: DefaultTranslationsObject = {
     and: 'Y',
     anotherUser: 'Otro usuario',
     anotherUserTakenOver: 'Otro usuario ha tomado el control de la edición de este documento.',
-    apiResponse: 'Respuesta de la API',
+    apiResponse: 'Respuesta de la API, solo lectura',
     applyChanges: 'Aplicar Cambios',
     ascending: 'Ascendente',
     auto: 'Automático',
@@ -531,6 +532,7 @@ export const esTranslations: DefaultTranslationsObject = {
     selectValue: 'Seleccionar un valor',
     settings: 'Configuraciones',
     showAllLabel: 'Mostrar todos los elementos de {{label}}',
+    showHelpTooltips: 'Mostrar consejos de orientación',
     shownInTable: 'Mostrado en tabla',
     showSidebar: 'Mostrar barra lateral',
     skipToContent: 'Saltar al contenido',
@@ -591,6 +593,7 @@ export const esTranslations: DefaultTranslationsObject = {
   hierarchy: {
     folderLocation: 'Ubicación de la carpeta',
     goTo: 'Ir a "{{name}}"',
+    invalidParent: 'Elija otro documento principal. Esta selección crearía un ciclo.',
     itemsMovedTo: '{{title}} se trasladó a {{destination}}',
     itemsMovedToRoot: '{{title}} se movió a la raíz',
     moveTo: 'Mover a...',
@@ -650,12 +653,20 @@ export const esTranslations: DefaultTranslationsObject = {
     addFile: 'Añadir archivo',
     addFiles: 'Añadir archivos',
     bulkUpload: 'Subida en lotes',
+    bulkUploadFailed: 'No se pudieron cargar {{count}} {{label}}.',
+    bulkUploadPartiallySucceeded:
+      'Se cargaron {{count}} de {{total}} {{label}}. Corrige el resto y vuelve a guardar.',
+    bulkUploadPosition: '{{current}} de {{total}}',
+    bulkUploadSucceeded: 'Se cargaron {{count}} {{label}}.',
+    cancelUpload: 'Cancelar carga',
     copyLinkToFile: 'Copiar enlace al archivo',
     copyURL: 'Copiar URL',
     crop: 'Recortar',
     cropBottom: 'Controlador de recorte inferior',
     cropBottomLeft: 'Controlador de recorte inferior izquierdo',
     cropBottomRight: 'Controlador de recorte inferior derecho',
+    cropLargerThanImage:
+      'El área de recorte es más grande que la imagen. El área de recorte mide {{cropWidth}} × {{cropHeight}} píxeles y la imagen mide {{imageWidth}} × {{imageHeight}} píxeles.',
     cropLeft: 'Controlador de recorte izquierdo',
     cropRight: 'Controlador de recorte derecho',
     cropToolDescription:
@@ -667,10 +678,12 @@ export const esTranslations: DefaultTranslationsObject = {
     dragAndDrop: 'Arrastra y suelta un archivo',
     dragAndDropHere: 'o arrastra un archivo aquí',
     editImage: 'Editar imagen',
+    file: 'Archivo',
     fileName: 'Nombre del archivo',
     fileSize: 'Tamaño del archivo',
     filesToUpload: 'Archivos para subir',
     fileToUpload: 'Archivo para subir',
+    finishSaving: 'Terminar de guardar',
     focalPoint: 'Punto Focal',
     focalPointDescription:
       'Arrastra el punto focal directamente en la vista previa o ajusta los valores a continuación.',
@@ -683,14 +696,40 @@ export const esTranslations: DefaultTranslationsObject = {
     pasteFromClipboard: 'Pegar desde el portapapeles',
     pasteURL: 'Pegar URL',
     previewSizes: 'Tamaños de Vista Previa',
+    processingAndSavingFile: 'Procesando y guardando {{filename}}…',
     renameFile: 'Renombrar archivo',
     replaceFile: 'Reemplazar archivo',
+    resumingFile: 'Reanudando {{filename}}',
+    savingInBackground: 'La carga terminará en segundo plano y el documento se guardará entonces.',
     selectCollectionToBrowse: 'Selecciona una Colección para navegar',
     selectFile: 'Selecciona un archivo',
     setCropArea: 'Establecer área de recorte',
     setFocalPoint: 'Establecer punto focal',
     sizes: 'Tamaños',
     sizesFor: 'Tamaños para {{label}}',
+    transformKeyNeedsStoredOriginal_one:
+      'Ningún transformador configurado aplica esta clave durante la carga. {{owners}} genera las variantes {{mimeType}} de "{{collection}}" a petición, y el archivo original no se almacena.',
+    transformKeyNeedsStoredOriginal_other:
+      'Ningún transformador configurado aplica esta clave durante la carga. {{owners}} generan las variantes {{mimeType}} de "{{collection}}" a petición, y el archivo original no se almacena.',
+    transformKeyNotAppliedAtRequest_one:
+      'Ningún transformador configurado aplica esta clave durante la carga. {{owners}} genera las variantes {{mimeType}} de "{{collection}}" a petición, pero no aplica esta clave en el momento de la solicitud.',
+    transformKeyNotAppliedAtRequest_other:
+      'Ningún transformador configurado aplica esta clave durante la carga. {{owners}} generan las variantes {{mimeType}} de "{{collection}}" a petición, pero no aplican esta clave en el momento de la solicitud.',
+    transformKeySkippedByCompleteStage:
+      'El transformador "{{completedTransformer}}" devolvió complete, por lo que el transformador "{{skippedTransformer}}", que aplica esta clave, no se ejecutó.',
+    uploadFileMismatch: 'El archivo seleccionado no coincide con la carga interrumpida.',
+    uploadingFile: 'Cargando {{filename}}',
+    uploadingFileProgress: 'Cargando {{filename}}: {{percent}} %',
+    uploadInProgressLeaveWarning:
+      'Todavía hay una carga en curso. Si sales ahora, se interrumpirá.',
+    uploadInterrupted: 'Se interrumpió la carga de {{filename}}.',
+    uploadInterruptedWillSave:
+      'Se interrumpió la carga de {{filename}}. El documento se guardará cuando termine.',
+    uploadReadyToFinishSaving:
+      '{{filename}} terminó de cargarse. Abre el formulario para terminar de guardar.',
+    uploadSavedInBackground: 'La carga terminó y el documento se guardó.',
+    uploadStorageRejectedSegments:
+      'El almacenamiento no aceptó ningún segmento de la carga. Revisa la política CORS del bucket.',
     width: 'Ancho',
   },
   validation: {
@@ -757,9 +796,13 @@ export const esTranslations: DefaultTranslationsObject = {
     currentlyPublished: 'Actualmente Publicado',
     currentlyViewing: 'Actualmente viendo',
     currentPublishedVersion: 'Versión publicada actual',
+    deletedText: 'Texto eliminado',
     draft: 'Borrador',
     draftHasPublishedVersion: 'Borrador (tiene versión publicada)',
     draftSavedSuccessfully: 'Borrador guardado con éxito.',
+    duplicateScheduledEvent:
+      'Este evento ya está programado para esta hora. Elija otra hora o elimine el evento existente.',
+    endDeletedText: 'Fin del texto eliminado',
     lastSavedAgo: 'Guardado hace {{distance}}',
     modifiedOnly: 'Modificado solamente',
     moreVersions: 'Más versiones...',
@@ -787,6 +830,7 @@ export const esTranslations: DefaultTranslationsObject = {
     revertUnsuccessful:
       'Reversión no exitosa. No se encontró ninguna versión previamente publicada.',
     saveDraft: 'Guardar borrador',
+    scheduleAs: 'Programar como',
     scheduledSuccessfully: 'Programado con éxito.',
     schedulePublish: 'Programar publicación',
     selectLocales: 'Seleccionar idiomas a mostrar',
@@ -808,6 +852,7 @@ export const esTranslations: DefaultTranslationsObject = {
     versionCount_other: '{{count}} versiones encontradas',
     versionID: 'ID de la versión',
     versions: 'Versiones',
+    versionsCount: '{{label}}, {{count}} en total',
     viewingVersion: 'Viendo versión para {{entityLabel}} {{documentTitle}}',
     viewingVersionGlobal: 'Viendo versión para el global {{entityLabel}}',
     viewingVersions: 'Viendo versiones para {{entityLabel}} {{documentTitle}}',

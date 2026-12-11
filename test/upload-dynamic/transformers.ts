@@ -1,14 +1,24 @@
 import type { FileData, UploadTransformer } from 'payload'
-import type { TransformerWithInternalBridge } from 'payload/internal'
 import type { Sharp } from 'sharp'
 
 import { registerUploadVariants } from 'payload'
-import { uploadTransformerInternal } from 'payload/internal'
 import sharp from 'sharp'
 
-import { dynamicMediaSlug, publicCloudMediaSlug } from './shared.js'
+import {
+  dynamicMediaSlug,
+  publicCloudMediaSlug,
+  restrictedDynamicMediaSlug,
+  versionedCloudMediaSlug,
+  versionedDynamicMediaSlug,
+} from './shared.js'
 
-const dynamicCollectionSlugs = [dynamicMediaSlug, publicCloudMediaSlug]
+const dynamicCollectionSlugs = [
+  dynamicMediaSlug,
+  publicCloudMediaSlug,
+  restrictedDynamicMediaSlug,
+  versionedCloudMediaSlug,
+  versionedDynamicMediaSlug,
+]
 
 type Crop = { height: number; width: number; x: number; y: number }
 
@@ -18,9 +28,10 @@ export const requestCropCalls: { crop: Crop | null; purpose: string; variantName
 /** Inputs handed to a signing-only provider; no image bytes are needed to build its redirect. */
 export const signedImagePlans: {
   crop: Crop | null
+  document: Readonly<Record<string, unknown>>
   focalPoint: { x: number; y: number } | null
   original: FileData['original']
-  overrides: { quality: number; width: number }
+  overrides: { quality?: number; width?: number }
   preset: { width: number } | null
   variantName?: string
 }[] = []
@@ -65,11 +76,12 @@ export const requestCropTransformer: UploadTransformer = {
 
     if (req.headers.get('x-test-sign-image') === 'true') {
       const overrides = {
-        quality: Number(req.searchParams.get('q')),
-        width: Number(req.searchParams.get('w')),
+        ...(req.searchParams.has('q') && { quality: Number(req.searchParams.get('q')) }),
+        ...(req.searchParams.has('w') && { width: Number(req.searchParams.get('w')) }),
       }
 
       signedImagePlans.push({
+        document: doc,
         crop,
         focalPoint:
           (doc._transforms as { focalPoint?: { x: number; y: number } } | null)?.focalPoint ?? null,
@@ -81,8 +93,14 @@ export const requestCropTransformer: UploadTransformer = {
 
       const location = new URL(`https://images.example.test/signed/${variantName ?? 'default'}`)
 
-      location.searchParams.set('w', String(overrides.width))
-      location.searchParams.set('q', String(overrides.quality))
+      if (overrides.width !== undefined) {
+        location.searchParams.set('w', String(overrides.width))
+      }
+
+      if (overrides.quality !== undefined) {
+        location.searchParams.set('q', String(overrides.quality))
+      }
+
       location.searchParams.set('signature', 'fixture-signature')
 
       return { response: Response.redirect(location, 302), status: 'complete' }
@@ -117,7 +135,12 @@ export const requestCropTransformer: UploadTransformer = {
   // presets would be.
   init: (config) =>
     registerUploadVariants({
-      collections: { [dynamicMediaSlug]: { variants: [{ name: 'card' }] } },
+      collections: {
+        [dynamicMediaSlug]: { variants: [{ name: 'card' }] },
+        [restrictedDynamicMediaSlug]: { variants: [{ name: 'card' }] },
+        [versionedDynamicMediaSlug]: { variants: [{ name: 'card' }] },
+        [versionedCloudMediaSlug]: { variants: [{ name: 'card' }] },
+      },
       config,
       transformerSlug: 'request-crop',
     }),
@@ -128,7 +151,9 @@ export const requestCropTransformer: UploadTransformer = {
 export const uploadCropTransformer: UploadTransformer = {
   slug: 'upload-crop',
   canTransform: ({ collectionSlug, operation, req }) =>
-    collectionSlug === dynamicMediaSlug &&
+    [dynamicMediaSlug, versionedCloudMediaSlug, versionedDynamicMediaSlug].includes(
+      collectionSlug,
+    ) &&
     operation === 'upload' &&
     req.context?.isUploadCropEnabled === true
       ? { canTransform: true, handledTransformKeys: ['crop'] }
@@ -153,18 +178,33 @@ export const uploadCropTransformer: UploadTransformer = {
 }
 
 /**
- * A bridge like Sharp's that claims no keys, when a test sets `context.isUploadBridgeEnabled`. It is
+ * A plain upload stage that claims no keys, when a test sets `context.isUploadStageEnabled`. It is
  * planned for the upload, but does not run when the saved keys are applied at request time.
  */
-export const uploadBridgeTransformer: TransformerWithInternalBridge & UploadTransformer = {
-  slug: 'upload-bridge',
+export const uploadStageTransformer: UploadTransformer = {
+  slug: 'upload-stage',
   canTransform: ({ collectionSlug, operation, req }) =>
     collectionSlug === dynamicMediaSlug &&
     operation === 'upload' &&
-    req.context?.isUploadBridgeEnabled === true,
+    req.context?.isUploadStageEnabled === true,
   mimeTypes: ['image/*'],
   transformFile: () => Promise.resolve({ status: 'continue' }),
-  [uploadTransformerInternal]: {
-    prepareUpload: ({ file }) => Promise.resolve([{ fieldPath: 'filename', file }]),
-  },
+}
+
+/**
+ * Owns an `archive` size on the versioned collection for videos, and declines every request. A test
+ * points its ownership at images to check that a restore leaves out a size whose owner cannot build
+ * it, while `request-crop` still builds `card`.
+ */
+export const declinedArchiveTransformer: UploadTransformer = {
+  slug: 'declined-archive',
+  canTransform: () => false,
+  handleRequest: () => Promise.resolve({ status: 'continue' }),
+  init: (config) =>
+    registerUploadVariants({
+      collections: { [versionedDynamicMediaSlug]: { variants: [{ name: 'archive' }] } },
+      config,
+      transformerSlug: 'declined-archive',
+    }),
+  mimeTypes: ['video/*'],
 }

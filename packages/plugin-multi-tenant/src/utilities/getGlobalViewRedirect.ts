@@ -55,14 +55,15 @@ export async function getGlobalViewRedirect({
     return server.unauthorized()
   }
 
+  const hasAccessToAllTenants = userHasAccessToAllTenants(user)
   const tenantOptions = await getTenantOptions({
+    hasAccessToAllTenants,
     payload,
     tenantsArrayFieldName,
     tenantsArrayTenantFieldName,
     tenantsCollectionSlug,
     useAsTitle,
     user,
-    userHasAccessToAllTenants,
   })
   const tenant =
     tenantOptions.find(({ value }) => String(value) === String(selectedTenant))?.value ??
@@ -71,12 +72,10 @@ export async function getGlobalViewRedirect({
 
   if (tenant) {
     try {
-      const globalTenantDocQuery = await payload.find({
+      const globalTenantDoc = await payload.findOne({
         collection: collectionSlug,
         depth: 0,
-        limit: 1,
         overrideAccess: false,
-        pagination: false,
         select: {
           id: true,
         },
@@ -88,7 +87,7 @@ export async function getGlobalViewRedirect({
         },
       })
 
-      const globalTenantDocID = globalTenantDocQuery?.docs?.[0]?.id
+      const globalTenantDocID = globalTenantDoc?.id
 
       if (view === 'document') {
         // global tenant document edit view

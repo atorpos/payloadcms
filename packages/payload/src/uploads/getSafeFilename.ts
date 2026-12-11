@@ -4,6 +4,7 @@ import type { PayloadRequest } from '../types/index.js'
 
 import { docWithFilenameExists } from './docWithFilenameExists.js'
 import { fileExists } from './fileExists.js'
+import { isFilenameReservedByUploadSession } from './sessions/isFilenameReserved.js'
 
 /**
  * Increments a filename by appending or incrementing a numeric suffix.
@@ -24,7 +25,9 @@ export const incrementName = (name: string): string => {
   } else {
     const matchedName = found[1]
     const matchedNumber = found[2]
-    const incremented = Number(matchedNumber) + 1
+    // BigInt keeps suffixes above Number.MAX_SAFE_INTEGER moving, so the name always changes. The
+    // regex always captures the number when it matches.
+    const incremented = BigInt(matchedNumber!) + 1n
     incrementedName = `${matchedName}-${incremented}`
   }
   return `${incrementedName}${extension}`
@@ -46,8 +49,9 @@ type Args = {
 }
 
 /**
- * Generates a safe, unique filename by checking for conflicts in the database
- * and (when a `staticPath` is provided) the local filesystem. If a conflict
+ * Generates a safe, unique filename by checking for conflicts in the database,
+ * names reserved by unfinished upload sessions, and (when a `staticPath` is
+ * provided) the local filesystem. If a conflict
  * exists, it increments a numeric suffix until a unique name is found.
  *
  * @param args.collectionSlug - The slug of the upload collection
@@ -85,12 +89,33 @@ export async function getSafeFileName({
       prefix,
       req,
     })) ||
-    (staticPath ? await fileExists(`${staticPath}/${modifiedFilename}`) : false)
+    (staticPath ? await fileExists(`${staticPath}/${modifiedFilename}`) : false) ||
+    (await isFilenameReservedByUploadSession({ collectionSlug, filename: modifiedFilename, req }))
   ) {
     modifiedFilename = incrementName(modifiedFilename)
   }
 
   return modifiedFilename
+}
+
+/**
+ * Finds a name that `canUseName` accepts for this save, without looking in storage. Use it when
+ * storage is not checked, so that the files of one save still get different names.
+ */
+export function getUnplannedFileName({
+  canUseName,
+  desiredFilename,
+}: {
+  canUseName: (filename: string) => boolean
+  desiredFilename: string
+}): string {
+  let filename = desiredFilename
+
+  while (!canUseName(filename)) {
+    filename = incrementName(filename)
+  }
+
+  return filename
 }
 
 /** Finds a name that is free in storage and that `canUseName` accepts for this save. */
