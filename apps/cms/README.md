@@ -1,5 +1,15 @@
 # Payload CMS on EC2 (MongoDB on a separate EC2)
 
+## Development planning and agent instructions
+
+- [AGENTS.md](AGENTS.md) — permanent CMS engineering rules (in addition to the upstream root guide).
+- [CLAUDE.md](CLAUDE.md) — Claude Code entry point; launch Claude from apps/cms.
+- [ROADMAP.md](ROADMAP.md) — proposed priorities and approved work tracking.
+- [CHANGELOG.md](CHANGELOG.md) — app-specific release history.
+- [Architecture](docs/ARCHITECTURE.md) and [API guide](docs/API.md) — integration and ownership references.
+- [Feature specifications](docs/features/README.md) — reusable template for substantial changes.
+
+
 This folder is a deployable Payload app that runs **this branch's `packages/` source**. It's not
 the npm release. The Docker build compiles `payload`, `@payloadcms/next`, `ui`, `db-mongodb`,
 `richtext-lexical`, `storage-s3`, `transformer-sharp`, `translations` and `graphql` from `packages/`,
