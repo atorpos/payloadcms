@@ -2,11 +2,20 @@ import type { AdminViewServerProps } from 'payload'
 
 import React from 'react'
 
-import type { NhlPlayer, NhlTeamAdmin, NhlTeamStats, TeamCapSummary, TeamInjuries } from '../../nhl/types'
+import type {
+  NhlPlayer,
+  NhlSeason,
+  NhlTeamAdmin,
+  NhlTeamStats,
+  TeamCap,
+  TeamCapPlayer,
+  TeamCapSummary,
+  TeamInjuries,
+} from '../../nhl/types'
 
 import { TEAM_FIELD_LABELS } from '../../nhl/fields'
 import { errorMessage, hockeyApi, HockeyApiError } from '../../nhl/hockeyApi'
-import { formatMoney, optionLabel, POSITIONS, ROSTER_STATUSES } from '../../nhl/types'
+import { countsOnCap, formatDollars, formatMoney, optionLabel, POSITIONS, ROSTER_STATUSES } from '../../nhl/types'
 import { CapSummaries } from './CapSummaries'
 import { InjuriesPanel } from './InjuriesPanel'
 import { KeptNote } from './KeptNote'
@@ -23,19 +32,24 @@ export async function NhlTeamView(props: AdminViewServerProps) {
   let capSummaries: TeamCapSummary[] = []
   let standings: NhlTeamStats[] = []
   let injuries: null | TeamInjuries = null
+  let cap: null | TeamCap = null
+  let season: NhlSeason | null = null
   let error: null | string = null
 
   if (!/^[A-Z]{2,5}$/.test(abbreviation)) {
     error = `There’s no team ${abbreviation}.`
   } else {
     try {
-      ;[team, roster, capSummaries, standings, injuries] = await Promise.all([
+      ;[team, roster, capSummaries, standings, injuries, cap, season] = await Promise.all([
         hockeyApi<NhlTeamAdmin>(`/api/v1/admin/teams/${abbreviation}`),
         hockeyApi<NhlPlayer[]>(`/api/v1/teams/${abbreviation}/roster`),
         hockeyApi<TeamCapSummary[]>(`/api/v1/admin/cap-summaries?team=${abbreviation}`),
         hockeyApi<NhlTeamStats[]>(`/api/v1/teams/${abbreviation}/stats`),
         // An API from before injuries doesn't have them: the page shows without
         hockeyApi<TeamInjuries>(`/api/v1/teams/${abbreviation}/injuries`).catch(() => null),
+        // What each contract counts now; without it, the players show without
+        hockeyApi<TeamCap>(`/api/v1/teams/${abbreviation}/cap`).catch(() => null),
+        hockeyApi<NhlSeason>('/api/v1/seasons/current').catch(() => null),
       ])
     } catch (caught) {
       error =
@@ -52,6 +66,9 @@ export async function NhlTeamView(props: AdminViewServerProps) {
       </NhlPage>
     )
   }
+
+  // Each player's contract this season, as the live cap counts it
+  const capPlayers = new Map((cap?.players ?? []).map((player) => [player.playerId, player]))
 
   return (
     <NhlPage
@@ -82,7 +99,8 @@ export async function NhlTeamView(props: AdminViewServerProps) {
         <p className="nhl-data__hint">
           As last worked out from the players’ contracts and stored: the research script does it after each run, and
           the API after each injury change. Players on LTIR still count, but let the team exceed the cap by its LTIR
-          relief: “cap space with LTIR” is the room it really has.
+          relief: “cap space with LTIR” is the room it really has. A player in the minors counts for the part of his
+          cap hit above the buried amount{buriedAmount(season)}.
         </p>
         <CapSummaries abbreviation={team.abbreviation} summaries={capSummaries} />
       </section>
@@ -98,6 +116,13 @@ export async function NhlTeamView(props: AdminViewServerProps) {
           {roster.length === 1 ? '1 player' : `${roster.length} players`}, prospects included. Open one to change him
           or his stats.
         </p>
+        {cap && (
+          <p className="nhl-data__hint">
+            “Counts on the cap” is what each contract counts against the {cap.seasonLabel} cap now: all the team carries
+            of it for a player who’s up, the part above the buried amount for one in the minors, nothing for a
+            prospect.
+          </p>
+        )}
         <div className="nhl-data__table-wrap">
           <table className="nhl-data__table">
             <thead>
@@ -110,6 +135,7 @@ export async function NhlTeamView(props: AdminViewServerProps) {
                 <th>Position</th>
                 <th>Status</th>
                 <th className="nhl-data__number">Cap hit</th>
+                {cap && <th className="nhl-data__number">Counts on the cap</th>}
               </tr>
             </thead>
             <tbody>
@@ -128,6 +154,7 @@ export async function NhlTeamView(props: AdminViewServerProps) {
                   <td>{optionLabel(POSITIONS, player.position)}</td>
                   <td>{optionLabel(ROSTER_STATUSES, player.rosterStatus)}</td>
                   <td className="nhl-data__number">{formatMoney(player.capHit)}</td>
+                  {cap && <CountsOnCap player={capPlayers.get(player.id)} />}
                 </tr>
               ))}
             </tbody>
@@ -135,6 +162,23 @@ export async function NhlTeamView(props: AdminViewServerProps) {
         </div>
       </section>
     </NhlPage>
+  )
+}
+
+/** “ ($1,225,000 in 2026-27)”, when the API says */
+function buriedAmount(season: NhlSeason | null) {
+  return season?.buriedAllowance ? ` (${formatDollars(season.buriedAllowance)} in ${season.label})` : ''
+}
+
+/** What a player's contract counts against the cap now; for one in the minors, the buried part's exact amount */
+function CountsOnCap({ player }: { player?: TeamCapPlayer }) {
+  const counts = countsOnCap(player)
+  const isPartlyBuried = player !== undefined && !player.counted && counts !== null && counts > 0
+  return (
+    <td className="nhl-data__number">
+      {counts === null ? '—' : counts === 0 ? 'None' : formatMoney(counts)}
+      {isPartlyBuried && <div className="nhl-data__hint">{formatDollars(counts)} not buried</div>}
+    </td>
   )
 }
 

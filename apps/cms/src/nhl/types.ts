@@ -349,6 +349,60 @@ export type TeamCapSummary = {
   team: NhlTeamRef
 }
 
+/** One contract this season, as `GET /api/v1/teams/:team/cap` lists them */
+export type TeamCapPlayer = {
+  /**
+   * In the minors: the part of capHit above the season's buried amount, which still counts; missing from an API before
+   * buried contracts
+   */
+  buriedCapHit?: number
+  /** What the team carries: the cap hit less what other teams retained */
+  capHit: number
+  /** Whether capHit counts against the cap (not in the minors, nor for a prospect) */
+  counted: boolean
+  fullName: string
+  playerId: number
+  rosterStatus?: null | string
+}
+
+/** `GET /api/v1/teams/:team/cap`: the team's cap this season, worked out now */
+export type TeamCap = {
+  capHit: number
+  players: TeamCapPlayer[]
+  season: number
+  seasonLabel: string
+}
+
+/** `GET /api/v1/seasons/current` */
+export type NhlSeason = {
+  /** How much of a contract in the minors is buried: the minimum salary plus $375,000; missing when it isn't set */
+  buriedAllowance?: null | number
+  capLowerLimit: number
+  capUpperLimit: number
+  current: boolean
+  label: string
+  minimumSalary?: null | number
+  season: number
+}
+
+/**
+ * What a contract counts against the team's cap now: all the team carries when the player's status counts, the part
+ * above the buried amount when he's in the minors, nothing for a prospect. Null when the cap doesn't list him (no
+ * contract this season), or he's in the minors and the API doesn't say (one from before buried contracts).
+ */
+export const countsOnCap = (player?: TeamCapPlayer): null | number => {
+  if (!player) {
+    return null
+  }
+  if (player.counted) {
+    return player.capHit
+  }
+  return player.buriedCapHit ?? (player.rosterStatus === 'MINORS' ? null : 0)
+}
+
+/** e.g. $1,025,000 */
+export const formatDollars = (dollars: number) => `${dollars < 0 ? '-' : ''}$${Math.abs(dollars).toLocaleString('en-US')}`
+
 export type InjuryStatus = 'DAY_TO_DAY' | 'INJURED_RESERVE' | 'LONG_TERM_INJURED_RESERVE' | 'OUT'
 
 export const INJURY_STATUSES: { label: string; value: InjuryStatus }[] = [

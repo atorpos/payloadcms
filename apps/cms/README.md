@@ -1597,7 +1597,11 @@ API and save to it, so nothing is copied into this CMS:
 
 - **Teams** (`/admin/nhl/teams`): every team with its logo; a team's standing this season (record, points, ranks,
   streak, last ten, home and road), its name, city, conference and division, its salary cap this season and next as
-  last worked out (with a button to work it out again), and its players with their photos.
+  last worked out (with a button to work it out again), and its players with their photos, cap hits and what each
+  contract **counts on the cap** now: all of it for a player who's up, nothing for a prospect, and for a player in
+  the minors only the part above the buried amount (the league's minimum salary plus $375,000: $1,225,000 in 2026-27),
+  as the API works it out (`buriedCapHit` of `GET /api/v1/teams/{team}/cap`). An API from before buried contracts
+  shows "—" there for players in the minors.
 - **Players** (`/admin/nhl/players`): search by name, team, position and roster status; a player's photo, birthplace,
   height, weight and NHL ID (linked to NHL.com); his name, position, shoots/catches, number, birth date and country,
   team, roster status and draft; his **season stats**, which the app's top players and fantasy points come from; and
