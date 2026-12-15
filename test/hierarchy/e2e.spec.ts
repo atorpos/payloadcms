@@ -5,7 +5,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config, Organization } from './payload-types.js'
+import type { Config, Organization, Product } from './payload-types.js'
 
 import { getSelectMenu } from '../__helpers/e2e/selectInput.js'
 import { openNav } from '../__helpers/e2e/toggleNav.js'
@@ -107,6 +107,22 @@ test.describe('Hierarchy Sidebar', () => {
     }
   })
 
+  test('should show root hierarchy items when the parent parameter is empty', async () => {
+    const divisionsURL = new AdminUrlUtil(serverURL, 'divisions')
+
+    await page.goto(`${divisionsURL.list}?parent=&view=hierarchy`)
+
+    const table = page.getByRole('table')
+
+    const rootLink = table.getByRole('link', { name: 'Alpha Division', exact: true })
+    await expect(rootLink).toBeVisible()
+    await expect(rootLink.locator('.hierarchy-tables__name-icon svg')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    )
+    await expect(table.getByRole('link', { name: 'Alpha Child 1', exact: true })).toHaveCount(0)
+  })
+
   test.describe('Document layouts', () => {
     test.afterEach(async () => {
       await page.goto(organizationsURL.hierarchy)
@@ -129,6 +145,14 @@ test.describe('Hierarchy Sidebar', () => {
 
     test('should keep the grid layout across All and By Organization views and navigate from a card link', async () => {
       await page.goto(organizationsURL.hierarchy)
+
+      const acmeRowLink = page
+        .getByRole('table')
+        .getByRole('link', { name: 'Acme Corp', exact: true })
+      await expect(acmeRowLink.locator('.colored-diagram-icon')).toHaveAttribute(
+        'data-placement',
+        'table-cell',
+      )
 
       const gridPreferenceSaved = page.waitForResponse(
         (response) =>
@@ -163,7 +187,16 @@ test.describe('Hierarchy Sidebar', () => {
       await expect(page.getByRole('button', { name: 'By Organization' })).toBeDisabled()
 
       const acmeCard = page.locator('.document-card', { hasText: 'Acme Corp' })
+      const acmeIcon = acmeCard.locator(
+        '.document-card__thumbnail--empty .colored-diagram-icon svg',
+      )
 
+      await expect(acmeCard.locator('.colored-diagram-icon')).toHaveAttribute(
+        'data-placement',
+        'grid-card',
+      )
+      await expect(acmeIcon).toHaveAttribute('width', '24')
+      await expect(acmeIcon.locator('path')).toHaveCSS('fill', 'rgb(0, 191, 255)')
       await acmeCard.click()
       await expect(acmeCard).toHaveAttribute('aria-pressed', 'true')
 
@@ -348,8 +381,12 @@ test.describe('Hierarchy Sidebar', () => {
       await page.goto(organizationsURL.list)
       await openNav(page)
 
-      // Click on the Organizations tab
-      await page.getByRole('tab', { name: 'Organizations' }).click()
+      const tab = page.getByRole('tab', { name: 'Organizations' })
+      await expect(tab.locator('.colored-diagram-icon')).toHaveAttribute(
+        'data-placement',
+        'sidebar-tab',
+      )
+      await tab.click()
 
       // Should see the tree
       const tree = page.getByRole('tree')
@@ -357,6 +394,15 @@ test.describe('Hierarchy Sidebar', () => {
 
       // Should show Acme Corp from seed data
       await expect(tree.getByText('Acme Corp')).toBeVisible()
+      const treeItemIcon = tree
+        .getByRole('treeitem', { name: /Acme Corp/ })
+        .locator('.colored-diagram-icon')
+        .first()
+      await expect(treeItemIcon).toHaveAttribute('data-placement', 'sidebar-tree')
+      const icon = treeItemIcon.locator('svg')
+      await expect(icon).toHaveAttribute('width', '16')
+      await expect(icon).toHaveAttribute('aria-hidden', 'true')
+      await expect(icon.locator('path')).toHaveCSS('fill', 'rgb(0, 191, 255)')
     })
 
     test('should expand nodes to show children', async () => {
@@ -562,6 +608,51 @@ test.describe('Hierarchy Sidebar', () => {
       await page.getByRole('tab', { name: 'Organizations' }).click()
       await expect(page.getByRole('tree').getByText('Engineering Division')).toBeVisible()
     })
+  })
+
+  test('should use related collection icons in the hierarchy table and grid', async () => {
+    const foldersURL = new AdminUrlUtil(serverURL, 'folders')
+    await page.goto(foldersURL.hierarchy)
+
+    const productLink = page.getByRole('table').getByRole('link', {
+      name: 'Electronics',
+      exact: true,
+    })
+    const tableIcon = productLink.locator('.colored-diagram-icon')
+    await expect(tableIcon).toHaveAttribute('data-placement', 'table-cell')
+    await expect(productLink.locator('.hierarchy-tables__name-icon')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    )
+
+    const waitForLayoutPreference = () =>
+      page.waitForResponse(
+        (response) =>
+          response.url().includes('/api/payload-preferences/collection-folders') &&
+          response.request().method() === 'POST' &&
+          response.ok(),
+      )
+
+    const tableLayout = page.getByRole('radio', { name: 'Table' })
+    try {
+      const gridPreferenceSaved = waitForLayoutPreference()
+      await page.getByRole('radio', { name: 'Grid' }).click()
+      await gridPreferenceSaved
+      const card = page.locator('.document-card').filter({
+        has: page.getByRole('link', { name: 'Electronics', exact: true }),
+      })
+      const placeholder = card.locator('.document-card__thumbnail--empty')
+      await expect(placeholder).toHaveAttribute('aria-hidden', 'true')
+      await expect(placeholder.locator('.colored-diagram-icon')).toHaveAttribute(
+        'data-placement',
+        'grid-card',
+      )
+    } finally {
+      const tablePreferenceSaved = waitForLayoutPreference()
+      await tableLayout.click()
+      await tablePreferenceSaved
+      await expect(productLink).toBeVisible()
+    }
   })
 
   test.describe('Folder title edit action', () => {
@@ -1066,7 +1157,7 @@ test.describe('Hierarchy Sidebar', () => {
 
       const selectedFolderRow = page.locator('tr', { hasText: 'Orgs and Products' })
 
-      await selectedFolderRow.getByRole('checkbox').click()
+      await selectedFolderRow.getByRole('checkbox').check()
       await page.getByRole('button', { name: 'Move', exact: true }).click()
 
       const modal = page.locator('.hierarchy-modal')
@@ -1095,7 +1186,13 @@ test.describe('Hierarchy Sidebar', () => {
       await expect(productsFolder).toHaveAttribute('aria-disabled', 'true')
       await expect(selectedFolder).toHaveAttribute('aria-disabled', 'true')
 
-      await organizationsFolder.press('Enter')
+      await organizationsFolder.getByRole('checkbox').focus()
+      await expect(organizationsFolder.getByRole('checkbox')).not.toBeFocused()
+      const expand = organizationsFolder.getByRole('button', { name: 'Orgs Only', exact: true })
+
+      await expect(expand).toBeDisabled()
+      await expand.press('Enter')
+      await expect(expand).toHaveAttribute('aria-expanded', 'false')
       await expect(modal.locator('.hierarchy-column')).toHaveCount(1)
     })
 
@@ -1104,7 +1201,7 @@ test.describe('Hierarchy Sidebar', () => {
 
       const selectedFolderRow = page.locator('tr', { hasText: 'General' })
 
-      await selectedFolderRow.getByRole('checkbox').click()
+      await selectedFolderRow.getByRole('checkbox').check()
       await page.getByRole('button', { name: 'Move', exact: true }).click()
 
       const modal = page.locator('.hierarchy-modal')
@@ -1129,7 +1226,13 @@ test.describe('Hierarchy Sidebar', () => {
       await expect(organizationsAndProductsFolder).toHaveAttribute('aria-disabled', 'true')
       await expect(productsFolder).toHaveAttribute('aria-disabled', 'true')
 
-      await organizationsFolder.press('Enter')
+      await organizationsFolder.getByRole('checkbox').focus()
+      await expect(organizationsFolder.getByRole('checkbox')).not.toBeFocused()
+      const expand = organizationsFolder.getByRole('button', { name: 'Orgs Only', exact: true })
+
+      await expect(expand).toBeDisabled()
+      await expand.press('Enter')
+      await expect(expand).toHaveAttribute('aria-expanded', 'false')
       await expect(modal.locator('.hierarchy-column')).toHaveCount(1)
     })
 
@@ -1379,6 +1482,55 @@ test.describe('Hierarchy Sidebar', () => {
       }
     })
 
+    test('should show localized product names in the hierarchy picker', async () => {
+      const parent = await payload.create({
+        collection: 'products',
+        data: { _status: 'published', name: 'Garden supplies' },
+        locale: 'en',
+      })
+      const child = await payload.create({
+        collection: 'products',
+        data: { _status: 'published', name: 'Bandejas de semillero', parent: parent.id },
+        locale: 'es',
+      })
+
+      try {
+        await payload.update({
+          collection: 'products',
+          data: { _status: 'published', name: 'Material de jardinería' },
+          id: parent.id,
+          locale: 'es',
+        })
+
+        const list = new URL(productsURL.hierarchy)
+        list.searchParams.set('parent', String(parent.id))
+        list.searchParams.set('locale', 'es')
+        await page.goto(list.href)
+        const childRow = page.getByRole('row').filter({
+          has: page.getByRole('link', { exact: true, name: 'Bandejas de semillero' }),
+        })
+        await childRow.getByRole('checkbox').check()
+        await openMoveModalFromAssignedHierarchy({
+          button: page.getByRole('button', { exact: true, name: 'Move' }),
+          page,
+        })
+
+        const picker = page.getByRole('dialog')
+        const parentName = 'Material de jardinería'
+        await expect(picker.getByRole('checkbox', { exact: true, name: parentName })).toBeChecked()
+        await expect(picker.locator('.dialog__footer')).toContainText(parentName)
+      } finally {
+        const restoredPreference = await page.request.post(
+          `${serverURL}/api/payload-preferences/locale`,
+          { data: { value: 'en' } },
+        )
+
+        await payload.delete({ collection: 'products', id: child.id })
+        await payload.delete({ collection: 'products', id: parent.id })
+        await expect(restoredPreference).toBeOK()
+      }
+    })
+
     test('should expand column modal to show currently selected folder', async () => {
       // Navigate to the product edit page
       await page.goto(productsURL.edit(String(productWithFolder.id)))
@@ -1390,6 +1542,11 @@ test.describe('Hierarchy Sidebar', () => {
       // Wait for the button to be visible (it loads async after the document)
       const folderButton = page.getByRole('button', { name: childFolderName })
       await expect(folderButton).toBeVisible()
+      await expect(folderButton.locator('.colored-diagram-icon')).toHaveAttribute(
+        'data-placement',
+        'document-header',
+      )
+      await expect(folderButton.locator('.colored-diagram-icon svg')).toHaveAttribute('width', '24')
       await folderButton.focus()
       await folderButton.press('Enter')
 
@@ -1408,6 +1565,14 @@ test.describe('Hierarchy Sidebar', () => {
       const footer = modal.locator('.dialog__footer')
 
       await expect(footer).toContainText(childFolderName)
+      await expect(footer.locator('.colored-diagram-icon').first()).toHaveAttribute(
+        'data-placement',
+        'move-drawer',
+      )
+      await expect(footer.locator('.colored-diagram-icon svg').first()).toHaveAttribute(
+        'width',
+        '24',
+      )
       await expect(footer).toContainText('Select Folder')
       await expect(footer.getByRole('button', { name: 'Confirm' })).toBeDisabled()
 
@@ -1483,7 +1648,10 @@ test.describe('Hierarchy Sidebar', () => {
 
         const productRow = page.locator('tr', { hasText: productWithFolderName })
 
-        await productRow.locator('.hierarchy-cell__button').click()
+        const folderCell = productRow.locator('.hierarchy-cell__button')
+
+        await expect(folderCell.locator('.colored-diagram-icon svg')).toHaveAttribute('width', '24')
+        await folderCell.click()
 
         await expect(page.getByRole('menuitem', { name: 'Mover a...' })).toBeVisible()
         await expect(page.getByRole('menuitem', { name: 'Eliminar de Folder' })).toBeVisible()
@@ -1560,8 +1728,48 @@ test.describe('Hierarchy Sidebar', () => {
 
       await expect(modal.locator('.hierarchy-column')).toHaveCount(2)
 
-      await modal.locator('.hierarchy-column-item', { hasText: childFolderName }).first().click()
+      const expandButton = modal.getByRole('button', { name: childFolderName, exact: true })
 
+      const childFolderRow = expandButton.locator('..')
+      const rowBounds = await childFolderRow.evaluate((row) => ({
+        height: row.clientHeight,
+        width: row.clientWidth,
+      }))
+
+      await childFolderRow.click({ position: { x: rowBounds.width - 2, y: rowBounds.height / 2 } })
+      await expect(modal.locator('.hierarchy-column')).toHaveCount(3)
+      await expect(expandButton).toHaveAttribute('aria-expanded', 'true')
+
+      await expandButton.press('Space')
+      await expect(modal.locator('.hierarchy-column')).toHaveCount(2)
+      await expect(expandButton).toHaveAttribute('aria-expanded', 'false')
+      await expect(expandButton).toBeFocused()
+
+      const selectionControl = childFolderRow.getByRole('checkbox')
+
+      await modal.getByRole('checkbox', { name: parentFolderName, exact: true }).check()
+      await expect(selectionControl).not.toBeChecked()
+      await expandButton.press('Tab')
+      await expect(selectionControl).toBeFocused()
+      await selectionControl.press('Space')
+      await expect(selectionControl).toBeChecked()
+      await expect(expandButton).toHaveAttribute('aria-expanded', 'false')
+
+      await expandButton.press('Enter')
+      await expect(modal.locator('.hierarchy-column')).toHaveCount(3)
+      await expect(expandButton).toHaveAttribute('aria-expanded', 'true')
+
+      const parentExpandButton = modal.getByRole('button', { name: parentFolderName, exact: true })
+
+      await parentExpandButton.click()
+      await expect(modal.locator('.hierarchy-column')).toHaveCount(1)
+      await expect(parentExpandButton).toHaveAttribute('aria-expanded', 'false')
+
+      await parentExpandButton.click()
+      await expect(modal.locator('.hierarchy-column')).toHaveCount(2)
+      await expect(expandButton).toHaveAttribute('aria-expanded', 'false')
+
+      await expandButton.click()
       await expect(modal.locator('.hierarchy-column')).toHaveCount(3)
 
       await modal.getByRole('button', { name: 'Close' }).click()
@@ -1807,7 +2015,12 @@ test.describe('Hierarchy Sidebar', () => {
             .locator('.hierarchy-column-item__checkbox')
             .click()
 
-          await modal.locator('.dialog__footer').getByRole('button', { name: 'Confirm' }).dblclick()
+          const footer = modal.locator('.dialog__footer')
+          await expect(footer.locator('.colored-diagram-icon').first()).toHaveAttribute(
+            'data-placement',
+            'move-drawer',
+          )
+          await footer.getByRole('button', { name: 'Confirm' }).dblclick()
 
           await expect(modal).toBeHidden()
           await expect.poll(() => moveRequestCount).toBe(1)
@@ -1875,7 +2088,7 @@ test.describe('Hierarchy Sidebar', () => {
   test.describe('Move destination restrictions', () => {
     let allTypesFolder: { id: number | string }
     let foldersURL: AdminUrlUtil
-    let product: { id: number | string }
+    let product: Product
     let productsOnlyFolder: { id: number | string }
     let productsOnlyFolderName: string
     let productsURL: AdminUrlUtil
@@ -1993,7 +2206,9 @@ test.describe('Hierarchy Sidebar', () => {
     test('should restrict folder destinations from the list cell', async () => {
       await page.goto(productsURL.list)
 
-      const productRow = page.locator('tr', { hasText: 'List Cell Product' })
+      const productRow = page.getByRole('row').filter({
+        has: page.getByRole('link', { exact: true, name: product.name }),
+      })
       const hierarchyButton = productRow.locator('.hierarchy-cell__button')
 
       await expect(hierarchyButton).toBeVisible()
@@ -2030,7 +2245,9 @@ test.describe('Hierarchy Sidebar', () => {
 
       await page.goto(productsURL.list)
 
-      const productRow = page.locator('tr', { hasText: 'List Cell Product' })
+      const productRow = page.getByRole('row').filter({
+        has: page.getByRole('link', { exact: true, name: product.name }),
+      })
 
       await productRow.locator('.hierarchy-cell__button').click()
 
