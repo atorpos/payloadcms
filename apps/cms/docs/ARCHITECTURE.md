@@ -28,7 +28,7 @@ flowchart LR
 
 ## Code and operational boundaries
 - src/payload.config.ts registers collections/globals, Mongo adapter, custom endpoints, migrations, startup hooks, localization and storage.
-- src/access, proxy.ts and twoFactor enforce access and admin login checks; integration endpoints use separately scoped keys.
+- src/access, proxy.ts and twoFactor enforce access and admin login checks; integration endpoints use separately scoped keys. src/passkeys adds passkey (WebAuthn) sign-in, which counts as two-factor and sets the same session and two-factor cookies; adding or removing a passkey needs a two-factor verified session.
 - src/endpoints, exhibitors, nhl, hockeyAccounts and offerCodes hold domain logic and external contracts; src/hooks handles revalidation/cache notifications.
 - src/migrations contains registered data migrations; startup also initializes chat TTL indexes and market seeds. Review these on schema changes.
 - Docker builds local Payload packages into tarballs, then a standalone Next.js image. Local pnpm install uses matching canary releases unless local packages are explicitly packed. See app README before testing an upstream change.

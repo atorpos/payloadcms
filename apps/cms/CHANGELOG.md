@@ -7,6 +7,7 @@ Record app-specific user-facing, integration, schema, security and operational c
 ### Added
 - Scoped coding-agent instructions for Claude Code and Codex.
 - CMS roadmap, architecture/API guides and reusable feature specification template.
+- Passkey sign-in for the admin panel: "Sign in with a passkey" on the login screen, and passkeys added, listed and removed on /admin/2fa. A passkey sign-in counts as two-factor. It needs an https:// SERVER_URL (or http://localhost). New internal `passkeys` and `passkeyUsedChallenges` fields on users are optional and need no migration; reverting the change rolls it back, leaving password and code login as before. See docs/features/passkey-login.md.
 
 ### Changed
 - Development documentation index in the app README. No runtime, schema or deployment behavior changes.

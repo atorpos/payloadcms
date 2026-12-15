@@ -8,11 +8,13 @@ import React from 'react'
 import type { User } from '../../payload-types'
 
 import { isTwoFactorCookieValid, TWO_FACTOR_COOKIE } from '../../twoFactor/cookie'
+import { Passkeys } from '../Passkeys'
 import { TwoFactorForm } from '../TwoFactorForm'
 
 /**
  * `/admin/2fa`: set up two-factor authentication (first login), enter the code (every login), or
- * reset it (e.g. for a new phone). src/proxy.ts sends unverified sessions here.
+ * reset it (e.g. for a new phone), and, once verified, add or remove passkeys. src/proxy.ts sends
+ * unverified sessions here.
  */
 export async function TwoFactorView({ initPageResult, searchParams }: AdminViewServerProps) {
   const { req } = initPageResult
@@ -39,15 +41,18 @@ export async function TwoFactorView({ initPageResult, searchParams }: AdminViewS
   const redirectTo =
     requested.startsWith(`${adminRoute}`) && !requested.startsWith('//') ? requested : adminRoute
 
+  const mode = !stored?.twoFactorEnabled ? 'setup' : isVerified ? 'manage' : 'verify'
+
   return (
     <MinimalTemplate>
       <TwoFactorForm
         adminRoute={adminRoute}
         apiRoute={apiRoute}
         email={String(req.user.email ?? '')}
-        mode={!stored?.twoFactorEnabled ? 'setup' : isVerified ? 'manage' : 'verify'}
+        mode={mode}
         redirectTo={redirectTo}
       />
+      {mode === 'manage' && <Passkeys apiRoute={apiRoute} />}
     </MinimalTemplate>
   )
 }

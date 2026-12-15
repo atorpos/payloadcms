@@ -357,7 +357,7 @@ export interface UserAuthOperations {
 export interface User {
   id: string;
   /**
-   * Set up at the first login. To move to a new phone, use "Reset two-factor" on /admin/2fa.
+   * Set up at the first login. To move to a new phone, use "Reset two-factor" on /admin/2fa. Passkeys are added there too.
    */
   twoFactorEnabled?: boolean | null;
   twoFactorSecret?: string | null;
@@ -374,6 +374,24 @@ export interface User {
   twoFactorLastStep?: number | null;
   twoFactorFailedAttempts?: number | null;
   twoFactorLockUntil?: string | null;
+  passkeys?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  passkeyUsedChallenges?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -3016,6 +3034,8 @@ export interface UsersSelect<T extends boolean = true> {
   twoFactorLastStep?: T;
   twoFactorFailedAttempts?: T;
   twoFactorLockUntil?: T;
+  passkeys?: T;
+  passkeyUsedChallenges?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;

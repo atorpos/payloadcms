@@ -1,0 +1,37 @@
+.passkey-login {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacer-2);
+  margin-block-start: var(--spacer-3);
+}
+
+.passkey-login p {
+  margin: 0;
+}
+
+.passkey-login__or {
+  text-align: center;
+}
+
+.passkey-login .btn {
+  width: 100%;
+  margin: 0;
+}
+
+.passkey-login .btn__content {
+  justify-content: center;
+}
+
+/* Empty, it stays in the accessibility tree (so later text is announced) but takes no space */
+.passkey-login__status:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.passkey-login__error {
+  font-weight: 550;
+  color: var(--color-text-danger, #b91c1c);
+}
