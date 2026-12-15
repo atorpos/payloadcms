@@ -70,6 +70,7 @@ uses to test templates.
 | `src/collections/OfferCodes.ts`, `src/offerCodes/`, `scripts/import-offer-codes.ts` | One-time-use App Store offer codes that the personal website hands out (see "App Store offer codes") |
 | `src/timezones.ts`, `src/zonedTime.ts`     | Time zones offered for event dates, and days at midnight in a time zone                |
 | `src/proxy.ts`, `src/twoFactor/`           | Two-factor authentication for every login (see "Two-factor authentication")            |
+| `src/passkeys/`, `src/components/Passkey*` | Signing in with a passkey instead of the password and code (see "Passkeys")            |
 | `src/email/sendgrid.ts`                    | Sends emails such as "forgot password" through SendGrid (see "Email (SendGrid)")       |
 | `src/hooks/revalidateWebsite.ts`           | Tells the personal website to refresh its pages when its content changes               |
 | `Dockerfile`                               | Multi-stage build from the repo root → small standalone image                          |
@@ -1695,6 +1696,32 @@ docker run --rm mongo:8 mongosh "$(grep '^DATABASE_URL=' .env | cut -d= -f2-)" -
 
 The codes depend on the server clock. EC2 keeps it in sync by default; if codes are always rejected,
 check `timedatectl` on the app server.
+
+### Passkeys
+
+A passkey (Face ID, Touch ID, Windows Hello, a phone or a security key) signs you in with one prompt,
+without the password or the 6-digit code. It counts as two-factor because the device also checks it's
+you (PIN, fingerprint or face), and it only works on this CMS's own address, so it can't be phished.
+
+- **Add one:** sign in with the password and code, open `/admin/2fa`, optionally name the passkey (e.g.
+  "Work laptop") and press **Add a passkey**. Up to 10 per account. Each one is listed with when it
+  was added and last used.
+- **Sign in:** press **Sign in with a passkey** under the login form.
+- **Lost the device:** sign in with the password and code (or a backup code) and press **Remove** next
+  to that passkey on `/admin/2fa`.
+
+Passkeys need `SERVER_URL` to be the `https://` address you open the admin at (or
+`http://localhost` for local development). With any other `SERVER_URL` the button is hidden and the
+passkey endpoints answer `503`. A passkey belongs to the host in `SERVER_URL`: moving the CMS to
+another domain means adding passkeys again.
+
+How it works: the browser signs a one-time challenge with the passkey, and `src/passkeys` checks that
+signature with the public key saved when the passkey was added. It starts a login session as a password
+login does and sets the two-factor cookie for it (12 hours). Payload's lock after too many wrong
+passwords applies to passkey sign-ins too. Adding or removing a passkey needs a session that passed
+two-factor. Passkeys are stored on the user (`passkeys`) and can't be read through the API. The reset
+command above leaves them in place; to remove an account's passkeys as well, add `passkeys: ""` to its
+`$unset`. See [the feature spec](docs/features/passkey-login.md) for the endpoints and checks.
 
 ## Email (SendGrid)
 

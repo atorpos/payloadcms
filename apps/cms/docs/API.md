@@ -27,6 +27,9 @@ Paths include Payload's /api prefix. File names are relative to src/endpoints.
 | Hockey trade articles | GET/PUT /api/hockey/trade-articles/by-trade/:tradeId; POST same path plus /publish | hockeyTradeArticles.ts |
 | Hockey push | GET /api/hockey/push-notifications/due; POST /api/hockey/push-notifications/:id/start and /result | hockeyPushNotifications.ts |
 | Health | GET /api/health | health.ts |
+| Admin passkeys | GET /api/users/passkeys; POST .../register/options and /register/verify; DELETE .../:id (two-factor verified session); POST .../login/options and /login/verify (public) | ../passkeys/endpoints.ts |
+
+Admin passkey routes serve the admin panel only, not app or server integrations. Their contract is in the [passkey sign-in spec](features/passkey-login.md).
 
 See README for additional offer-code, website, NHL admin, reporting, organization and Flickr contracts. The Spring Boot public /api/v1 routes are separate from CMS integration routes.
 

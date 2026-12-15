@@ -185,6 +185,8 @@ export default buildConfig({
         // The Hockolic app's accounts, kept in the HockeyPoolCap API (src/components/HockeyAccounts)
         '/components/HockeyAccounts/AccountNavLinks#AccountNavLinks',
       ],
+      // "Sign in with a passkey" under the login form (src/passkeys)
+      afterLogin: ['/components/PasskeyLogin#PasskeyLogin'],
       views: {
         // The app's accounts: read and changed through the HockeyPoolCap API's /api/v1/admin/users endpoints
         // (src/endpoints/hockeyAccounts.ts); nothing about them is stored here
@@ -241,7 +243,7 @@ export default buildConfig({
           exact: true,
           path: '/nhl/trades',
         },
-        // Two-factor setup and login check, see src/proxy.ts
+        // Two-factor setup and login check, see src/proxy.ts; passkeys are managed here too
         twoFactor: {
           Component: '/components/TwoFactorView#TwoFactorView',
           exact: true,

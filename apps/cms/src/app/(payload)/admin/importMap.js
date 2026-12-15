@@ -31,6 +31,7 @@ import { RelationshipFeatureClient as RelationshipFeatureClient_e70f5e05f09f93e0
 import { OfferCodeSummary as OfferCodeSummary_9b521fbbaf6887e1392ca7ce58bf9dcd } from '../../../components/OfferCodeSummary'
 import { LLMInstructionsDescription as LLMInstructionsDescription_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { LLMInstructionsCell as LLMInstructionsCell_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
+import { PasskeyLogin as PasskeyLogin_16531a234f3f7ff4fe7cbdb09b0015f7 } from '../../../components/PasskeyLogin'
 import { NhlNavLinks as NhlNavLinks_f23b31150373cc8526a40f7b043bb318 } from '../../../components/NhlData/NhlNavLinks'
 import { AccountNavLinks as AccountNavLinks_e9210f805669dd91d920a56e7eaf3cd6 } from '../../../components/HockeyAccounts/AccountNavLinks'
 import { HockeyAccountView as HockeyAccountView_2d037f13b23f9ebf128f33083d6b1517 } from '../../../components/HockeyAccounts/HockeyAccountView'
@@ -89,6 +90,7 @@ export const importMap = {
   "/components/OfferCodeSummary#OfferCodeSummary": OfferCodeSummary_9b521fbbaf6887e1392ca7ce58bf9dcd,
   "@payloadcms/ui#LLMInstructionsDescription": LLMInstructionsDescription_3817bf644402e67bfe6577f60ef982de,
   "@payloadcms/ui/rsc#LLMInstructionsCell": LLMInstructionsCell_ab83ff7e88da8d3530831f296ec4756a,
+  "/components/PasskeyLogin#PasskeyLogin": PasskeyLogin_16531a234f3f7ff4fe7cbdb09b0015f7,
   "/components/NhlData/NhlNavLinks#NhlNavLinks": NhlNavLinks_f23b31150373cc8526a40f7b043bb318,
   "/components/HockeyAccounts/AccountNavLinks#AccountNavLinks": AccountNavLinks_e9210f805669dd91d920a56e7eaf3cd6,
   "/components/HockeyAccounts/HockeyAccountView#HockeyAccountView": HockeyAccountView_2d037f13b23f9ebf128f33083d6b1517,

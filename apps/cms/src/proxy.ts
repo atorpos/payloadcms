@@ -50,10 +50,14 @@ export const config = {
   matcher: ['/admin/:path*', '/api/:path*'],
 }
 
-/** What a logged-in session may use before its code is entered: logging in or out, and the 2FA page */
+/**
+ * What a logged-in session may use before its code is entered: logging in or out (with a password
+ * or a passkey), and the 2FA page. Adding or removing passkeys is not on the list: it needs a
+ * verified session.
+ */
 const ALLOWED_UNVERIFIED = [
   /^\/admin\/(?:2fa|create-first-user|forgot|login|logout|logout-inactivity|reset)(?:\/|$)/,
-  /^\/api\/users\/(?:2fa|first-register|forgot-password|login|logout|me|refresh-token|reset-password)(?:\/|$)/,
+  /^\/api\/users\/(?:2fa|first-register|forgot-password|login|logout|me|passkeys\/login|refresh-token|reset-password)(?:\/|$)/,
   /^\/api\/health$/,
 ]
 

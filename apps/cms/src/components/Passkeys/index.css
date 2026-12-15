@@ -1,0 +1,74 @@
+.passkeys {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacer-3);
+  padding-block-start: var(--spacer-4);
+  margin-block-start: var(--spacer-4);
+  border-block-start: var(--stroke-width-small, 1px) solid var(--color-border, currentColor);
+}
+
+.passkeys h2 {
+  margin: 0;
+  font-size: var(--text-heading-medium-font-size, 1.25rem);
+}
+
+.passkeys p {
+  margin: 0;
+}
+
+.passkeys__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacer-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.passkeys__item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacer-2);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacer-2) var(--spacer-2-5);
+  border: var(--stroke-width-small, 1px) solid var(--color-border, currentColor);
+  border-radius: var(--radius-medium);
+}
+
+.passkeys__item .btn {
+  margin: 0;
+}
+
+.passkeys__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacer-2);
+}
+
+.passkeys__form input {
+  padding: var(--spacer-2) var(--spacer-2-5);
+  color: var(--color-text, inherit);
+  background: var(--color-bg, transparent);
+  border: var(--stroke-width-small, 1px) solid var(--color-border, currentColor);
+  border-radius: var(--radius-medium);
+}
+
+.passkeys__form .btn {
+  align-self: flex-start;
+  margin: 0;
+}
+
+/* Empty, it stays in the accessibility tree (so later text is announced) but takes no space */
+.passkeys__status:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.passkeys__error {
+  font-weight: 550;
+  color: var(--color-text-danger, #b91c1c);
+}

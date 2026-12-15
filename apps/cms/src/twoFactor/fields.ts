@@ -1,7 +1,7 @@
 import type { Field } from 'payload'
 
 /** Server-only state: never readable or writable through the REST/GraphQL API or the admin panel */
-const internalField = (field: Field): Field =>
+export const internalField = (field: Field): Field =>
   ({
     ...field,
     access: {
@@ -28,7 +28,7 @@ export const twoFactorFields: Field[] = [
     },
     admin: {
       description:
-        'Set up at the first login. To move to a new phone, use "Reset two-factor" on /admin/2fa.',
+        'Set up at the first login. To move to a new phone, use "Reset two-factor" on /admin/2fa. Passkeys are added there too.',
       position: 'sidebar',
       readOnly: true,
     },
