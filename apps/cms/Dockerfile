@@ -1,15 +1,15 @@
 # syntax=docker/dockerfile:1.7
 #
-# Production image for the Payload CMS app, built from THIS branch's packages/ sources.
+# Production image for the Payload CMS app. Payload and every other dependency come from npm, at
+# the exact versions in pnpm-lock.yaml.
 #
-# The build context must be the repository root:
-#   docker build -f apps/cms/Dockerfile -t payload-cms .
+#   docker build -t payload-cms .
 # (docker-compose.yml in this folder already does that.)
 #
 # Stages:
-#   packages - install the monorepo, build the Payload packages, pack them into tarballs
-#   builder  - install the app against those tarballs and run `payload build` (next build)
-#   runner   - minimal runtime with only the Next.js standalone output
+#   builder - install the dependencies and run `payload build` (next build). The deploy/import-*.sh
+#             tools also run scripts in this stage, since it has the Payload CLI.
+#   runner  - minimal runtime with only the Next.js standalone output
 
 ARG NODE_IMAGE=node:24-slim
 ARG PNPM_VERSION=11.9.0
@@ -19,56 +19,18 @@ ARG PNPM_VERSION
 RUN npm install -g pnpm@${PNPM_VERSION}
 ENV CI=true \
     DO_NOT_TRACK=1 \
-    HUSKY=0 \
-    NEXT_TELEMETRY_DISABLED=1 \
-    TURBO_TELEMETRY_DISABLED=1
-
-# -----------------------------------------------------------------------------
-FROM base AS packages
-WORKDIR /repo
-
-# Copy only what building the packages needs, so editing the app (apps/cms/src)
-# does not invalidate this stage and the slow package build stays cached.
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.base.json tsconfig.json .swcrc ./
-COPY packages ./packages
-COPY tools ./tools
-COPY apps/cms/pnpm-workspace.yaml ./apps/cms/
-COPY apps/cms/scripts ./apps/cms/scripts
-
-# Only install what the Payload packages below (and the root build tooling) need.
-# --ignore-scripts skips the root `prepare` hook and test-only postinstalls.
-RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
-    pnpm install --frozen-lockfile --ignore-scripts --store-dir /pnpm/store \
-      --filter payload-monorepo \
-      --filter "payload..." \
-      --filter "@payloadcms/db-mongodb..." \
-      --filter "@payloadcms/next..." \
-      --filter "@payloadcms/richtext-lexical..." \
-      --filter "@payloadcms/storage-s3..." \
-      --filter "@payloadcms/transformer-sharp..."
-
-RUN NODE_OPTIONS="--max-old-space-size=6144" pnpm turbo build \
-      --filter payload \
-      --filter @payloadcms/db-mongodb \
-      --filter @payloadcms/next \
-      --filter @payloadcms/richtext-lexical \
-      --filter @payloadcms/storage-s3 \
-      --filter @payloadcms/transformer-sharp \
-      --output-logs=errors-only
-
-# Writes apps/cms/local-packages/*.tgz and the matching overrides in apps/cms/pnpm-workspace.yaml
-RUN node apps/cms/scripts/pack-local-packages.mjs
+    NEXT_TELEMETRY_DISABLED=1
 
 # -----------------------------------------------------------------------------
 FROM base AS builder
 WORKDIR /app
-COPY apps/cms ./
-COPY --from=packages /repo/apps/cms/local-packages ./local-packages
-COPY --from=packages /repo/apps/cms/pnpm-workspace.yaml ./pnpm-workspace.yaml
 
+# The dependencies first, so a change to the app's code reuses the installed ones from the cache
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
-    pnpm install --no-frozen-lockfile --store-dir /pnpm/store
+    pnpm install --frozen-lockfile --store-dir /pnpm/store
 
+COPY . .
 RUN pnpm run build
 
 # -----------------------------------------------------------------------------

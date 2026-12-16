@@ -2,19 +2,16 @@
 
 ## Development planning and agent instructions
 
-- [AGENTS.md](AGENTS.md) — permanent CMS engineering rules (in addition to the upstream root guide).
-- [CLAUDE.md](CLAUDE.md) — Claude Code entry point; launch Claude from apps/cms.
+- [AGENTS.md](AGENTS.md) — permanent CMS engineering rules.
+- [CLAUDE.md](CLAUDE.md) — Claude Code entry point.
 - [ROADMAP.md](ROADMAP.md) — proposed priorities and approved work tracking.
 - [CHANGELOG.md](CHANGELOG.md) — app-specific release history.
 - [Architecture](docs/ARCHITECTURE.md) and [API guide](docs/API.md) — integration and ownership references.
 - [Feature specifications](docs/features/README.md) — reusable template for substantial changes.
 
 
-This folder is a deployable Payload app that runs **this branch's `packages/` source**. It's not
-the npm release. The Docker build compiles `payload`, `@payloadcms/next`, `ui`, `db-mongodb`,
-`richtext-lexical`, `storage-s3`, `transformer-sharp`, `translations` and `graphql` from `packages/`,
-packs them into tarballs and installs the app against them. This is the same approach Payload's CI
-uses to test templates.
+A deployable Payload app. Payload comes from npm, at the exact versions pinned in `package.json`
+and `pnpm-lock.yaml` (see "Updating Payload").
 
 ```
                  Internet
@@ -89,7 +86,6 @@ uses to test templates.
 | `deploy/import-legal-pages.sh`             | Adds the Privacy Policy and Terms of Use on the server                                 |
 | `deploy/import-offer-codes.sh`             | Adds App Store offer codes from Apple's CSV on the server                              |
 | `deploy/mongodb/create-payload-user.js`    | Creates the MongoDB user for Payload (run on the DB EC2)                               |
-| `scripts/pack-local-packages.mjs`          | Packs `packages/*` into tarballs for the app (used by the Dockerfile)                  |
 
 ---
 
@@ -153,19 +149,19 @@ The user only gets `readWrite` on the `payload` database.
 Works on **Amazon Linux 2023** and **Ubuntu 22.04/24.04**, x86_64 or ARM (Graviton):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/atorpos/payloadcms/op-uat-mongodb/apps/cms/deploy/setup-app-server.sh -o setup.sh
+curl -fsSL https://raw.githubusercontent.com/atorpos/payload-cms/main/deploy/setup-app-server.sh -o setup.sh
 sudo bash setup.sh                      # or: sudo bash setup.sh <repo-url> <branch>
 exit                                    # log out and back in so docker works without sudo
 ```
 
 It installs Docker (with Compose and Buildx), git and 8 GB of swap, then clones the repo to
-`~/payloadcms` and creates `apps/cms/.env` from the example. If the repo is private, clone it
-yourself first with a deploy key or token; the script skips cloning when `~/payloadcms` exists.
+`~/payload-cms` and creates `.env` from the example. If the repo is private, clone it yourself
+first with a deploy key or token; the script skips cloning when `~/payload-cms` exists.
 
 ## 4. Configure `.env`
 
 ```bash
-cd ~/payloadcms/apps/cms
+cd ~/payload-cms
 nano .env
 ```
 
@@ -200,9 +196,9 @@ Then verify the connection:
 ./deploy/deploy.sh
 ```
 
-The first build takes about 5–10 minutes (it compiles the Payload packages). Later builds reuse
-Docker's cache: when only the app changes (e.g. `apps/cms/src`), the package build is skipped and a
-redeploy takes a minute or two. Changes under `packages/` rebuild the packages. When the script
+The first build takes about 5–10 minutes. Later builds reuse Docker's cache: when only the app's
+code changes (e.g. `src`), the installed dependencies are reused, and a change to
+`package.json` or `pnpm-lock.yaml` reinstalls them. When the script
 prints `CMS is healthy`, open `SERVER_URL/admin` and create the first admin user.
 
 ## 6. Domain + HTTPS
@@ -217,7 +213,7 @@ With an `https://` `SERVER_URL`, the auth cookie is marked `Secure` automaticall
 ## Day-to-day operations
 
 ```bash
-cd ~/payloadcms/apps/cms
+cd ~/payload-cms
 ./deploy/deploy.sh --pull          # update to the latest commit of the branch and redeploy
 docker compose ps                  # status (cms should be "healthy")
 docker compose logs -f cms         # application logs
@@ -349,7 +345,7 @@ in `.env`.
 ### c) Configure and redeploy
 
 ```bash
-# apps/cms/.env
+# .env
 S3_BUCKET=your-bucket
 S3_REGION=ap-southeast-1
 S3_PREFIX=media
@@ -426,7 +422,7 @@ public.
 projects are published. On the app server:
 
 ```bash
-cd ~/payloadcms/apps/cms
+cd ~/payload-cms
 ./deploy/import-personal-website.sh https://github.com/atorpos/personalwebsite --dry-run   # preview, nothing is saved
 ./deploy/import-personal-website.sh https://github.com/atorpos/personalwebsite
 ```
@@ -463,7 +459,7 @@ The first version of Hockolic's site, Terms of Use and launch story is in `scrip
 drafts, on the app server:
 
 ```bash
-cd ~/payloadcms/apps/cms
+cd ~/payload-cms
 ./deploy/import-app-sites.sh --dry-run   # preview, nothing is saved
 ./deploy/import-app-sites.sh
 ```
@@ -582,7 +578,7 @@ import it there; **never commit it**, since every code in it is a free unlock.
 ```bash
 scp OfferCodeOneTimeUseCodes_*.csv <user>@<app-server>:~/offer-codes.csv
 
-cd ~/payloadcms/apps/cms
+cd ~/payload-cms
 ./deploy/import-offer-codes.sh ~/offer-codes.csv --dry-run                         # checks every line, saves nothing
 ./deploy/import-offer-codes.sh ~/offer-codes.csv --batch "Launch, November 2026"   # imports
 rm ~/offer-codes.csv
@@ -683,7 +679,7 @@ that is live, since its website or app sends it; the label can change freely.
 Either open each one and choose its sites, or assign them all to one site at once from the app server:
 
 ```bash
-cd ~/payloadcms/apps/cms
+cd ~/payload-cms
 docker run --rm mongo:8 mongosh "$(grep '^DATABASE_URL=' .env | cut -d= -f2-)" --quiet --eval '
   db.pages.updateMany({ sites: { $exists: false } }, { $set: { sites: ["personal"] } });
   db.getCollection("_pages_versions").updateMany(
@@ -698,7 +694,7 @@ all sites, so a second site's page with the same slug fails to save ("The follow
 right index:
 
 ```bash
-cd ~/payloadcms/apps/cms
+cd ~/payload-cms
 docker run --rm mongo:8 mongosh "$(grep '^DATABASE_URL=' .env | cut -d= -f2-)" --quiet --eval '
   db.pages.dropIndex("slug_1")'
 docker compose restart cms
@@ -791,7 +787,7 @@ small labels, like the main button's text, are the website's interface texts (`a
 Traditional Chinese, and `banner.jpg`. On the app server:
 
 ```bash
-cd ~/payloadcms/apps/cms
+cd ~/payload-cms
 ./deploy/import-app-page.sh --dry-run   # only show what would happen
 ./deploy/import-app-page.sh
 ```
@@ -807,7 +803,7 @@ the one in `scripts/app-page/` (the banner stays). Then add the TestFlight link 
 3. **Copy the website's content into the CMS**, on the app server:
 
    ```bash
-   cd ~/payloadcms/apps/cms
+   cd ~/payload-cms
    ./deploy/import-vigor.sh https://www.example.com --dry-run   # preview, nothing is saved
    ./deploy/import-vigor.sh https://www.example.com
    ```
@@ -1022,7 +1018,7 @@ documents to events.
 2. **Preview** on the app server. Nothing is saved; every event is listed with its dates, city and time zone:
 
    ```bash
-   cd ~/payloadcms/apps/cms
+   cd ~/payload-cms
    ./deploy/import-events.sh ~/exhibitions.json --dry-run
    ```
 
@@ -1314,7 +1310,7 @@ silver, platinum and copper (Oct 2016 – Sep 2026), and the U.S. EIA's daily Br
 found, so its chart starts with API Ninjas. Import them after deploying this version:
 
 ```bash
-cd ~/payloadcms/apps/cms
+cd ~/payload-cms
 ./deploy/import-market-history.sh --dry-run   # only show what would happen
 ./deploy/import-market-history.sh             # about a minute for ~3,000 prices
 ```
@@ -1424,7 +1420,7 @@ one under **Pages**, replace every `[ADD CONTACT EMAIL]` and `[ADD STATE]` (the 
 terms), and press **Publish**:
 
 ```bash
-cd ~/payloadcms/apps/cms
+cd ~/payload-cms
 ./deploy/import-legal-pages.sh --dry-run   # only show what would happen
 ./deploy/import-legal-pages.sh
 ```
@@ -1689,7 +1685,7 @@ website reading published posts, are not affected. The authenticator secret is s
 again at the next login:
 
 ```bash
-cd ~/payloadcms/apps/cms
+cd ~/payload-cms
 docker run --rm mongo:8 mongosh "$(grep '^DATABASE_URL=' .env | cut -d= -f2-)" --quiet --eval '
   db.users.updateOne({ email: "you@example.com" }, {
     $set: { twoFactorEnabled: false },
@@ -1783,7 +1779,7 @@ installed on the laptop:
 1. Install Docker Desktop (Mac, Windows) or Docker Engine (Linux). In Docker Desktop, give it at least
    **8 GB of memory** (Settings → Resources): building the admin panel needs about 6 GB. On Windows, run
    the scripts in WSL.
-2. In `apps/cms/.env` (no need to copy `.env.example`):
+2. In `.env` (no need to copy `.env.example`):
 
    ```bash
    DATABASE_URL=mongodb://host.docker.internal:27017/payload
@@ -1828,15 +1824,11 @@ each other through `host.docker.internal`:
 ## Local development
 
 ```bash
-cd apps/cms
 cp .env.example .env               # DATABASE_URL=mongodb://127.0.0.1/payload, SERVER_URL=http://localhost:3000
-pnpm install                       # installs the published payload@canary matching this branch's version
+pnpm install                       # Node 24.15+ and pnpm 11 (`corepack enable` picks the version in package.json)
 pnpm dev                           # http://localhost:3000/admin
 ```
 
-To run against this branch's packages locally instead, build them from the repo root
-(`pnpm build:core`), run `node apps/cms/scripts/pack-local-packages.mjs`, then `pnpm install`
-in `apps/cms`. That rewrites `apps/cms/pnpm-workspace.yaml`, so don't commit that change.
 After changing collections or fields, run `pnpm generate:types` and `pnpm generate:importmap`.
 
 Test the production image locally:
@@ -1845,9 +1837,23 @@ Test the production image locally:
 docker compose build && docker compose up
 ```
 
-## Keeping the branch up to date with upstream Payload
+## Updating Payload
 
-Everything here lives in `apps/cms` and nothing outside it was modified, so merging upstream
-`main` into this branch won't conflict with it. After a merge that bumps the version, update
-the `4.0.0-canary.*` versions in `apps/cms/package.json` (only used for local `pnpm install`;
-the Docker build always uses the packages from the branch). Then redeploy.
+Payload comes from npm. `payload` and every `@payloadcms/*` package must have the same version.
+
+1. Pick a version: `npm view payload dist-tags` (`beta` for releases, `canary` for daily builds of
+   Payload's `main`). Read its release notes for breaking changes.
+2. Set that version for all of them in `package.json`, then:
+
+   ```bash
+   pnpm install                    # updates pnpm-lock.yaml
+   pnpm generate:types && pnpm generate:importmap
+   pnpm test && pnpm exec tsc --noEmit
+   docker compose build            # the production image builds
+   ```
+
+3. Commit `package.json`, `pnpm-lock.yaml` and the regenerated files together, try it on UAT, then
+   deploy with `./deploy/deploy.sh --pull`.
+
+To fix a bug in Payload before a release has it, use `pnpm patch <package>@<version>`, commit the
+patch, and remove it once a release includes the fix.

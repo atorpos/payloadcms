@@ -4,14 +4,14 @@
 #   cp .env.example .env         # then fill in the values
 #   ./deploy/deploy.sh           # builds the image and (re)starts everything
 #
-# The image is built from the repository root so it can compile this branch's packages/.
+# Keep the project name: Docker names the volumes after it (payload-cms_media, payload-cms_caddy_data),
+# so the uploads and TLS certificates stay the same wherever this repository is checked out.
 name: payload-cms
 
 services:
   cms:
     build:
-      context: ../..
-      dockerfile: apps/cms/Dockerfile
+      context: .
     image: ${CMS_IMAGE:-payload-cms:latest}
     restart: unless-stopped
     env_file: .env

@@ -2,10 +2,10 @@
 # Copies the old Vigor website's products into the CMS as drafts, with their photos, to check them
 # in the admin panel before publishing (README: "Products from the old website").
 #
-#   apps/cms/deploy/import-legacy-catalog.sh ~/old_vgems --dry-run            # only show what would happen
-#   apps/cms/deploy/import-legacy-catalog.sh ~/old_vgems                      # import
-#   apps/cms/deploy/import-legacy-catalog.sh ~/old_vgems --only-legit         # only products marked "legit": true
-#   apps/cms/deploy/import-legacy-catalog.sh ~/old_vgems --hint=likely,check  # only products with these hints
+#   deploy/import-legacy-catalog.sh ~/old_vgems --dry-run            # only show what would happen
+#   deploy/import-legacy-catalog.sh ~/old_vgems                      # import
+#   deploy/import-legacy-catalog.sh ~/old_vgems --only-legit         # only products marked "legit": true
+#   deploy/import-legacy-catalog.sh ~/old_vgems --hint=likely,check  # only products with these hints
 #
 # ~/old_vgems is a checkout of atorpos/old_vgems with export/legacy-catalog.json. More options in
 # scripts/import-legacy-catalog.ts. Runs that script in the image's build stage, like import-vigor.sh,
@@ -50,7 +50,7 @@ media_volume=payload-cms_media
 trap 'docker image rm "$image" >/dev/null 2>&1 || true' EXIT
 
 echo "==> Preparing the import tool (takes ~5-10 minutes if the code changed since the last deploy)"
-docker build --quiet --file Dockerfile --target builder --tag "$image" ../.. >/dev/null
+docker build --quiet --file Dockerfile --target builder --tag "$image" . >/dev/null
 
 docker run --rm --network host --add-host host.docker.internal:host-gateway \
   "${env_args[@]}" \

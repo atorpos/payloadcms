@@ -2,9 +2,9 @@
 # Copies the Vigor website's content, in every language and with its images, into the CMS
 # (README: "Vigor website").
 #
-#   apps/cms/deploy/import-vigor.sh https://www.example.com --dry-run     # only show what would happen
-#   apps/cms/deploy/import-vigor.sh https://www.example.com               # import
-#   apps/cms/deploy/import-vigor.sh https://www.example.com --no-images   # import without images
+#   deploy/import-vigor.sh https://www.example.com --dry-run     # only show what would happen
+#   deploy/import-vigor.sh https://www.example.com               # import
+#   deploy/import-vigor.sh https://www.example.com --no-images   # import without images
 #
 # Runs scripts/import-vigor.ts in the image's build stage, which has the Payload CLI (the running
 # container only has the compiled server). Right after a deploy, that stage comes from the build cache.
@@ -43,7 +43,7 @@ media_volume=payload-cms_media
 trap 'docker image rm "$image" >/dev/null 2>&1 || true' EXIT
 
 echo "==> Preparing the import tool (takes ~5-10 minutes if the code changed since the last deploy)"
-docker build --quiet --file Dockerfile --target builder --tag "$image" ../.. >/dev/null
+docker build --quiet --file Dockerfile --target builder --tag "$image" . >/dev/null
 
 docker run --rm --network host --add-host host.docker.internal:host-gateway \
   "${env_args[@]}" \

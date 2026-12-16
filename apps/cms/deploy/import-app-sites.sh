@@ -3,9 +3,9 @@
 # (Personal website → App sites, at /<app>) with its icon, and its pages (App pages, at
 # /<app>/<page>), e.g. Hockolic's site, Terms of Use and launch story (README: "App sites").
 #
-#   apps/cms/deploy/import-app-sites.sh --dry-run   # only show what would happen
-#   apps/cms/deploy/import-app-sites.sh             # import
-#   apps/cms/deploy/import-app-sites.sh --update    # replace the text of what exists, as new drafts
+#   deploy/import-app-sites.sh --dry-run   # only show what would happen
+#   deploy/import-app-sites.sh             # import
+#   deploy/import-app-sites.sh --update    # replace the text of what exists, as new drafts
 #
 # Runs scripts/import-app-sites.ts in the image's build stage, which has the Payload CLI (the running
 # container only has the compiled server). Right after a deploy, that stage comes from the build
@@ -36,7 +36,7 @@ media_volume=payload-cms_media
 trap 'docker image rm "$image" >/dev/null 2>&1 || true' EXIT
 
 echo "==> Preparing the import tool (takes ~5-10 minutes if the code changed since the last deploy)"
-docker build --quiet --file Dockerfile --target builder --tag "$image" ../.. >/dev/null
+docker build --quiet --file Dockerfile --target builder --tag "$image" . >/dev/null
 
 docker run --rm --network host \
   "${env_args[@]}" \

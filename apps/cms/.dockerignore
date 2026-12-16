@@ -1,0 +1,13 @@
+# Keeps the build context to the sources the image needs, and secrets out of it
+**/node_modules
+.next
+**/*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.git
+.github
+.claude
+.agents
+media
+local-packages

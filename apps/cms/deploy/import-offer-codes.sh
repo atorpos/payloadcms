@@ -2,9 +2,9 @@
 # Adds one-time-use App Store offer codes from App Store Connect's CSV to Offer codes, as available
 # (README: "App Store offer codes").
 #
-#   apps/cms/deploy/import-offer-codes.sh ~/codes.csv --dry-run                         # only check the file
-#   apps/cms/deploy/import-offer-codes.sh ~/codes.csv --batch "Launch, November 2026"   # import
-#   apps/cms/deploy/import-offer-codes.sh ~/codes.csv --expires 2027-05-24              # with their expiry date
+#   deploy/import-offer-codes.sh ~/codes.csv --dry-run                         # only check the file
+#   deploy/import-offer-codes.sh ~/codes.csv --batch "Launch, November 2026"   # import
+#   deploy/import-offer-codes.sh ~/codes.csv --expires 2027-05-24              # with their expiry date
 #
 # Codes already in the CMS are skipped, so running it again is safe. Delete the CSV from the server
 # afterwards: every code in it is a free unlock.
@@ -40,7 +40,7 @@ image=payload-cms-tools
 trap 'docker image rm "$image" >/dev/null 2>&1 || true' EXIT
 
 echo "==> Preparing the import tool (takes ~5-10 minutes if the code changed since the last deploy)"
-docker build --quiet --file Dockerfile --target builder --tag "$image" ../.. >/dev/null
+docker build --quiet --file Dockerfile --target builder --tag "$image" . >/dev/null
 
 # The CSV is mounted read-only; nothing of it stays in the image
 docker run --rm --network host \

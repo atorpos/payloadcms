@@ -13,5 +13,5 @@ next-env.d.ts
 # uploads written in local development
 /media
 
-# local package tarballs (see scripts/pack-local-packages.mjs)
-/local-packages
+# macOS
+.DS_Store

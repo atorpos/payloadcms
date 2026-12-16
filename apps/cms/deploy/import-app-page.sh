@@ -2,9 +2,9 @@
 # Fills the Vigor website's VgemsAI app page with its first version, in every language, with the
 # banner artwork (README: "VgemsAI app page").
 #
-#   apps/cms/deploy/import-app-page.sh --dry-run   # only show what would happen
-#   apps/cms/deploy/import-app-page.sh             # import
-#   apps/cms/deploy/import-app-page.sh --update    # replace the page's text, also once it has some
+#   deploy/import-app-page.sh --dry-run   # only show what would happen
+#   deploy/import-app-page.sh             # import
+#   deploy/import-app-page.sh --update    # replace the page's text, also once it has some
 #
 # Runs scripts/import-app-page.ts in the image's build stage, which has the Payload CLI (the running
 # container only has the compiled server). Right after a deploy, that stage comes from the build
@@ -35,7 +35,7 @@ media_volume=payload-cms_media
 trap 'docker image rm "$image" >/dev/null 2>&1 || true' EXIT
 
 echo "==> Preparing the import tool (takes ~5-10 minutes if the code changed since the last deploy)"
-docker build --quiet --file Dockerfile --target builder --tag "$image" ../.. >/dev/null
+docker build --quiet --file Dockerfile --target builder --tag "$image" . >/dev/null
 
 docker run --rm --network host \
   "${env_args[@]}" \

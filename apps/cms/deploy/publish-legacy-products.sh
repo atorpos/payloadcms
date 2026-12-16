@@ -2,9 +2,9 @@
 # Publishes the products imported from the old website in every language at once
 # (README: "Products from the old website").
 #
-#   apps/cms/deploy/publish-legacy-products.sh --with-photo --dry-run   # only show what would happen
-#   apps/cms/deploy/publish-legacy-products.sh --with-photo             # publish those that have a photo
-#   apps/cms/deploy/publish-legacy-products.sh --hint=likely            # publish those with this hint
+#   deploy/publish-legacy-products.sh --with-photo --dry-run   # only show what would happen
+#   deploy/publish-legacy-products.sh --with-photo             # publish those that have a photo
+#   deploy/publish-legacy-products.sh --hint=likely            # publish those with this hint
 #
 # Products with a required field still empty are left as drafts and listed with the field to fill
 # in. Runs scripts/publish-legacy-products.ts in the image's build stage, like the import scripts.
@@ -31,7 +31,7 @@ image=payload-cms-tools
 trap 'docker image rm "$image" >/dev/null 2>&1 || true' EXIT
 
 echo "==> Preparing the publishing tool (takes ~5-10 minutes if the code changed since the last deploy)"
-docker build --quiet --file Dockerfile --target builder --tag "$image" ../.. >/dev/null
+docker build --quiet --file Dockerfile --target builder --tag "$image" . >/dev/null
 
 docker run --rm --network host --add-host host.docker.internal:host-gateway \
   "${env_args[@]}" \

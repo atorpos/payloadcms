@@ -96,7 +96,7 @@ Files:
 - `src/collections/Users.ts`, `src/proxy.ts`, `src/components/TwoFactorView`, `src/payload.config.ts`;
 - generated `payload-types.ts` and `importMap.js`.
 
-No upstream package change and no new dependency.
+No change to Payload itself and no new dependency.
 
 Deployment: no new variable. `SERVER_URL` must already be the `https://` address admins use. Rollback: revert the commit; existing passkeys then simply stop working, and password plus code still do.
 
@@ -110,7 +110,7 @@ Deployment: no new variable. `SERVER_URL` must already be the `https://` address
 - [x] Admin accessibility checked with axe and keyboard in Chromium; manual screen reader check still to do.
 
 ## Verification and release notes
-Run from apps/cms on Node 24:
+Run from the repository root on Node 24:
 - `node --test tests/passkeys.test.ts`: simulated authenticator; registration and sign-in with ES256, Ed25519 and RS256 keys, and the failure paths above.
 - `node --test tests/*.test.ts` and `pnpm exec tsc --noEmit -p .`.
 - `pnpm generate:types` and `pnpm generate:importmap`.

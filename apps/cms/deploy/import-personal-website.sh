@@ -2,9 +2,9 @@
 # Copies the personal website's current pages and projects, with their images and icons, into the CMS
 # (README: "Personal website").
 #
-#   apps/cms/deploy/import-personal-website.sh https://github.com/atorpos/personalwebsite --dry-run   # only show what would happen
-#   apps/cms/deploy/import-personal-website.sh https://github.com/atorpos/personalwebsite             # import
-#   apps/cms/deploy/import-personal-website.sh ~/personalwebsite                                      # a checkout on this server
+#   deploy/import-personal-website.sh https://github.com/atorpos/personalwebsite --dry-run   # only show what would happen
+#   deploy/import-personal-website.sh https://github.com/atorpos/personalwebsite             # import
+#   deploy/import-personal-website.sh ~/personalwebsite                                      # a checkout on this server
 #
 # A repository URL is cloned (its default branch, or <url>#<branch>) into a temporary folder. Runs
 # scripts/import-personal-website.ts in the image's build stage, which has the Payload CLI (the running
@@ -68,7 +68,7 @@ for key in DATABASE_URL PAYLOAD_SECRET SERVER_URL S3_BUCKET S3_REGION S3_PREFIX 
 done
 
 echo "==> Preparing the import tool (takes ~5-10 minutes if the code changed since the last deploy)"
-docker build --quiet --file Dockerfile --target builder --tag "$image" ../.. >/dev/null
+docker build --quiet --file Dockerfile --target builder --tag "$image" . >/dev/null
 
 docker run --rm --network host --add-host host.docker.internal:host-gateway \
   "${env_args[@]}" \

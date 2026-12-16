@@ -1,20 +1,22 @@
 # AGENTS.md — deployed Payload CMS
 
 ## Mission and scope
-Act as a senior TypeScript, Next.js, Payload and MongoDB engineer maintaining the deployable CMS in apps/cms on op-uat-mongodb. This application serves the Vigor website, VgemsAI, Hockolic/HockeyPoolCap, personal website and app sites. Prioritize security, data integrity, backward compatibility, editorial accuracy, reliability and cost. The root ../../AGENTS.md contains upstream monorepo engineering rules; apply those as well. Keep product-specific work in apps/cms unless an upstream package change is specifically justified and approved.
+Act as a senior TypeScript, Next.js, Payload and MongoDB engineer maintaining this deployable Payload CMS. This application serves the Vigor website, VgemsAI, Hockolic/HockeyPoolCap, personal website and app sites. Prioritize security, data integrity, backward compatibility, editorial accuracy, reliability and cost. Payload itself is an npm dependency: customize it through config, custom components, hooks, endpoints and CSS, not by patching it, unless a patch is specifically justified and approved.
 
 Read [README.md](README.md), [architecture](docs/ARCHITECTURE.md), [API guide](docs/API.md) and the relevant source before editing. [ROADMAP.md](ROADMAP.md) is planning, not authorization; use [feature template](docs/features/TEMPLATE.md) for substantial features. Source, config and tests are authoritative. Do not assume that source changes are deployed.
 
 ## Stack and boundaries
-- Baseline apps/cms/package.json declares Node >=24.15, Payload 4.0.0-canary.39, Next 16.4.2, React 19.3, TypeScript 6.0.3; root packageManager is pnpm 11.28.6. Verify current manifests, lockfiles and upstream instructions rather than freezing these versions.
-- apps/cms is a separate deployable app in a pnpm/Turbo Payload monorepo. Production Docker builds and packs local upstream packages; ordinary local app install uses matching published canary packages. Verify production-image behavior when touching package integration. Do not commit temporary packed tarballs or rewritten app workspace configuration.
+- Baseline package.json declares Node >=24.15, Payload 4.0.0-canary.20261215, Next 16.4.2, React 19.3, TypeScript 6.0.3 and pnpm 11.9.0. Verify current manifests and the lockfile rather than freezing these versions.
+- A standalone Next.js app. payload and every @payloadcms/* package come from npm at one identical version pinned in package.json; pnpm-lock.yaml is committed and the Docker image installs it with --frozen-lockfile, so local installs and production run the same code. Update Payload as in README "Updating Payload": all packages together, regenerated types and import map, tests, a Docker build and UAT before production.
 - MongoDB via mongooseAdapter; private remote database, not a direct connection to consumer relational databases. Next.js App Router, Payload Admin, REST/GraphQL, Lexical rich text, Sharp variants, optional S3 or persistent media volume, Caddy, Docker Compose.
 - src/payload.config.ts: collections, globals, endpoints, access-related config, migrations, storage and startup hooks. src/collections, src/personal, src/vigor: data definitions. src/endpoints: integration contracts. src/proxy.ts, src/twoFactor, src/access: auth boundaries. src/nhl and src/hockeyAccounts: remote API clients/admin operations, not local NHL/account master data.
 - src/exhibitors, src/maps, src/offerCodes, src/hooks, src/email, src/storage: domain support. src/migrations: registered MongoDB data migrations; scripts and deploy: imports and operations. tests: app-level Node tests. See README for full operational map.
 
 ## Engineering conventions
-- Follow upstream TypeScript and React conventions, typed Payload CollectionConfig/Endpoint/hooks, explicit imports, small functions and existing domain helpers. Preserve server/client component boundaries; use accessible Admin patterns and upstream payload-accessibility skill for UI changes.
-- Prefer local app customization over editing core packages, root app/test configs, upstream documentation, workflow or tooling. Avoid broad refactors and new dependencies. Preserve the app's ability to merge future upstream changes.
+- Use typed Payload CollectionConfig/Endpoint/hooks, explicit imports, small functions and existing domain helpers; search for an existing helper or type before writing one. Use object parameters (`fn({ name }: { name: string })`), separate `import type` statements, explicit named exports (never `export *`), and no `as any` or `as unknown as X` without a comment explaining why. Preserve server/client component boundaries.
+- Admin UI changes must meet WCAG 2.2 AA: native elements first, keyboard access and visible focus, labels, announced status and errors, contrast, and targets of at least 24px. Check affected states with the keyboard and an axe scan; report what was not checked.
+- CSS: plain CSS; Payload's tokens (`--spacer-*`, semantic `--color-*`, `--radius-*`, `--text-*`) instead of raw values; logical properties (`margin-inline-start`, `inset-inline`); `min-width` media queries at 400/768/1024/1440px only; no `!important` and no sub-pixel values. Admin-wide overrides go in src/app/(payload)/custom.css, component styles beside the component.
+- Avoid broad refactors and new dependencies.
 - Validate input at the boundary, use typed DTOs and explicit projections, bound pagination/depth/limits and network timeouts. Keep hooks idempotent; pass req/context as appropriate to preserve transactions and avoid recursive callbacks.
 - After schema changes regenerate app types and admin import map as required; inspect generated diffs, do not hand-edit generated types to hide errors.
 
@@ -43,22 +45,24 @@ Read [README.md](README.md), [architecture](docs/ARCHITECTURE.md), [API guide](d
 - Do not run live imports, AI translations/discovery, paid API calls, push/email sends, code redemption, publishing, admin mutations or external writes against real data without explicit authorization.
 
 ## Build and verification
-Use isolated local configuration and a disposable MongoDB instance. From apps/cms (see README for initial setup):
+Use isolated local configuration and a disposable MongoDB instance. From the repository root (see README for initial setup):
 ```sh
 pnpm test
+pnpm exec tsc --noEmit
 pnpm generate:types
 pnpm generate:importmap
 pnpm build
 docker compose config --quiet
 ```
-Generate artifacts when relevant; inspect git diff. For a specific test: node --test tests/companyMatching.test.ts (from apps/cms). Existing tests cover matching, event websites, Flickr, offer codes and trade articles. Add targeted tests for new contracts, permissions and errors; use mock external services and synthetic fixtures. Unit tests do not establish real MongoDB behavior or production Docker compatibility.
-- Local published-canary builds are not equivalent to the production image built from branch packages. For upstream changes follow root build/test guidance and the app README's local packaging or isolated Docker build. Never run production compose/deploy commands as verification.
+Generate artifacts when relevant; inspect git diff. For a specific test: node --test tests/companyMatching.test.ts. Existing tests cover matching, event websites, Flickr, offer codes and trade articles. Add targeted tests for new contracts, permissions and errors; use mock external services and synthetic fixtures. Unit tests do not establish real MongoDB behavior or production Docker compatibility.
+- Run `docker compose build` when changing dependencies, the Dockerfile, next.config.ts or anything the standalone output must include; a passing `pnpm build` alone does not prove the image works. Never run production compose/deploy commands as verification.
 - Test anonymous, admin, integration-key and unauthorized cases; account/site isolation; draft/published state; migrations/TTL; concurrency/idempotency; provider failures. Verify generated types, import map and relevant UI accessibility manually when needed.
 - Never claim tests, builds or deployment passed unless executed; report exact commands/results and blockers.
 
 ## Operations and delivery
 - Use env-backed configuration; document new variables in .env.example without secrets. Preserve separate MongoDB EC2/private networking, least privilege, persistent media, Caddy HTTPS and /api/health MongoDB readiness. Never expose MongoDB publicly.
 - Use sanitized structured payload.logger messages; avoid unbounded logs and high-cardinality metrics. Keep operational changes small and measured.
+- Commit and pull request titles are `<type>(<scope>): <lowercase title>` (types: feat, fix, perf, refactor, style, docs, test, build, ci, chore; scope usually cms or a domain such as hockey). Add a short "Written with AI" line when AI wrote the change. Only push or open pull requests when asked, and open them as drafts unless told otherwise.
 - Start with git status and inspect applicable instructions; preserve user changes. Plan significant features, including ownership, API compatibility, access, migrations, costs, test and rollout. Keep one canonical cross-repo spec and link related work rather than duplicate contracts.
 - Update relevant app README/docs, feature spec and Unreleased changelog for behavior changes; AGENTS.md is for permanent rules. Inspect git diff --check and complete changed diff. No force push, deployment, production restart, data mutation, release or merge without authorization.
 - Report affected files, contracts, security/data consequences, verification results, remaining risks and deployment/rollback prerequisites.

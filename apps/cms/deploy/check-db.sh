@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Verifies that this server can reach and authenticate against MongoDB with DATABASE_URL
-# from apps/cms/.env. Uses a throwaway mongosh container, so nothing needs to be installed.
+# from .env. Uses a throwaway mongosh container, so nothing needs to be installed.
 #
-#   apps/cms/deploy/check-db.sh
+#   deploy/check-db.sh
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

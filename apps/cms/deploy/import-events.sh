@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Imports events from a JSON file into the CMS database (README: "Importing events").
 #
-#   apps/cms/deploy/import-events.sh ~/exhibitions.json --dry-run   # only show what would happen
-#   apps/cms/deploy/import-events.sh ~/exhibitions.json             # import
+#   deploy/import-events.sh ~/exhibitions.json --dry-run   # only show what would happen
+#   deploy/import-events.sh ~/exhibitions.json             # import
 #
 # Runs scripts/import-events.ts in the image's build stage, which has the Payload CLI (the running
 # container only has the compiled server). Right after a deploy, that stage comes from the build cache.
@@ -28,7 +28,7 @@ image=payload-cms-tools
 trap 'docker image rm "$image" >/dev/null 2>&1 || true' EXIT
 
 echo "==> Preparing the import tool (takes ~5-10 minutes if the code changed since the last deploy)"
-docker build --quiet --file Dockerfile --target builder --tag "$image" ../.. >/dev/null
+docker build --quiet --file Dockerfile --target builder --tag "$image" . >/dev/null
 
 docker run --rm --network host --add-host host.docker.internal:host-gateway \
   --env DATABASE_URL="$(env_value DATABASE_URL)" \

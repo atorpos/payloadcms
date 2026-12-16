@@ -2,7 +2,7 @@
   "name": "cms",
   "version": "1.0.0",
   "private": true,
-  "description": "Deployable Payload CMS app (MongoDB) built from this branch's packages",
+  "description": "Payload CMS (MongoDB) for the Vigor website, VgemsAI and other sites, deployed with Docker Compose",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -16,17 +16,17 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.3.0",
-    "@payloadcms/db-mongodb": "4.0.0-canary.39",
-    "@payloadcms/next": "4.0.0-canary.39",
-    "@payloadcms/richtext-lexical": "4.0.0-canary.39",
-    "@payloadcms/storage-s3": "4.0.0-canary.39",
-    "@payloadcms/transformer-sharp": "4.0.0-canary.39",
-    "@payloadcms/ui": "4.0.0-canary.39",
+    "@payloadcms/db-mongodb": "4.0.0-canary.20261215",
+    "@payloadcms/next": "4.0.0-canary.20261215",
+    "@payloadcms/richtext-lexical": "4.0.0-canary.20261215",
+    "@payloadcms/storage-s3": "4.0.0-canary.20261215",
+    "@payloadcms/transformer-sharp": "4.0.0-canary.20261215",
+    "@payloadcms/ui": "4.0.0-canary.20261215",
     "cross-env": "10.1.0",
     "exif-reader": "2.0.3",
     "graphql": "16.8.1",
     "next": "16.4.2",
-    "payload": "4.0.0-canary.39",
+    "payload": "4.0.0-canary.20261215",
     "qrcode": "1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -44,5 +44,6 @@
   },
   "engines": {
     "node": ">=24.15.0"
-  }
+  },
+  "packageManager": "pnpm@11.9.0"
 }

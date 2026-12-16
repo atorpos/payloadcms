@@ -7,6 +7,83 @@
  */
 
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "UploadTransforms".
+ */
+export type UploadTransforms = {
+  /**
+   * Time range on the original, in milliseconds. Start inclusive, end exclusive.
+   */
+  clip?: {
+    endMs: number;
+    startMs: number;
+  };
+  /**
+   * Rectangle in original-file pixels, applied before resize and encoding.
+   */
+  crop?: {
+    height: number;
+    width: number;
+    x: number;
+    y: number;
+  };
+  /**
+   * Encoding settings for the output format. Does not select the format.
+   */
+  encoding?: {
+    [k: string]: unknown;
+  };
+  /**
+   * Mirror the image on one or both axes.
+   */
+  flip?: {
+    horizontal?: boolean;
+    vertical?: boolean;
+  };
+  /**
+   * Preferred point as percentages of the original, from 0 to 100.
+   */
+  focalPoint?: {
+    x: number;
+    y: number;
+  };
+  /**
+   * Keep or remove metadata embedded in the output file.
+   */
+  metadataPolicy?: {
+    mode: 'preserve' | 'strip';
+  };
+  /**
+   * One-based, inclusive page range on the original document.
+   */
+  pageRange?: {
+    endPage: number;
+    startPage: number;
+  };
+  /**
+   * Video frame to use as the poster, in milliseconds on the original.
+   */
+  posterFrame?: {
+    timestampMs: number;
+  };
+  /**
+   * Target size for visual media.
+   */
+  resize?: {
+    fit?: 'contain' | 'cover' | 'fill' | 'inside' | 'outside';
+    height?: number;
+    width?: number;
+    withoutEnlargement?: boolean;
+  };
+  /**
+   * Clockwise rotation in degrees.
+   */
+  rotate?: {
+    angle: number;
+  };
+  [k: string]: unknown;
+} | null;
+/**
  * Supported timezones in IANA format.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -74,55 +151,55 @@ export type SupportedTimezones =
   | 'Pacific/Fiji';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_AD5CE431".
+ * via the `definition` "LexicalNodes_6F9958C1".
  */
-export type LexicalNodes_AD5CE431 =
+export type LexicalNodes_6F9958C1 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_AD5CE431>
+  | SerializedParagraphNode<LexicalNodes_6F9958C1>
   | SerializedBlockNode<Code | YouTubeBlock>
-  | SerializedAutoLinkNode<LexicalNodes_AD5CE431, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_AD5CE431, LexicalLinkFields>
-  | SerializedHeadingNode<LexicalNodes_AD5CE431, 'h2' | 'h3' | 'h4' | 'h5' | 'h6'>
+  | SerializedAutoLinkNode<LexicalNodes_6F9958C1, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_6F9958C1, LexicalLinkFields>
+  | SerializedHeadingNode<LexicalNodes_6F9958C1, 'h2' | 'h3' | 'h4' | 'h5' | 'h6'>
   | SerializedHorizontalRuleNode
   | SerializedUploadNode<'media'>
   | SerializedUploadNode<'personal-photos'>
-  | SerializedQuoteNode<LexicalNodes_AD5CE431>
-  | SerializedListNode<LexicalNodes_AD5CE431>
-  | SerializedListItemNode<LexicalNodes_AD5CE431>;
+  | SerializedQuoteNode<LexicalNodes_6F9958C1>
+  | SerializedListNode<LexicalNodes_6F9958C1>
+  | SerializedListItemNode<LexicalNodes_6F9958C1>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_8909F562".
+ * via the `definition` "LexicalNodes_2AF1A0A8".
  */
-export type LexicalNodes_8909F562 =
+export type LexicalNodes_2AF1A0A8 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_8909F562>
+  | SerializedParagraphNode<LexicalNodes_2AF1A0A8>
   | SerializedBlockNode<Code | YouTubeBlock>
-  | SerializedAutoLinkNode<LexicalNodes_8909F562, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_8909F562, LexicalLinkFields>
-  | SerializedHeadingNode<LexicalNodes_8909F562, 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_2AF1A0A8, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_2AF1A0A8, LexicalLinkFields>
+  | SerializedHeadingNode<LexicalNodes_2AF1A0A8, 'h2' | 'h3' | 'h4'>
   | SerializedHorizontalRuleNode
   | SerializedUploadNode<'media'>
   | SerializedUploadNode<'personal-photos'>
-  | SerializedQuoteNode<LexicalNodes_8909F562>
-  | SerializedListNode<LexicalNodes_8909F562>
-  | SerializedListItemNode<LexicalNodes_8909F562>;
+  | SerializedQuoteNode<LexicalNodes_2AF1A0A8>
+  | SerializedListNode<LexicalNodes_2AF1A0A8>
+  | SerializedListItemNode<LexicalNodes_2AF1A0A8>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_B47966FF".
+ * via the `definition` "LexicalNodes_A61051A9".
  */
-export type LexicalNodes_B47966FF =
+export type LexicalNodes_A61051A9 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_B47966FF>
+  | SerializedParagraphNode<LexicalNodes_A61051A9>
   | SerializedHorizontalRuleNode
   | SerializedUploadNode<'media'>
   | SerializedUploadNode<'personal-photos'>
-  | SerializedQuoteNode<LexicalNodes_B47966FF>
+  | SerializedQuoteNode<LexicalNodes_A61051A9>
   | SerializedRelationshipNode<
       | 'users'
       | 'posts'
@@ -159,11 +236,11 @@ export type LexicalNodes_B47966FF =
       | 'payload-preferences'
       | 'payload-migrations'
     >
-  | SerializedAutoLinkNode<LexicalNodes_B47966FF, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_B47966FF, LexicalLinkFields>
-  | SerializedListNode<LexicalNodes_B47966FF>
-  | SerializedListItemNode<LexicalNodes_B47966FF>
-  | SerializedHeadingNode<LexicalNodes_B47966FF>;
+  | SerializedAutoLinkNode<LexicalNodes_A61051A9, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_A61051A9, LexicalLinkFields>
+  | SerializedListNode<LexicalNodes_A61051A9>
+  | SerializedListItemNode<LexicalNodes_A61051A9>
+  | SerializedHeadingNode<LexicalNodes_A61051A9>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_3DE324E4".
@@ -415,6 +492,13 @@ export interface User {
         id: string;
         createdAt?: string | null;
         expiresAt: string;
+        refreshCount?: number | null;
+        refreshedAt?: string | null;
+        label?: string | null;
+        type?: string | null;
+        metadata?: {
+          [k: string]: unknown;
+        } | null;
       }[]
     | null;
   password?: string | null;
@@ -446,6 +530,8 @@ export interface Media {
   filesize?: number | null;
   width?: number | null;
   height?: number | null;
+  _stored?: boolean | null;
+  _transforms?: UploadTransforms;
   original?: {
     filename?: string | null;
     url?: string | null;
@@ -455,6 +541,7 @@ export interface Media {
     height?: number | null;
     prefix?: string | null;
     _objectKey?: string | null;
+    _stored?: boolean | null;
   };
   focalX?: number | null;
   focalY?: number | null;
@@ -468,6 +555,7 @@ export interface Media {
       filename?: string | null;
       prefix?: string | null;
       _objectKey?: string | null;
+      _stored?: boolean | null;
     };
     max720?: {
       url?: string | null;
@@ -478,6 +566,7 @@ export interface Media {
       filename?: string | null;
       prefix?: string | null;
       _objectKey?: string | null;
+      _stored?: boolean | null;
     };
     max640?: {
       url?: string | null;
@@ -488,6 +577,7 @@ export interface Media {
       filename?: string | null;
       prefix?: string | null;
       _objectKey?: string | null;
+      _stored?: boolean | null;
     };
   };
 }
@@ -506,7 +596,7 @@ export interface Post {
    * The first image is the cover on post cards. All images appear in the gallery at the top of the post.
    */
   images?: (string | Media)[] | null;
-  content: LexicalRichText<LexicalNodes_8909F562>;
+  content: LexicalRichText<LexicalNodes_2AF1A0A8>;
   /**
    * The post is published at /blog/<slug>.
    */
@@ -581,7 +671,7 @@ export interface PersonalProject {
         id?: string | null;
       }[]
     | null;
-  content: LexicalRichText<LexicalNodes_AD5CE431>;
+  content: LexicalRichText<LexicalNodes_6F9958C1>;
   /**
    * The project is published at /projects/<slug>.
    */
@@ -643,7 +733,7 @@ export interface PersonalApp {
   /**
    * A paragraph or two under the tagline.
    */
-  intro?: LexicalRichText<LexicalNodes_AD5CE431> | null;
+  intro?: LexicalRichText<LexicalNodes_6F9958C1> | null;
   /**
    * The app icon, a square PNG (1024 × 1024).
    */
@@ -756,7 +846,7 @@ export interface PersonalApp {
   steps?:
     | {
         title: string;
-        text: LexicalRichText<LexicalNodes_AD5CE431>;
+        text: LexicalRichText<LexicalNodes_6F9958C1>;
         image?: (string | null) | Media;
         id?: string | null;
       }[]
@@ -766,7 +856,7 @@ export interface PersonalApp {
    */
   privacy?: {
     title?: string | null;
-    content?: LexicalRichText<LexicalNodes_AD5CE431> | null;
+    content?: LexicalRichText<LexicalNodes_6F9958C1> | null;
   };
   pricing?: {
     title?: string | null;
@@ -885,7 +975,7 @@ export interface PersonalAppPage {
    * Optional. A wide picture above the text.
    */
   heroImage?: (string | null) | Media;
-  content: LexicalRichText<LexicalNodes_AD5CE431>;
+  content: LexicalRichText<LexicalNodes_6F9958C1>;
   /**
    * Title and description for search engines and link previews. Empty fields use the defaults from Site settings.
    */
@@ -1013,6 +1103,8 @@ export interface PersonalPhoto {
   filesize?: number | null;
   width?: number | null;
   height?: number | null;
+  _stored?: boolean | null;
+  _transforms?: UploadTransforms;
   original?: {
     filename?: string | null;
     url?: string | null;
@@ -1022,6 +1114,7 @@ export interface PersonalPhoto {
     height?: number | null;
     prefix?: string | null;
     _objectKey?: string | null;
+    _stored?: boolean | null;
   };
   focalX?: number | null;
   focalY?: number | null;
@@ -1035,6 +1128,7 @@ export interface PersonalPhoto {
       filename?: string | null;
       prefix?: string | null;
       _objectKey?: string | null;
+      _stored?: boolean | null;
     };
     max960?: {
       url?: string | null;
@@ -1045,6 +1139,7 @@ export interface PersonalPhoto {
       filename?: string | null;
       prefix?: string | null;
       _objectKey?: string | null;
+      _stored?: boolean | null;
     };
     max1600?: {
       url?: string | null;
@@ -1055,6 +1150,7 @@ export interface PersonalPhoto {
       filename?: string | null;
       prefix?: string | null;
       _objectKey?: string | null;
+      _stored?: boolean | null;
     };
     max2560?: {
       url?: string | null;
@@ -1065,6 +1161,7 @@ export interface PersonalPhoto {
       filename?: string | null;
       prefix?: string | null;
       _objectKey?: string | null;
+      _stored?: boolean | null;
     };
   };
 }
@@ -1172,7 +1269,7 @@ export interface Page {
    */
   description?: string | null;
   heroImage?: (string | null) | Media;
-  content: LexicalRichText<LexicalNodes_8909F562>;
+  content: LexicalRichText<LexicalNodes_2AF1A0A8>;
   /**
    * The websites and apps that show this page.
    */
@@ -1212,7 +1309,7 @@ export interface Profile {
    */
   headline?: string | null;
   photo?: (string | null) | Media;
-  bio?: LexicalRichText<LexicalNodes_B47966FF> | null;
+  bio?: LexicalRichText<LexicalNodes_A61051A9> | null;
   links?:
     | {
         platform: 'github' | 'linkedin' | 'youtube' | 'x' | 'website' | 'other';
@@ -3054,6 +3151,11 @@ export interface UsersSelect<T extends boolean = true> {
         id?: T;
         createdAt?: T;
         expiresAt?: T;
+        refreshCount?: T;
+        refreshedAt?: T;
+        label?: T;
+        type?: T;
+        metadata?: T;
       };
 }
 /**
@@ -3075,6 +3177,8 @@ export interface MediaSelect<T extends boolean = true> {
   filesize?: T;
   width?: T;
   height?: T;
+  _stored?: T;
+  _transforms?: T;
   original?:
     | T
     | {
@@ -3086,6 +3190,7 @@ export interface MediaSelect<T extends boolean = true> {
         height?: T;
         prefix?: T;
         _objectKey?: T;
+        _stored?: T;
       };
   focalX?: T;
   focalY?: T;
@@ -3103,6 +3208,7 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
               prefix?: T;
               _objectKey?: T;
+              _stored?: T;
             };
         max720?:
           | T
@@ -3115,6 +3221,7 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
               prefix?: T;
               _objectKey?: T;
+              _stored?: T;
             };
         max640?:
           | T
@@ -3127,6 +3234,7 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
               prefix?: T;
               _objectKey?: T;
+              _stored?: T;
             };
       };
 }
@@ -3362,6 +3470,8 @@ export interface PersonalPhotosSelect<T extends boolean = true> {
   filesize?: T;
   width?: T;
   height?: T;
+  _stored?: T;
+  _transforms?: T;
   original?:
     | T
     | {
@@ -3373,6 +3483,7 @@ export interface PersonalPhotosSelect<T extends boolean = true> {
         height?: T;
         prefix?: T;
         _objectKey?: T;
+        _stored?: T;
       };
   focalX?: T;
   focalY?: T;
@@ -3390,6 +3501,7 @@ export interface PersonalPhotosSelect<T extends boolean = true> {
               filename?: T;
               prefix?: T;
               _objectKey?: T;
+              _stored?: T;
             };
         max960?:
           | T
@@ -3402,6 +3514,7 @@ export interface PersonalPhotosSelect<T extends boolean = true> {
               filename?: T;
               prefix?: T;
               _objectKey?: T;
+              _stored?: T;
             };
         max1600?:
           | T
@@ -3414,6 +3527,7 @@ export interface PersonalPhotosSelect<T extends boolean = true> {
               filename?: T;
               prefix?: T;
               _objectKey?: T;
+              _stored?: T;
             };
         max2560?:
           | T
@@ -3426,6 +3540,7 @@ export interface PersonalPhotosSelect<T extends boolean = true> {
               filename?: T;
               prefix?: T;
               _objectKey?: T;
+              _stored?: T;
             };
       };
 }
@@ -4401,7 +4516,7 @@ export interface PersonalHome {
    * Typed out under the name, one after another, e.g. Software Engineer. Press Enter after each.
    */
   roles?: string[] | null;
-  intro?: LexicalRichText<LexicalNodes_AD5CE431> | null;
+  intro?: LexicalRichText<LexicalNodes_6F9958C1> | null;
   /**
    * Optional. Shown above the name.
    */
@@ -4523,7 +4638,7 @@ export interface PersonalAbout {
          * e.g. Interests and Hobbies
          */
         title: string;
-        text: LexicalRichText<LexicalNodes_AD5CE431>;
+        text: LexicalRichText<LexicalNodes_6F9958C1>;
         id?: string | null;
       }[]
     | null;
@@ -4652,7 +4767,7 @@ export interface PersonalServices {
    * Shown below the title in color, e.g. My Expertise
    */
   subtitle?: string | null;
-  intro?: LexicalRichText<LexicalNodes_AD5CE431> | null;
+  intro?: LexicalRichText<LexicalNodes_6F9958C1> | null;
   button?: {
     /**
      * The button text. Leave empty to hide the button.
@@ -4677,7 +4792,7 @@ export interface PersonalServices {
          * An SVG file. The website colors it to match the theme.
          */
         icon?: (string | null) | Media;
-        text?: LexicalRichText<LexicalNodes_AD5CE431> | null;
+        text?: LexicalRichText<LexicalNodes_6F9958C1> | null;
         id?: string | null;
       }[]
     | null;
@@ -4773,7 +4888,7 @@ export interface PersonalPhotosPage {
    * Shown below the title in color, e.g. Moments I captured
    */
   subtitle?: string | null;
-  intro?: LexicalRichText<LexicalNodes_AD5CE431> | null;
+  intro?: LexicalRichText<LexicalNodes_6F9958C1> | null;
   /**
    * Above the photos marked Featured, e.g. Featured. Empty: Latest photos.
    */
@@ -4869,7 +4984,7 @@ export interface PersonalContact {
    * Shown below the title in color, e.g. Let's talk about your project
    */
   subtitle?: string | null;
-  intro?: LexicalRichText<LexicalNodes_AD5CE431> | null;
+  intro?: LexicalRichText<LexicalNodes_6F9958C1> | null;
   /**
    * Shown below the introduction, each with its icon.
    */

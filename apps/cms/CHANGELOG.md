@@ -13,5 +13,6 @@ Record app-specific user-facing, integration, schema, security and operational c
 
 ### Changed
 - Development documentation index in the app README. No runtime, schema or deployment behavior changes.
+- The CMS is its own repository and installs Payload from npm (4.0.0-canary.20261215, which includes every upstream change the previous image was built from) instead of building Payload's packages from the monorepo. `pnpm-lock.yaml` is committed and the image installs it with `--frozen-lockfile`. The Docker build context is the repository root; the compose project name stays `payload-cms`, so the media and certificate volumes carry over. The generated types and admin import map are regenerated for this Payload version (new optional upload and session fields Payload already had; no data migration). Rollback: redeploy the previous image or the old checkout (see the cutover guide).
 
 Move entries to a verified release version/date only after release. Include migration, compatibility, config and rollback requirements when relevant.

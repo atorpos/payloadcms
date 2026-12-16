@@ -2,9 +2,9 @@
 # Translates the Vigor website's content that is still in English into Spanish, French and
 # Traditional Chinese with Claude (README: "Translating the Vigor website with Claude").
 #
-#   apps/cms/deploy/translate-vigor.sh --dry-run                  # only show what would be translated
-#   apps/cms/deploy/translate-vigor.sh --only=products --limit=5  # five products, to check them first
-#   apps/cms/deploy/translate-vigor.sh                            # everything still in English
+#   deploy/translate-vigor.sh --dry-run                  # only show what would be translated
+#   deploy/translate-vigor.sh --only=products --limit=5  # five products, to check them first
+#   deploy/translate-vigor.sh                            # everything still in English
 #
 # Needs ANTHROPIC_API_KEY in .env. Runs scripts/translate-vigor.ts in the image's build stage, like
 # the import scripts.
@@ -32,7 +32,7 @@ image=payload-cms-tools
 trap 'docker image rm "$image" >/dev/null 2>&1 || true' EXIT
 
 echo "==> Preparing the translation tool (takes ~5-10 minutes if the code changed since the last deploy)"
-docker build --quiet --file Dockerfile --target builder --tag "$image" ../.. >/dev/null
+docker build --quiet --file Dockerfile --target builder --tag "$image" . >/dev/null
 
 docker run --rm --network host --add-host host.docker.internal:host-gateway \
   "${env_args[@]}" \

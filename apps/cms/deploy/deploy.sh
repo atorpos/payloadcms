@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds the CMS image from the checked-out branch and (re)starts the stack on this server.
 #
-#   apps/cms/deploy/deploy.sh          # deploy the code that is checked out
-#   apps/cms/deploy/deploy.sh --pull   # `git pull` the current branch first
+#   deploy/deploy.sh          # deploy the code that is checked out
+#   deploy/deploy.sh --pull   # `git pull` the current branch first
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

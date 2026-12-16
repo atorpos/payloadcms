@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared helpers for the deploy scripts. Expects the current directory to be apps/cms.
+# Shared helpers for the deploy scripts. Expects the current directory to be the repository root.
 
 # Reads KEY from .env without executing it (values such as connection strings may contain `&`).
 # A missing key yields an empty string; `|| true` keeps grep's "no match" from aborting callers
