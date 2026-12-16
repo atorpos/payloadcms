@@ -13,13 +13,11 @@
   text-align: center;
 }
 
+/* .btn is a flex row, so center its content there, as Payload does for the Login button */
 .passkey-login .btn {
+  justify-content: center;
   width: 100%;
   margin: 0;
-}
-
-.passkey-login .btn__content {
-  justify-content: center;
 }
 
 /* Empty, it stays in the accessibility tree (so later text is announced) but takes no space */

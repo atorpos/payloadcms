@@ -13,5 +13,6 @@ Record app-specific user-facing, integration, schema, security and operational c
 
 ### Changed
 - Development documentation index in the app README. No runtime, schema or deployment behavior changes.
+- Sign-in screens (login, forgot and reset password, first user, /admin/2fa) are sized like GitHub's sign-in form: the full-width submit button, "Sign in with a passkey" and "Add a passkey" are 32px tall with 14px text (were 24px with 12px), the same height as the fields, and field text is 14px (16px below 768px, so phones don't zoom into a field). The labels of "Sign in with a passkey" and the /admin/2fa buttons are centered (they sat at the left edge). CSS only, in `src/app/(payload)/custom.css` and the passkey button's stylesheet; the rest of the admin keeps Payload's sizes. Reverting the commit restores the old look.
 
 Move entries to a verified release version/date only after release. Include migration, compatibility, config and rollback requirements when relevant.
