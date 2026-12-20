@@ -12,7 +12,7 @@ flowchart LR
   Admin["CMS admin / 2FA"] --> CMS
   CMS --> DB["Private MongoDB"]
   CMS --> Media["Media volume or optional S3"]
-  CMS --> External["SendGrid / maps / Flickr / other providers"]
+  CMS --> External["Amazon SES (SMTP) / maps / Flickr / other providers"]
 ```
 
 ## Ownership

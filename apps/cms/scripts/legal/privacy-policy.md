@@ -81,9 +81,8 @@ We don't sell your personal information, and we don't share it for advertising b
 We share personal information only with:
 
 - **Service providers** who work for us and may use it only to provide their services to us:
-    - Amazon Web Services, which hosts our servers, databases and files;
+    - Amazon Web Services, which hosts our servers, databases and files, and sends our emails, such as sign-in codes, password reset codes and contact form messages;
     - Anthropic and OpenAI, which write the assistant's answers and the conversation summaries;
-    - Twilio SendGrid, which sends our emails, such as sign-in codes, password reset codes and contact form messages;
     - Google, for website analytics if you accept it, for the fonts and maps the website loads, and for Firebase Cloud Messaging, which passes our push notifications to Apple;
     - Apple, which delivers push notifications to your device, keeps your passkeys and provides maps.
 - **Our team**, such as sales and customer care, who need it to work with you. Our team doesn't read the messages between you and other people, except a message someone reports to us, which we review to keep the app safe.

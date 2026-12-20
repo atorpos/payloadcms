@@ -71,7 +71,7 @@ uses to test templates.
 | `src/timezones.ts`, `src/zonedTime.ts`     | Time zones offered for event dates, and days at midnight in a time zone                |
 | `src/proxy.ts`, `src/twoFactor/`           | Two-factor authentication for every login (see "Two-factor authentication")            |
 | `src/passkeys/`, `src/components/Passkey*` | Signing in with a passkey instead of the password and code (see "Passkeys")            |
-| `src/email/sendgrid.ts`                    | Sends emails such as "forgot password" through SendGrid (see "Email (SendGrid)")       |
+| `src/email/smtp.ts`                        | Sends emails such as "forgot password" over SMTP (see "Email (Amazon SES)")            |
 | `src/hooks/revalidateWebsite.ts`           | Tells the personal website to refresh its pages when its content changes               |
 | `Dockerfile`                               | Multi-stage build from the repo root → small standalone image                          |
 | `docker-compose.yml`, `Caddyfile`          | Production stack on the app EC2                                                        |
@@ -180,7 +180,7 @@ nano .env
 | `VIGOR_WEBSITE_URL`, `VIGOR_WEBSITE_REVALIDATE_SECRET`      | optional, refresh the Vigor website as soon as its content changes (see "Vigor website")                       |
 | `OPENAI_API_KEY`, `OPENAI_MODEL`                            | optional, write the title, alt text, description and tags of photos with AI (see "Photos")                     |
 | `APPLE_MAPS_*`                                              | optional, team ID, key ID and private key to put events on the map with Apple Maps (see "Event locations")     |
-| `SENDGRID_API_KEY`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | optional, send "forgot password" emails (see "Email (SendGrid)")                                               |
+| `SMTP_*`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME`           | optional, send "forgot password" emails (see "Email (Amazon SES)")                                             |
 | `AWOZ_API_URL`                                              | optional, awoz-api's address, e.g. `https://api.example.com`: the app sees edits to Companies and Event exhibitors at once (see "Exhibitors") |
 | `MARKET_NEWS_IMAGE_HOSTS`                                   | optional, where market news photos may be downloaded from, comma-separated; `upload.wikimedia.org` by default (see "Market news") |
 
@@ -1727,33 +1727,51 @@ two-factor. Passkeys are stored on the user (`passkeys`) and can't be read throu
 command above leaves them in place; to remove an account's passkeys as well, add `passkeys: ""` to its
 `$unset`. See [the feature spec](docs/features/passkey-login.md) for the endpoints and checks.
 
-## Email (SendGrid)
+## Email (Amazon SES)
 
 Payload sends "forgot password" emails. Without an email service it only writes them to the log
-(`docker compose logs cms`). To send them through SendGrid:
+(`docker compose logs cms`). They go out over SMTP, so any SMTP service works; these steps set up Amazon SES.
+If you already use SES for another app, reuse its verified domain and do only steps 3 and 4.
 
-1. **Verify a sender** in SendGrid (_Settings → Sender Authentication_). Either verify a single address
-   (_Single Sender Verification_, done in a minute), or authenticate your domain by adding the DNS records
-   SendGrid shows, which keeps the emails out of spam folders.
-2. **Create an API key** (_Settings → API Keys → Create API Key_): choose _Restricted Access_, set
-   _Mail Send_ to _Full Access_, and copy the key; SendGrid shows it only once.
-3. **Add to `.env`** and run `./deploy/deploy.sh`:
+1. **Verify the domain** in the SES console, in one region (e.g. `us-east-1`): _Configuration → Identities →
+   Create identity → Domain_, with Easy DKIM. Add the three CNAME records SES shows to the domain's DNS; the
+   identity turns _Verified_ once DNS has them. Without a DMARC record yet, add a TXT record `_dmarc` =
+   `v=DMARC1; p=none;`.
+2. **Ask for production access** (_Account dashboard → Request production access_). Until AWS grants it, SES
+   sends only to addresses you verified (_Create identity → Email address_), 200 a day.
+3. **Create SMTP credentials** (_SMTP settings → Create SMTP credentials_). These are a username and password
+   for SMTP, not AWS access keys, and they work only in that region. Give the CMS its own, so you can replace
+   them without touching another app. The SMTP endpoint is on the same page, e.g.
+   `email-smtp.us-east-1.amazonaws.com`.
+4. **Add to `.env`** and run `./deploy/deploy.sh`:
 
    ```bash
-   SENDGRID_API_KEY=SG.xxxxxxxx
-   EMAIL_FROM_ADDRESS=cms@example.com   # the sender verified in step 1
+   SMTP_HOST=email-smtp.us-east-1.amazonaws.com
+   SMTP_USERNAME=AKIA…                 # the SMTP username from step 3
+   SMTP_PASSWORD=…                     # the SMTP password from step 3
+   EMAIL_FROM_ADDRESS=cms@example.com  # any address on the domain from step 1
    EMAIL_FROM_NAME=Payload CMS
    ```
 
-4. **Test:** log out, choose **Forgot password?**, and enter your email. The link in the email opens
+   `SMTP_PORT` (587) and `SMTP_SECURITY` (`starttls`) rarely need changing: the CMS refuses to send over a
+   connection it can't encrypt. For port 465, set `SMTP_PORT=465` and `SMTP_SECURITY=tls`. The CMS doesn't start
+   when the settings can't work, e.g. `SMTP_HOST` without `EMAIL_FROM_ADDRESS`; `./deploy/deploy.sh` checks them
+   first.
+
+5. **Test:** log out, choose **Forgot password?**, and enter your email. The link in the email opens
    `SERVER_URL/admin/reset/…`, is valid for one hour and works once. After choosing a new password you still
    need your two-factor code.
 
 Payload sends at most one reset email per account every 15 seconds, and answers the same way for unknown
 addresses, so the form doesn't reveal which accounts exist. If no email arrives, look for
-`SendGrid rejected the email` in `docker compose logs cms`: `401`/`403` means the key is wrong or lacks the
-Mail Send permission; a sender error means `EMAIL_FROM_ADDRESS` isn't verified. SendGrid's _Activity Feed_
-shows whether an email was delivered.
+`The SMTP server didn't take the email` in `docker compose logs cms` (email addresses in it are replaced by
+`<address>`): `EAUTH 535` means the SMTP username or password is wrong, or from another region;
+`Email address is not verified` means the domain of `EMAIL_FROM_ADDRESS` isn't verified, or, in the sandbox,
+the recipient isn't; `ETIMEDOUT`/`ECONNECTION` means the server can't reach `SMTP_HOST` on that port.
+
+To keep using SendGrid instead, use its SMTP relay: `SMTP_HOST=smtp.sendgrid.net`, `SMTP_USERNAME=apikey`,
+`SMTP_PASSWORD=` the SendGrid API key, and the sender you verified there as `EMAIL_FROM_ADDRESS`.
+`SENDGRID_API_KEY` is no longer read.
 
 ## Troubleshooting
 

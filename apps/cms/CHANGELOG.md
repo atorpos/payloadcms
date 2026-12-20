@@ -13,5 +13,6 @@ Record app-specific user-facing, integration, schema, security and operational c
 
 ### Changed
 - Development documentation index in the app README. No runtime, schema or deployment behavior changes.
+- Emails such as "forgot password" go out over SMTP, e.g. Amazon SES, instead of the SendGrid Web API. New settings `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USERNAME`, `SMTP_PASSWORD` and `SMTP_SECURITY` (`starttls` by default, which refuses unencrypted connections); `EMAIL_FROM_ADDRESS` and `EMAIL_FROM_NAME` stay. `SENDGRID_API_KEY` and `SENDGRID_API_URL` are no longer read: without `SMTP_HOST` emails are only logged, so set it before deploying (SendGrid's SMTP relay works too, see README "Email (Amazon SES)"). Settings that can't work stop the CMS at startup and `deploy.sh` checks them first. SMTP errors in the log have email addresses replaced by `<address>`. New dependency: `nodemailer` (no dependencies of its own; Payload's own email adapter uses it). Rollback: revert the change and set `SENDGRID_API_KEY` again. The starting privacy policy text in `scripts/legal/` now names Amazon Web Services for emails; the published page in the CMS isn't changed.
 
 Move entries to a verified release version/date only after release. Include migration, compatibility, config and rollback requirements when relevant.

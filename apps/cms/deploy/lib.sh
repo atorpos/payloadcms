@@ -85,18 +85,38 @@ validate_env() {
     has_error=true
   fi
 
-  local sendgrid_api_key email_from_address
-  sendgrid_api_key="$(env_value SENDGRID_API_KEY)"
+  local smtp_host smtp_port smtp_username smtp_password smtp_security email_from_address
+  smtp_host="$(env_value SMTP_HOST)"
+  smtp_port="$(env_value SMTP_PORT)"
+  smtp_username="$(env_value SMTP_USERNAME)"
+  smtp_password="$(env_value SMTP_PASSWORD)"
+  smtp_security="$(env_value SMTP_SECURITY)"
   email_from_address="$(env_value EMAIL_FROM_ADDRESS)"
 
-  if [[ -n "$sendgrid_api_key" && ! "$email_from_address" =~ ^[^@[:space:]]+@[^@[:space:]]+$ ]]; then
-    echo "EMAIL_FROM_ADDRESS must be the sender address you verified in SendGrid, e.g. cms@example.com" >&2
-    has_error=true
+  if [[ -n "$smtp_host" ]]; then
+    if [[ ! "$email_from_address" =~ ^[^@[:space:]]+@[^@[:space:]]+$ ]]; then
+      echo "EMAIL_FROM_ADDRESS must be a sender address on a domain you verified in Amazon SES, e.g. cms@example.com" >&2
+      has_error=true
+    fi
+
+    if [[ -n "$smtp_username" && -z "$smtp_password" ]] || [[ -z "$smtp_username" && -n "$smtp_password" ]]; then
+      echo "Set both SMTP_USERNAME and SMTP_PASSWORD (the SES SMTP credentials), or neither." >&2
+      has_error=true
+    fi
+
+    if [[ -n "$smtp_port" && ! "$smtp_port" =~ ^[0-9]+$ ]]; then
+      echo "SMTP_PORT must be a port number, e.g. 587." >&2
+      has_error=true
+    fi
+
+    if [[ -n "$smtp_security" && ! "$smtp_security" =~ ^(starttls|tls|none)$ ]]; then
+      echo "SMTP_SECURITY must be starttls (port 587), tls (port 465) or none." >&2
+      has_error=true
+    fi
   fi
 
-  if [[ -n "$sendgrid_api_key" && ! "$sendgrid_api_key" =~ ^SG\. ]]; then
-    echo "SENDGRID_API_KEY doesn't look like a SendGrid API key (they start with \"SG.\")." >&2
-    has_error=true
+  if [[ -n "$(env_value SENDGRID_API_KEY)" ]]; then
+    echo "Note: SENDGRID_API_KEY is no longer used; emails go over SMTP (SMTP_HOST). See README: \"Email (Amazon SES)\"." >&2
   fi
 
   if [[ "$has_error" == true ]]; then
