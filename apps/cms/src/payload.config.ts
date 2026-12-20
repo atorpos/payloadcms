@@ -29,7 +29,7 @@ import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Profiles } from './collections/Profiles'
 import { Users } from './collections/Users'
-import { sendgridAdapter } from './email/sendgrid'
+import { smtpAdapter } from './email/smtp'
 import {
   appAccountDeleteEndpoint,
   appChatMessagesEndpoint,
@@ -298,8 +298,8 @@ export default buildConfig({
     url: process.env.DATABASE_URL || '',
   }),
   editor: lexicalEditor(),
-  // Sends emails such as "forgot password" through SendGrid when SENDGRID_API_KEY is set
-  email: sendgridAdapter(),
+  // Sends emails such as "forgot password" over SMTP (e.g. Amazon SES) when SMTP_HOST is set
+  email: smtpAdapter(),
   endpoints: [
     flickrGalleryEndpoint,
     flickrSyncEndpoint,

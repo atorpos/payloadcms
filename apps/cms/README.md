@@ -71,7 +71,7 @@ uses to test templates.
 | `src/timezones.ts`, `src/zonedTime.ts`     | Time zones offered for event dates, and days at midnight in a time zone                |
 | `src/proxy.ts`, `src/twoFactor/`           | Two-factor authentication for every login (see "Two-factor authentication")            |
 | `src/passkeys/`, `src/components/Passkey*` | Signing in with a passkey instead of the password and code (see "Passkeys")            |
-| `src/email/sendgrid.ts`                    | Sends emails such as "forgot password" through SendGrid (see "Email (SendGrid)")       |
+| `src/email/smtp.ts`                        | Sends emails such as "forgot password" over SMTP, e.g. Amazon SES (see "Email")        |
 | `src/hooks/revalidateWebsite.ts`           | Tells the personal website to refresh its pages when its content changes               |
 | `Dockerfile`                               | Multi-stage build from the repo root → small standalone image                          |
 | `docker-compose.yml`, `Caddyfile`          | Production stack on the app EC2                                                        |
@@ -180,7 +180,7 @@ nano .env
 | `VIGOR_WEBSITE_URL`, `VIGOR_WEBSITE_REVALIDATE_SECRET`      | optional, refresh the Vigor website as soon as its content changes (see "Vigor website")                       |
 | `OPENAI_API_KEY`, `OPENAI_MODEL`                            | optional, write the title, alt text, description and tags of photos with AI (see "Photos")                     |
 | `APPLE_MAPS_*`                                              | optional, team ID, key ID and private key to put events on the map with Apple Maps (see "Event locations")     |
-| `SENDGRID_API_KEY`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | optional, send "forgot password" emails (see "Email (SendGrid)")                                               |
+| `SMTP_*`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME`           | optional, send "forgot password" emails, e.g. through Amazon SES (see "Email")                                 |
 | `AWOZ_API_URL`                                              | optional, awoz-api's address, e.g. `https://api.example.com`: the app sees edits to Companies and Event exhibitors at once (see "Exhibitors") |
 | `MARKET_NEWS_IMAGE_HOSTS`                                   | optional, where market news photos may be downloaded from, comma-separated; `upload.wikimedia.org` by default (see "Market news") |
 
@@ -1727,33 +1727,45 @@ two-factor. Passkeys are stored on the user (`passkeys`) and can't be read throu
 command above leaves them in place; to remove an account's passkeys as well, add `passkeys: ""` to its
 `$unset`. See [the feature spec](docs/features/passkey-login.md) for the endpoints and checks.
 
-## Email (SendGrid)
+## Email
 
 Payload sends "forgot password" emails. Without an email service it only writes them to the log
-(`docker compose logs cms`). To send them through SendGrid:
+(`docker compose logs cms`). It sends them over SMTP, with the same settings as awoz-api and the Vigor website, e.g.
+through Amazon SES (setting up SES step by step: awoz-api's README, "Email with Amazon SES"):
 
-1. **Verify a sender** in SendGrid (_Settings → Sender Authentication_). Either verify a single address
-   (_Single Sender Verification_, done in a minute), or authenticate your domain by adding the DNS records
-   SendGrid shows, which keeps the emails out of spam folders.
-2. **Create an API key** (_Settings → API Keys → Create API Key_): choose _Restricted Access_, set
-   _Mail Send_ to _Full Access_, and copy the key; SendGrid shows it only once.
+1. **Verify the sender's domain** with the mail service. In SES: _Configuration → Identities → Create identity →
+   Domain_, with Easy DKIM, and add the DNS records it shows. While SES is in the sandbox, it only sends to verified
+   addresses and domains.
+2. **Create SMTP credentials.** In SES: _SMTP settings → Create SMTP credentials_, and copy the SMTP user name and
+   password (shown once). They aren't AWS access keys, and work only in that SES region.
 3. **Add to `.env`** and run `./deploy/deploy.sh`:
 
    ```bash
-   SENDGRID_API_KEY=SG.xxxxxxxx
-   EMAIL_FROM_ADDRESS=cms@example.com   # the sender verified in step 1
+   SMTP_HOST=email-smtp.<region>.amazonaws.com   # the SMTP endpoint SES shows
+   SMTP_USERNAME=…
+   SMTP_PASSWORD=…
+   EMAIL_FROM_ADDRESS=cms@example.com            # on the domain verified in step 1
    EMAIL_FROM_NAME=Payload CMS
    ```
+
+   The CMS uses STARTTLS on port 587, checks the server's certificate and never falls back to an unencrypted
+   connection. For port 465, add `SMTP_PORT=465` and `SMTP_SECURITY=tls`; `SMTP_SECURITY=none` is only for a mail
+   server on the same machine.
 
 4. **Test:** log out, choose **Forgot password?**, and enter your email. The link in the email opens
    `SERVER_URL/admin/reset/…`, is valid for one hour and works once. After choosing a new password you still
    need your two-factor code.
 
 Payload sends at most one reset email per account every 15 seconds, and answers the same way for unknown
-addresses, so the form doesn't reveal which accounts exist. If no email arrives, look for
-`SendGrid rejected the email` in `docker compose logs cms`: `401`/`403` means the key is wrong or lacks the
-Mail Send permission; a sender error means `EMAIL_FROM_ADDRESS` isn't verified. SendGrid's _Activity Feed_
-shows whether an email was delivered.
+addresses, so the form doesn't reveal which accounts exist. If no email arrives, look in `docker compose logs cms`:
+
+- `Emails can't be sent: …` (at startup and on each try) names a missing or wrong setting.
+- `The mail server didn't take the email: …` gives the server's answer, with addresses shown as `<address>`:
+  `535 Authentication Credentials Invalid` means wrong SMTP credentials, or ones from another SES region;
+  `554 Message rejected: Email address is not verified` means the sender's domain isn't verified, or SES is still in
+  the sandbox and the recipient isn't verified.
+
+The SES console's _Account dashboard_ shows how many emails were sent.
 
 ## Troubleshooting
 
