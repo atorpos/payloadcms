@@ -18,7 +18,7 @@ Paths include Payload's /api prefix. File names are relative to src/endpoints.
 | Exhibitor claims | POST /api/app/exhibitor-discovery/events/:id/claim and /status | appExhibitorDiscovery.ts |
 | Clients | POST /api/app/clients; GET/PATCH /api/app/clients/by-account/:appUserId | appClients.ts |
 | AI chats | POST /api/app/chat-messages; GET /api/app/chat-sessions/to-summarize; POST /api/app/accounts/delete | appChat.ts |
-| Products | GET /api/app/products | appProducts.ts |
+| Products | GET /api/app/products (with photos, options, prices by combination and the company; [spec](https://github.com/atorpos/VgemsAI/blob/main/docs/features/PRODUCT_OPTIONS.md)) | appProducts.ts |
 | Market | GET /api/app/market; POST /api/app/market-prices | appMarket.ts |
 | Market news | GET/POST /api/app/market-news | appMarketNews.ts |
 | Vigor push | GET /api/app/push-notifications/due; POST /api/app/push-notifications/:id/start and /result | appPushNotifications.ts |

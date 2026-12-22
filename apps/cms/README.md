@@ -748,7 +748,8 @@ Optional fields left empty, such as WeChat or a social link, are left out on the
 tagline and portal name are per language; the others are the same in every language.
 
 **Images** go to Media like any upload (to S3 when it's on). A product without a photo gets a drawn
-illustration on the website.
+illustration on the website. **More photos** (up to 9, drag to reorder) are for the VgemsAI app, which shows them after
+the product's **Image**; the website shows only the **Image**.
 
 **Hiding a product.** Tick **Hide on the website** in a product's sidebar and publish the change: the
 product leaves the website (its page, the catalog, search, Vigor AI, the sitemap) in every language, but
@@ -764,7 +765,21 @@ language afterwards.
 lists had one gemstone: the first `./deploy/deploy.sh` of this version moves it into the list by itself
 (a migration in `src/migrations`; locally, run `pnpm payload migrate`).
 
-**Catalog choices** (categories, gemstones, metals, units, badges, news categories) are in
+**Grades, materials and prices by combination** are for the VgemsAI app, where a buyer picks a gemstone, size, grade and
+material before adding a product to the cart. The website doesn't show them.
+
+- **Grades**: AAA, AA, A and B, best first. Leave it empty when the product isn't graded: the app then doesn't ask.
+- **Material** is the main one (the one the website shows); **Also comes in** has the others, if any.
+- **Prices by combination** gives a combination its own price and SKU. Fill in only the choices that matter: a row with
+  just `AAA` prices every AAA piece, one with `Amethyst`, `8 mm` and `AAA` only that one. When several rows fit what the
+  buyer picked, the one with the most choices filled in counts; among equals, the first. When none fits, the product's
+  own **Price (USD)** and **SKU** count. A row without a price is "on request". Saving is refused, naming the row, for
+  one without any choice, one with a choice the product doesn't come in, and the same combination twice (drafts can be
+  saved unfinished).
+- **Company** (sidebar) is where the product comes from, one of **Business → Companies**. The app shows its name to
+  everyone; the public API doesn't have it.
+
+**Catalog choices** (categories, gemstones, metals, grades, units, badges, news categories) are in
 `src/vigor/options.ts`. The website translates them with the `glossary` in its `shared/i18n/*.json`: when
 you add one, add its translations there too, or it shows in English on the other languages' pages.
 
@@ -1336,13 +1351,16 @@ with their accounts:
 The app's **Products** tab shows the Vigor website's catalog (**Vigor website → Products**), through awoz-api,
 which searches, filters and sorts it for the app. `GET /api/app/products?locale=en`
 (`src/endpoints/appProducts.ts`) gives awoz-api every product the website shows (published and not hidden), in
-their sort order, with their photo's URLs. In another language (`es`, `fr`, `zh-Hant`) it gives the same
-products, as the website does: each in that language where its translation is published, otherwise in English.
+their sort order, with their photos' URLs, what they come in, their prices by combination and their company's
+name and country. In another language (`es`, `fr`, `zh-Hant`) it gives the same products, as the website does:
+each in that language where its translation is published, otherwise in English. What the app does with them:
+[product options](https://github.com/atorpos/VgemsAI/blob/main/docs/features/PRODUCT_OPTIONS.md) in VgemsAI.
 
-**Prices:** each product has an optional **Price (USD)**, per unit (piece, pair, parcel or strand). Only
-people signed in to the app see it; awoz-api leaves it out for everyone else, and the website and the public API
-(`/api/vigor-products`) never get it, since only logged-in editors can read the field. Without a price the app
-says "price on request". As with any change to a product, publish it to apply it.
+**Prices:** each product has an optional **Price (USD)**, per unit (piece, pair, parcel or strand), and optional
+**Prices by combination** (see "Vigor website"). Only people signed in to the app see them; awoz-api leaves them
+out for everyone else, and the website and the public API (`/api/vigor-products`) never get them, since only
+logged-in editors can read those fields. Without a price the app says "price on request". As with any change to a
+product, publish it to apply it.
 
 #### Push notifications
 

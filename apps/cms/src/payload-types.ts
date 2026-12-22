@@ -2579,24 +2579,185 @@ export interface VigorProduct {
     | 'Loose (unset)'
     | 'No metal';
   /**
+   * Other materials this style also comes in, if any.
+   */
+  otherMetals?:
+    | (
+        | '18K yellow gold'
+        | '18K white gold'
+        | '18K rose gold'
+        | '14K yellow gold'
+        | '14K white gold'
+        | 'Platinum'
+        | 'Sterling silver'
+        | '18K yellow gold clasp'
+        | 'Sterling silver clasp'
+        | 'Loose (unset)'
+        | 'No metal'
+      )[]
+    | null;
+  /**
+   * Every quality grade this style comes in. Empty: the app asks for none.
+   */
+  grades?: ('AAA' | 'AA' | 'A' | 'B')[] | null;
+  /**
    * Optional, e.g. 1.20 ct emerald, 0.45 ct diamonds; inner length 19 cm
    */
   weight?: string | null;
   moq: number;
   unit: 'piece' | 'pair' | 'parcel' | 'strand';
   /**
-   * Optional, in US dollars per unit (above). Only people signed in to the VgemsAI app see it; the website and its visitors never get it. Empty: "price on request". Publish the change to apply it.
+   * Optional, in US dollars per unit (above), for every combination not listed below. Only people signed in to the VgemsAI app see it; the website and its visitors never get it. Empty: "price on request". Publish the change to apply it.
    */
   price?: number | null;
+  /**
+   * Optional: a price and SKU of its own for a gemstone, size, grade and material. Leave a choice empty when it doesn’t matter, e.g. only a grade for one price per grade. When several rows fit what a buyer picked, the one with the most choices filled in counts; among equals, the first.
+   */
+  variants?:
+    | {
+        stone?:
+          | (
+              | 'Emerald'
+              | 'Diamond'
+              | 'Lab-grown diamond'
+              | 'Sapphire'
+              | 'Ruby'
+              | 'Pearl'
+              | 'Tanzanite'
+              | 'Amazonite'
+              | 'Amethyst'
+              | 'Artistic jasper'
+              | 'Bamboo coral (dyed)'
+              | 'Black agate'
+              | 'Black and white onyx'
+              | 'Black line jasper'
+              | 'Black obsidian'
+              | 'Black onyx'
+              | 'Black stone'
+              | 'Blue agate'
+              | 'Blue goldstone'
+              | 'Blue lace agate'
+              | 'Botswana agate'
+              | 'Brecciated jasper'
+              | 'Butter jasper'
+              | 'Carnelian'
+              | "Cat's eye (synthetic)"
+              | 'Citrine'
+              | 'Crackle quartz'
+              | 'Crystal quartz'
+              | 'Dalmatian jasper'
+              | 'Dumortierite'
+              | 'Dyed howlite'
+              | 'Fancy agate'
+              | 'Flower jasper'
+              | 'Fluorite'
+              | 'Garnet'
+              | 'Goldstone'
+              | 'Green agate'
+              | 'Green aventurine'
+              | 'Green lace stone'
+              | 'Hematite'
+              | 'Hydrothermal citrine'
+              | 'Imitation tourmaline'
+              | 'Jadeite (B+C treated)'
+              | 'Korea jade'
+              | 'Labradorite'
+              | 'Lapis lazuli'
+              | 'Lavender agate'
+              | 'Lavender amethyst'
+              | 'Lemon new jade'
+              | 'Lemon quartz'
+              | 'Leopard skin jasper'
+              | 'Lepidolite'
+              | 'Malachite'
+              | 'Mixed stones'
+              | 'Moss agate'
+              | 'Mookaite jasper'
+              | 'Mother of pearl'
+              | 'New jade'
+              | 'Ocean jasper'
+              | 'Olive quartz'
+              | 'Peach aventurine'
+              | 'Peach stone'
+              | 'Picasso jasper'
+              | 'Picture jasper'
+              | 'Pink agate'
+              | 'Purple agate (dyed)'
+              | 'Qinghai jade'
+              | 'Rainbow fluorite'
+              | 'Red agate'
+              | 'Red aventurine'
+              | 'Red jasper'
+              | 'Red picture jasper'
+              | 'Rhodonite'
+              | 'Rose quartz'
+              | 'Rutilated quartz'
+              | 'Smoky quartz'
+              | 'Snowflake obsidian'
+              | 'Sodalite'
+              | 'South China jade'
+              | 'Three-color tiger eye'
+              | 'Tiger eye'
+              | 'Tourmaline'
+              | 'Turquoise'
+              | 'Unakite'
+              | 'White and dyed howlite'
+              | 'White howlite'
+              | 'White onyx'
+              | 'White quartz'
+              | 'Yellow calcite'
+              | 'Yellow turquoise jasper'
+              | 'Zebra jasper'
+            )
+          | null;
+        /**
+         * As in Sizes above. Empty: any.
+         */
+        size?: string | null;
+        grade?: ('AAA' | 'AA' | 'A' | 'B') | null;
+        metal?:
+          | (
+              | '18K yellow gold'
+              | '18K white gold'
+              | '18K rose gold'
+              | '14K yellow gold'
+              | '14K white gold'
+              | 'Platinum'
+              | 'Sterling silver'
+              | '18K yellow gold clasp'
+              | 'Sterling silver clasp'
+              | 'Loose (unset)'
+              | 'No metal'
+            )
+          | null;
+        /**
+         * Per unit. Empty: on request, also when the product has a price above. Never on the website.
+         */
+        price?: number | null;
+        /**
+         * Empty: the product’s SKU
+         */
+        sku?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   summary: string;
   /**
    * Separate paragraphs with a blank line.
    */
   body?: string | null;
   /**
-   * Optional product photo. Without one, the website draws the piece from its gemstone and metal.
+   * Optional product photo: the first one in the app, and the one on the website. Without one, the website draws the piece from its gemstone and metal.
    */
   image?: (string | null) | Media;
+  /**
+   * Optional: the other photos of this product, in the order the VgemsAI app shows them after the one above. The website shows only the one above.
+   */
+  photos?: (string | Media)[] | null;
+  /**
+   * The company this product comes from (Business → Companies). The VgemsAI app shows its name. Empty: none is shown.
+   */
+  company?: (string | null) | Company;
   /**
    * Takes the product off the website (its page, the catalog, search and Vigor AI) without unpublishing or deleting it. Publish the change to apply it; untick and publish to show it again.
    */
@@ -4116,13 +4277,28 @@ export interface VigorProductsSelect<T extends boolean = true> {
   stones?: T;
   sizes?: T;
   metal?: T;
+  otherMetals?: T;
+  grades?: T;
   weight?: T;
   moq?: T;
   unit?: T;
   price?: T;
+  variants?:
+    | T
+    | {
+        stone?: T;
+        size?: T;
+        grade?: T;
+        metal?: T;
+        price?: T;
+        sku?: T;
+        id?: T;
+      };
   summary?: T;
   body?: T;
   image?: T;
+  photos?: T;
+  company?: T;
   hidden?: T;
   slug?: T;
   sku?: T;

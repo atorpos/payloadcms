@@ -1,9 +1,20 @@
-import type { Access, CollectionConfig, Condition, FieldAccess, Where } from 'payload'
+import type {
+  Access,
+  ArrayFieldValidation,
+  CollectionConfig,
+  Condition,
+  FieldAccess,
+  SelectField,
+  Where,
+} from 'payload'
 
-import { text, textarea } from 'payload/shared'
+import { array, text, textarea } from 'payload/shared'
+
+import type { ProductOptions, Variant } from '../productVariants'
 
 import { bodyField, imageField, requiredInEnglish, slugField, sortOrderField } from '../fields'
-import { badges, gemstones, metals, productCategories, units } from '../options'
+import { badges, gemstones, grades, metals, productCategories, units } from '../options'
+import { materialsOf, variantsProblem } from '../productVariants'
 import { revalidateVigorAfterChange, revalidateVigorAfterDelete } from '../revalidate'
 
 /**
@@ -11,7 +22,9 @@ import { revalidateVigorAfterChange, revalidateVigorAfterDelete } from '../reval
  * that aren't hidden ("Hide on the website"). A hidden product is never sent outside the admin panel.
  */
 const publishedAndShown: Access = ({ req }) => {
-  const shown: Where = { and: [{ _status: { equals: 'published' } }, { hidden: { not_equals: true } }] }
+  const shown: Where = {
+    and: [{ _status: { equals: 'published' } }, { hidden: { not_equals: true } }],
+  }
   return req.user ? true : shown
 }
 
@@ -23,6 +36,32 @@ const loggedInOnly: FieldAccess = ({ req }) => Boolean(req.user)
 
 /** Shown only on products imported from the old website */
 const isLegacy: Condition = (data) => Boolean(data?.legacyCode)
+
+/** In "Prices by combination", only what the product itself comes in can be chosen */
+const onlyTheProducts =
+  (choices: (product: ProductOptions) => string[]): SelectField['filterOptions'] =>
+  ({ data, options }) => {
+    const offered = choices(data)
+    return options.filter((option) =>
+      offered.includes(typeof option === 'string' ? option : option.value),
+    )
+  }
+
+const validateVariants: ArrayFieldValidation = (value, options) => {
+  const rows = array(value, options)
+
+  if (rows !== true) {
+    return rows
+  }
+
+  return (
+    // The rows as the fields below define them, and the product they're in
+    variantsProblem({
+      product: options.data as ProductOptions,
+      variants: (value ?? []) as Variant[],
+    }) ?? true
+  )
+}
 
 /** The Vigor website's catalog: /products and a page per product at /products/<slug> */
 export const VigorProducts: CollectionConfig = {
@@ -100,8 +139,33 @@ export const VigorProducts: CollectionConfig = {
         {
           name: 'metal',
           type: 'select',
+          label: 'Material',
           options: metals,
           required: true,
+        },
+        {
+          name: 'otherMetals',
+          type: 'select',
+          admin: {
+            description: 'Other materials this style also comes in, if any.',
+          },
+          hasMany: true,
+          label: 'Also comes in',
+          options: metals,
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'grades',
+          type: 'select',
+          admin: {
+            description: 'Every quality grade this style comes in. Empty: the app asks for none.',
+          },
+          hasMany: true,
+          options: grades,
         },
         {
           name: 'weight',
@@ -142,11 +206,91 @@ export const VigorProducts: CollectionConfig = {
       access: { read: loggedInOnly },
       admin: {
         description:
-          'Optional, in US dollars per unit (above). Only people signed in to the VgemsAI app see it; the website and its visitors never get it. Empty: "price on request". Publish the change to apply it.',
+          'Optional, in US dollars per unit (above), for every combination not listed below. Only people signed in to the VgemsAI app see it; the website and its visitors never get it. Empty: "price on request". Publish the change to apply it.',
         step: 0.01,
       },
       label: 'Price (USD)',
       min: 0,
+    },
+    {
+      // What a buyer picked in the app gets the price and SKU of the row that fits it best
+      // (../productVariants.ts; awoz-api and the app follow the same rule)
+      name: 'variants',
+      type: 'array',
+      admin: {
+        components: { RowLabel: '/components/VariantRowLabel#VariantRowLabel' },
+        description:
+          'Optional: a price and SKU of its own for a gemstone, size, grade and material. Leave a choice empty when it doesn’t matter, e.g. only a grade for one price per grade. When several rows fit what a buyer picked, the one with the most choices filled in counts; among equals, the first.',
+        initCollapsed: true,
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'stone',
+              type: 'select',
+              admin: { placeholder: 'Any' },
+              filterOptions: onlyTheProducts((product) => product.stones ?? []),
+              label: 'Gemstone',
+              options: gemstones,
+            },
+            {
+              name: 'size',
+              type: 'text',
+              admin: { description: 'As in Sizes above. Empty: any.' },
+            },
+            {
+              name: 'grade',
+              type: 'select',
+              admin: { placeholder: 'Any' },
+              filterOptions: onlyTheProducts((product) => product.grades ?? []),
+              options: grades,
+            },
+            {
+              name: 'metal',
+              type: 'select',
+              admin: { placeholder: 'Any' },
+              filterOptions: onlyTheProducts(materialsOf),
+              label: 'Material',
+              options: metals,
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'price',
+              type: 'number',
+              access: { read: loggedInOnly },
+              admin: {
+                description:
+                  'Per unit. Empty: on request, also when the product has a price above. Never on the website.',
+                step: 0.01,
+              },
+              label: 'Price (USD)',
+              min: 0,
+            },
+            {
+              name: 'sku',
+              type: 'text',
+              admin: { description: 'Empty: the product’s SKU' },
+              hooks: {
+                beforeDuplicate: [({ value }) => (value ? `${value}-COPY` : value)],
+              },
+              label: 'SKU',
+            },
+          ],
+        },
+      ],
+      label: 'Prices by combination',
+      labels: {
+        plural: 'Combinations',
+        singular: 'Combination',
+      },
+      maxRows: 200,
+      validate: validateVariants,
     },
     {
       name: 'summary',
@@ -158,8 +302,34 @@ export const VigorProducts: CollectionConfig = {
     bodyField,
     imageField({
       description:
-        'Optional product photo. Without one, the website draws the piece from its gemstone and metal.',
+        'Optional product photo: the first one in the app, and the one on the website. Without one, the website draws the piece from its gemstone and metal.',
     }),
+    {
+      name: 'photos',
+      type: 'upload',
+      admin: {
+        description:
+          'Optional: the other photos of this product, in the order the VgemsAI app shows them after the one above. The website shows only the one above.',
+      },
+      filterOptions: { mimeType: { contains: 'image/' } },
+      hasMany: true,
+      label: 'More photos',
+      maxRows: 9,
+      relationTo: 'media',
+    },
+    {
+      // The app shows its name to everyone (../../endpoints/appProducts.ts), the website doesn't yet
+      name: 'company',
+      type: 'relationship',
+      access: { read: loggedInOnly },
+      admin: {
+        description:
+          'The company this product comes from (Business → Companies). The VgemsAI app shows its name. Empty: none is shown.',
+        position: 'sidebar',
+      },
+      index: true,
+      relationTo: 'companies',
+    },
     {
       name: 'hidden',
       type: 'checkbox',
