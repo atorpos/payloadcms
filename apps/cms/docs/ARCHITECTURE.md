@@ -19,7 +19,7 @@ flowchart LR
 | Domain | CMS responsibility | External boundary |
 | --- | --- | --- |
 | Vigor catalog, sites and legal pages | Localized collections/globals, publication and media | Website and app consume content |
-| Events and exhibitors | Events, companies, event links, evidence, matching and discovery status | Spring Boot discovery/import caller |
+| Events and exhibitors | Events, the company list (exhibitors and sign-ups), event links, evidence, matching and discovery status | Spring Boot discovery/import caller; sign-ups arrive as clients and organizations |
 | Clients, organizations, AI chats | Selected mirrored records, AI chat history and reports | Spring Boot owns account auth and durable business chat |
 | Market | Materials, price history and editorial articles | Spring Boot supplies prices and draft research |
 | Hockey | Member/fantasy content, push queue, trade articles | HockeyPoolCap API owns master NHL data, trade state and account operations |

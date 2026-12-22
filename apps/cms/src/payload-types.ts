@@ -234,6 +234,7 @@ export interface Config {
     };
     companies: {
       events: 'event-exhibitors';
+      signups: 'clients';
     };
     'chat-sessions': {
       messages: 'chat-messages';
@@ -1329,6 +1330,10 @@ export interface Client {
     totalDocs?: number;
   };
   /**
+   * Their company on the company list (Business → Companies). Set when they sign up or change their company, by the name, country and website they entered: it doesn’t show they work there.
+   */
+  companyRecord?: (string | null) | Company;
+  /**
    * How important this client is to the business
    */
   importance?: ('5' | '4' | '3' | '2' | '1') | null;
@@ -1528,7 +1533,7 @@ export interface EventExhibitor {
   createdAt: string;
 }
 /**
- * Exhibitors of trade shows, found on their official exhibitor lists. Empty fields were not on the list.
+ * Companies from the exhibitor lists of trade shows, and those of people who sign up in the VgemsAI app or on the website. A product’s company is one of them. Empty fields were not on the exhibitor list.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "companies".
@@ -1582,12 +1587,12 @@ export interface Company {
    */
   lastVerifiedAt?: string | null;
   /**
-   * Where each value is from: the exhibitor list, its profile page, the company’s website, a web search (checked by the team) or the team
+   * Where each value is from: the exhibitor list, its profile page, the company’s website, a web search (checked by the team), a sign-up or the team
    */
   fieldSources?:
     | {
         field: string;
-        sourceKind: 'exhibitorList' | 'exhibitorProfile' | 'companyWebsite' | 'webSearch' | 'team';
+        sourceKind: 'exhibitorList' | 'exhibitorProfile' | 'companyWebsite' | 'webSearch' | 'signup' | 'team';
         confidence?: ('high' | 'medium') | null;
         sourceUrl?: string | null;
         seenAt?: string | null;
@@ -1595,7 +1600,7 @@ export interface Company {
       }[]
     | null;
   /**
-   * Found by a web search, not on the exhibitor list: check them, then tick "Use the suggestions" to fill in the empty fields with them. Never shown in the app until then.
+   * Found by a web search or entered at a sign-up, not on the exhibitor list: check them, then tick "Use the suggestions" to fill in the empty fields with them. Never shown in the app until then.
    */
   suggestions?: {
     website?: string | null;
@@ -1605,6 +1610,7 @@ export interface Company {
     city?: string | null;
     sourceUrl?: string | null;
     foundAt?: string | null;
+    from?: ('webSearch' | 'signup') | null;
     note?: string | null;
     accept?: boolean | null;
   };
@@ -1617,9 +1623,21 @@ export interface Company {
     totalDocs?: number;
   };
   /**
-   * Possible duplicate: found under a name like another company's, or the same name in another country. Merge them by hand if they are the same, then mark it Checked.
+   * People who signed up with this company’s name. That isn’t checked: it doesn’t show they work there. Never shown in the app.
    */
-  reviewStatus?: ('ok' | 'possibleDuplicate' | 'checked') | null;
+  signups?: {
+    docs?: (string | Client)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Exhibitor list: exhibits at an event. Sign-up: someone signed up with it in the app or on the website.
+   */
+  origins?: ('exhibitor' | 'signup' | 'team')[] | null;
+  /**
+   * New sign-up: anyone can enter any name, so the app doesn't list it until you mark it Checked or it exhibits at an event. Possible duplicate: found under a name like another company's, or the same name in another country. Merge them by hand if they are the same, then mark it Checked.
+   */
+  reviewStatus?: ('ok' | 'newSignup' | 'possibleDuplicate' | 'checked') | null;
   possibleDuplicates?: (string | Company)[] | null;
   /**
    * The exhibitor search never changes this company
@@ -1764,6 +1782,10 @@ export interface Organization {
         id?: string | null;
       }[]
     | null;
+  /**
+   * On the company list (Business → Companies), matched by its name. The people in it chose that name: it doesn’t show they represent the company.
+   */
+  company?: (string | null) | Company;
   memberCount?: number | null;
   /**
    * The company in the app
@@ -2755,7 +2777,7 @@ export interface VigorProduct {
    */
   photos?: (string | Media)[] | null;
   /**
-   * The company this product comes from (Business → Companies). The VgemsAI app shows its name. Empty: none is shown.
+   * The company this product comes from: one of Business → Companies, from an exhibitor list, a sign-up or added by you. The VgemsAI app shows its name to everyone. Empty: none is shown.
    */
   company?: (string | null) | Company;
   /**
@@ -3738,6 +3760,7 @@ export interface ClientsSelect<T extends boolean = true> {
   notes?: T;
   events?: T;
   chatSessions?: T;
+  companyRecord?: T;
   importance?: T;
   status?: T;
   source?: T;
@@ -3764,6 +3787,7 @@ export interface OrganizationsSelect<T extends boolean = true> {
         appUserId?: T;
         id?: T;
       };
+  company?: T;
   memberCount?: T;
   appOrganizationId?: T;
   createdBy?: T;
@@ -3881,10 +3905,13 @@ export interface CompaniesSelect<T extends boolean = true> {
         city?: T;
         sourceUrl?: T;
         foundAt?: T;
+        from?: T;
         note?: T;
         accept?: T;
       };
   events?: T;
+  signups?: T;
+  origins?: T;
   reviewStatus?: T;
   possibleDuplicates?: T;
   locked?: T;

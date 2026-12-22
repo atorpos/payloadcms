@@ -11,12 +11,17 @@ import {
   websiteDomain,
   withSources,
 } from '../exhibitors/companyMatching'
+import { unlinkSignups } from '../exhibitors/signupCompanies'
 import { notifyAwozApiAfterChange, notifyAwozApiAfterDelete } from '../hooks/notifyAwozApi'
 
 /**
- * Companies that exhibit at trade shows, one record per company however many events it attends
- * (see Event exhibitors). awoz-api's exhibitor search adds them from the events' official exhibitor
- * lists (../endpoints/appExhibitorDiscovery.ts); the team can add and correct them by hand.
+ * The company list, one record per company however many events it attends (see Event exhibitors):
+ * - awoz-api's exhibitor search adds companies from the events' official exhibitor lists
+ *   (../endpoints/appExhibitorDiscovery.ts);
+ * - sign-ups in the VgemsAI app and on the Vigor website add theirs (../exhibitors/signupCompanies.ts), as
+ *   "New sign-up" until the team has checked them or an event has them as an exhibitor;
+ * - the team can add and correct them by hand.
+ * "On the list from" says which. A product's company is one of them, wherever it's from.
  *
  * Only what an exhibitor list, its profile pages or the company's own website (linked from the list)
  * shows is saved, each value with where it's from (Sources): an empty field means it wasn't there,
@@ -29,7 +34,7 @@ import { notifyAwozApiAfterChange, notifyAwozApiAfterDelete } from '../hooks/not
  * the team ticks "Use the suggestions".
  *
  * The app shows companies through awoz-api (../endpoints/appCompanies.ts): never the review fields,
- * sources or suggestions.
+ * sources or suggestions, nor a new sign-up.
  */
 
 /** The fields a suggestion can fill in */
@@ -50,6 +55,10 @@ const prepareCompany: CollectionBeforeChangeHook = ({
   }
 
   if (byTeam) {
+    if (operation === 'create' && !data.origins?.length) {
+      data.origins = ['team']
+    }
+
     const now = new Date().toISOString()
     const edited =
       operation === 'create'
@@ -82,7 +91,7 @@ const prepareCompany: CollectionBeforeChangeHook = ({
         sources = withSources(sources, accepted, {
           confidence: 'high',
           seenAt: now,
-          sourceKind: 'webSearch',
+          sourceKind: suggestions.from === 'signup' ? 'signup' : 'webSearch',
           sourceUrl: suggestions.sourceUrl ?? null,
         })
       }
@@ -115,9 +124,9 @@ export const Companies: CollectionConfig = {
     update: loggedIn,
   },
   admin: {
-    defaultColumns: ['name', 'country', 'website', 'reviewStatus', 'lastVerifiedAt'],
+    defaultColumns: ['name', 'country', 'origins', 'reviewStatus', 'lastVerifiedAt'],
     description:
-      'Exhibitors of trade shows, found on their official exhibitor lists. Empty fields were not on the list.',
+      'Companies from the exhibitor lists of trade shows, and those of people who sign up in the VgemsAI app or on the website. A product’s company is one of them. Empty fields were not on the exhibitor list.',
     group: 'Business',
     listSearchableFields: ['name', 'localName', 'country', 'website'],
     useAsTitle: 'name',
@@ -125,7 +134,7 @@ export const Companies: CollectionConfig = {
   defaultSort: 'name',
   hooks: {
     afterChange: [notifyAwozApiAfterChange],
-    afterDelete: [notifyAwozApiAfterDelete],
+    afterDelete: [notifyAwozApiAfterDelete, unlinkSignups],
     beforeChange: [prepareCompany],
   },
   fields: [
@@ -305,7 +314,7 @@ export const Companies: CollectionConfig = {
       type: 'array',
       admin: {
         description:
-          'Where each value is from: the exhibitor list, its profile page, the company’s website, a web search (checked by the team) or the team',
+          'Where each value is from: the exhibitor list, its profile page, the company’s website, a web search (checked by the team), a sign-up or the team',
         initCollapsed: true,
         readOnly: true,
       },
@@ -324,6 +333,7 @@ export const Companies: CollectionConfig = {
                 { label: 'Profile on the exhibitor list', value: 'exhibitorProfile' },
                 { label: 'Company website', value: 'companyWebsite' },
                 { label: 'Web search, checked by the team', value: 'webSearch' },
+                { label: 'Sign-up', value: 'signup' },
                 { label: 'The team', value: 'team' },
               ],
               required: true,
@@ -360,7 +370,7 @@ export const Companies: CollectionConfig = {
             ),
           ),
         description:
-          'Found by a web search, not on the exhibitor list: check them, then tick "Use the suggestions" to fill in the empty fields with them. Never shown in the app until then.',
+          'Found by a web search or entered at a sign-up, not on the exhibitor list: check them, then tick "Use the suggestions" to fill in the empty fields with them. Never shown in the app until then.',
       },
       label: 'Suggestions',
       fields: [
@@ -397,6 +407,15 @@ export const Companies: CollectionConfig = {
             },
           ],
         },
+        {
+          name: 'from',
+          type: 'select',
+          admin: { readOnly: true },
+          options: [
+            { label: 'Web search', value: 'webSearch' },
+            { label: 'Sign-up', value: 'signup' },
+          ],
+        },
         { name: 'note', type: 'textarea', admin: { readOnly: true }, maxLength: 1000 },
         { name: 'accept', type: 'checkbox', label: 'Use the suggestions' },
       ],
@@ -413,17 +432,50 @@ export const Companies: CollectionConfig = {
       on: 'company',
     },
     {
+      name: 'signups',
+      type: 'join',
+      admin: {
+        defaultColumns: ['contactName', 'jobTitle', 'status', 'createdAt'],
+        description:
+          'People who signed up with this company’s name. That isn’t checked: it doesn’t show they work there. Never shown in the app.',
+      },
+      collection: 'clients',
+      defaultLimit: 50,
+      label: 'Sign-ups',
+      on: 'companyRecord',
+    },
+    {
+      name: 'origins',
+      type: 'select',
+      admin: {
+        description:
+          'Exhibitor list: exhibits at an event. Sign-up: someone signed up with it in the app or on the website.',
+        position: 'sidebar',
+        readOnly: true,
+      },
+      hasMany: true,
+      index: true,
+      label: 'On the list from',
+      options: [
+        { label: 'Exhibitor list', value: 'exhibitor' },
+        { label: 'Sign-up', value: 'signup' },
+        { label: 'The team', value: 'team' },
+      ],
+    },
+    {
       name: 'reviewStatus',
       type: 'select',
       admin: {
         description:
-          "Possible duplicate: found under a name like another company's, or the same name in another country. Merge them by hand if they are the same, then mark it Checked.",
+          "New sign-up: anyone can enter any name, so the app doesn't list it until you mark it Checked or it exhibits at an event. Possible duplicate: found under a name like another company's, or the same name in another country. Merge them by hand if they are the same, then mark it Checked.",
         position: 'sidebar',
       },
       defaultValue: 'ok',
+      index: true,
       label: 'Review',
       options: [
         { label: 'OK', value: 'ok' },
+        { label: 'New sign-up', value: 'newSignup' },
         { label: 'Possible duplicate', value: 'possibleDuplicate' },
         { label: 'Checked', value: 'checked' },
       ],

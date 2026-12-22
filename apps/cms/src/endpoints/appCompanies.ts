@@ -3,6 +3,7 @@ import type { Endpoint, PayloadRequest, Where } from 'payload'
 import type { Company, Event, EventExhibitor } from '../payload-types'
 
 import { categories } from '../exhibitors/companyMatching'
+import { isListed } from '../exhibitors/signupCompanies'
 import { localDay } from '../zonedTime'
 import { refuseWithoutAppApiKey } from './appApiKey'
 
@@ -18,7 +19,8 @@ import { refuseWithoutAppApiKey } from './appApiKey'
  *
  * Only what an exhibitor list or the company's website publishes leaves the CMS (names, country, city,
  * address, phone, email, website, contact page, social media, categories, description, source): never
- * the review fields, sources, suggestions, aliases or who added it. Lists take `page` (from 1),
+ * the review fields, sources, suggestions, aliases or who added it, and never a new sign-up the team
+ * hasn't checked (../exhibitors/signupCompanies.ts). Lists take `page` (from 1),
  * `limit` (1 to 100, 50 by default) and `sort` (see each), and answer as Payload's REST API does:
  * `{ docs, totalDocs, page, limit, totalPages, hasNextPage }`.
  */
@@ -131,7 +133,7 @@ export const appCompaniesEndpoint: Endpoint = {
       return refused
     }
 
-    const filters: Where[] = []
+    const filters: Where[] = [isListed]
     const search = param(req, 'search')
     const country = param(req, 'country')
     const industry = param(req, 'industry')
@@ -176,7 +178,7 @@ export const appCompaniesEndpoint: Endpoint = {
       overrideAccess: true,
       page,
       sort: COMPANY_SORTS[param(req, 'sort') ?? ''] ?? COMPANY_SORTS.name,
-      where: filters.length ? { and: filters } : {},
+      where: { and: filters },
     })
 
     return Response.json({ ...pageOf(result), docs: result.docs.map(publicCompany) })
@@ -203,7 +205,7 @@ export const appCompanyEndpoint: Endpoint = {
 
     const company = await findById<Company>(req, 'companies')
 
-    if (!company) {
+    if (!company || company.reviewStatus === 'newSignup') {
       return notFound('Company')
     }
 
@@ -248,7 +250,7 @@ export const appCompanyEventsEndpoint: Endpoint = {
 
     const company = await findById<Company>(req, 'companies')
 
-    if (!company) {
+    if (!company || company.reviewStatus === 'newSignup') {
       return notFound('Company')
     }
 

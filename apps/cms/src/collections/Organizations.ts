@@ -101,6 +101,19 @@ export const Organizations: CollectionConfig = {
       },
     },
     {
+      // Kept by src/exhibitors/signupCompanies.ts
+      name: 'company',
+      type: 'relationship',
+      admin: {
+        description:
+          'On the company list (Business → Companies), matched by its name. The people in it chose that name: it doesn’t show they represent the company.',
+        position: 'sidebar',
+      },
+      index: true,
+      label: 'Company on the list',
+      relationTo: 'companies',
+    },
+    {
       name: 'memberCount',
       type: 'number',
       admin: {

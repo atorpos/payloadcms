@@ -1,5 +1,6 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 
+import { linkOrganizationToCompany, releaseCompany } from '../exhibitors/signupCompanies'
 import { refuseWithoutAppApiKey } from './appApiKey'
 
 /**
@@ -27,7 +28,8 @@ const organizationId = (req: PayloadRequest) => Number(req.routeParams?.id)
  *   { name, emailDomain: "acme.com" | null,
  *     members: [{ appUserId, role: "admin" | "staff", joinedVia: "created" | "email" | "code", joinedAt }] }
  *
- * Each person is linked to the client made from their signup, when there is one. Answers `200 { id }`.
+ * Each person is linked to the client made from their signup, when there is one, and the company to the one
+ * on the company list (../exhibitors/signupCompanies.ts). Answers `200 { id }`.
  */
 export const appOrganizationSaveEndpoint: Endpoint = {
   handler: async (req) => {
@@ -124,6 +126,8 @@ export const appOrganizationSaveEndpoint: Endpoint = {
           overrideAccess: true,
         })
 
+    await linkOrganizationToCompany({ organization: saved, payload: req.payload })
+
     return Response.json({ id: saved.id })
   },
   method: 'put',
@@ -144,10 +148,22 @@ export const appOrganizationDeleteEndpoint: Endpoint = {
       return badRequest('The company ID must be a positive whole number.', 'id')
     }
 
+    const byId = { appOrganizationId: { equals: appOrganizationId } }
+    const { docs } = await req.payload.find({
+      collection: 'organizations',
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+      pagination: false,
+      where: byId,
+    })
+    if (docs[0]) {
+      await releaseCompany({ except: docs[0].id, id: docs[0].company, payload: req.payload })
+    }
     await req.payload.delete({
       collection: 'organizations',
       overrideAccess: true,
-      where: { appOrganizationId: { equals: appOrganizationId } },
+      where: byId,
     })
 
     return new Response(null, { status: 204 })
@@ -177,7 +193,7 @@ export const linkAppClient = async ({
     where: { 'members.appUserId': { equals: appUserId } },
   })
   for (const organization of organizations) {
-    await req.payload.update({
+    const linked = await req.payload.update({
       id: organization.id,
       collection: 'organizations',
       data: {
@@ -188,6 +204,7 @@ export const linkAppClient = async ({
       depth: 0,
       overrideAccess: true,
     })
+    await linkOrganizationToCompany({ organization: linked, payload: req.payload })
   }
 
   for (const side of ['reporter', 'reported'] as const) {

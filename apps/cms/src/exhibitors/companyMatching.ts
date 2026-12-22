@@ -149,6 +149,7 @@ const COUNTRY_ALIASES: Record<string, string> = {
   'great britain': 'united kingdom',
   'hong kong sar': 'hong kong',
   'hong kong, china': 'hong kong',
+  macao: 'macau',
   'mainland china': 'china',
   "people's republic of china": 'china',
   prc: 'china',
@@ -156,6 +157,7 @@ const COUNTRY_ALIASES: Record<string, string> = {
   korea: 'south korea',
   'taiwan, china': 'taiwan',
   turkiye: 'turkey',
+  türkiye: 'turkey',
   uae: 'united arab emirates',
   uk: 'united kingdom',
   'united states of america': 'united states',
@@ -380,6 +382,67 @@ export const matchCompany = (
   return { kind: 'none' }
 }
 
+/** What people without a company type at a sign-up, where a company is required; as normalizeName gives it */
+const NOT_COMPANIES = new Set([
+  'aucune',
+  'freelance',
+  'freelancer',
+  'independent',
+  'individual',
+  'n a',
+  'na',
+  'nil',
+  'ninguna',
+  'no',
+  'none',
+  'particular',
+  'particulier',
+  'personal',
+  'self',
+  'self employed',
+  'student',
+  'test',
+  '个人',
+  '個人',
+  '无',
+  '無',
+])
+
+/** Whether a sign-up's company can go on the list: not empty, a legal form alone, or "N/A" and the like */
+export const isCompanyName = (name: null | string | undefined): boolean => {
+  const normalized = normalizeName(name)
+
+  return normalized.length > 1 && !NOT_COMPANIES.has(normalized)
+}
+
+/**
+ * The company on the list a sign-up belongs to, or null for a new one, with those it may be the same as.
+ * Like matchCompany; but when the list already has the company twice, a sign-up joins the first of
+ * them: a third copy would help nobody.
+ */
+export const matchSignup = (
+  signup: Omit<MatchableCompany, 'id'>,
+  candidates: MatchableCompany[],
+): { company: MatchableCompany | null; possibleDuplicates: MatchableCompany[] } => {
+  const match = matchCompany(signup, candidates)
+
+  switch (match.kind) {
+    case 'none':
+      return { company: null, possibleDuplicates: [] }
+    case 'possible': {
+      const same = match.companies.find(
+        (company) => matchCompany(signup, [company]).kind === 'same',
+      )
+
+      return same
+        ? { company: same, possibleDuplicates: [] }
+        : { company: null, possibleDuplicates: match.companies }
+    }
+    case 'same':
+      return { company: match.company, possibleDuplicates: [] }
+  }
+}
+
 /** The text fields an exhibitor list, its profile pages or the company's website can tell */
 export const TEXT_FIELDS = [
   'localName',
@@ -493,6 +556,7 @@ export type SourceKind =
   | 'companyWebsite'
   | 'exhibitorList'
   | 'exhibitorProfile'
+  | 'signup'
   | 'team'
   | 'webSearch'
 

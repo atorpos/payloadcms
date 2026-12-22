@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { loggedIn } from '../access/loggedIn'
+import { companyExhibits } from '../exhibitors/signupCompanies'
 import { notifyAwozApiAfterChange, notifyAwozApiAfterDelete } from '../hooks/notifyAwozApi'
 
 /**
@@ -31,7 +32,7 @@ export const EventExhibitors: CollectionConfig = {
   },
   defaultSort: 'listedName',
   hooks: {
-    afterChange: [notifyAwozApiAfterChange],
+    afterChange: [companyExhibits, notifyAwozApiAfterChange],
     afterDelete: [notifyAwozApiAfterDelete],
   },
   // A company is listed once per event
