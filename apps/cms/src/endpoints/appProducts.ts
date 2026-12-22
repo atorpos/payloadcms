@@ -1,6 +1,6 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 
-import type { Media, VigorProduct } from '../payload-types'
+import type { Media, Organization, VigorProduct } from '../payload-types'
 
 import { materialsOf } from '../vigor/productVariants'
 import { refuseWithoutAppApiKey } from './appApiKey'
@@ -24,7 +24,7 @@ const DEFAULT_LOCALE = 'en'
  *   { locale: "en", currency: "USD",
  *     products: [{ id, slug, sku, name, category, badge, stones: [], sizes: [], grades: [], metal,
  *                  metals: [], weight, moq, unit, summary, body, price: 120.5 | null, sortOrder,
- *                  createdAt, updatedAt, company: { id, name, country } | null,
+ *                  createdAt, updatedAt, company: { id, name, country, takesQuotes } | null,
  *                  variants: [{ stone, size, grade, metal, sku, price }],
  *                  image: { url, width, height, alt,
  *                           variants: { max640, max720, max1440: { url, width, height } } } | null,
@@ -80,13 +80,22 @@ export const appProductsEndpoint: Endpoint = {
       published(DEFAULT_LOCALE),
       asked === DEFAULT_LOCALE ? undefined : published(asked),
     ])
+    const { docs: verified } = await req.payload.find({
+      collection: 'organizations',
+      depth: 0,
+      overrideAccess: true,
+      pagination: false,
+      select: { company: true },
+      where: { verification: { equals: 'verified' } },
+    })
+    const takesQuotes = new Set(verified.map(({ company }) => company))
     const byId = new Map((translated?.docs ?? []).map((product) => [String(product.id), product]))
     const products = english.docs.map((product) => byId.get(String(product.id)) ?? product)
 
     return Response.json({
       currency: CURRENCY,
       locale: asked,
-      products: products.map((product) => toAppProduct(req, product)),
+      products: products.map((product) => toAppProduct(req, product, takesQuotes)),
     })
   },
   method: 'get',
@@ -94,7 +103,11 @@ export const appProductsEndpoint: Endpoint = {
 }
 
 /** Copies only what the app shows, so an editor-only field added later never leaks by accident */
-const toAppProduct = (req: PayloadRequest, product: VigorProduct) => {
+const toAppProduct = (
+  req: PayloadRequest,
+  product: VigorProduct,
+  takesQuotes: Set<Organization['company']>,
+) => {
   const images = toAppImages(req, product)
 
   return {
@@ -103,7 +116,7 @@ const toAppProduct = (req: PayloadRequest, product: VigorProduct) => {
     badge: product.badge ?? null,
     body: product.body ?? null,
     category: product.category,
-    company: toAppCompany(product.company),
+    company: toAppCompany(product.company, takesQuotes),
     createdAt: product.createdAt,
     grades: product.grades ?? [],
     image: images[0] ?? null,
@@ -132,10 +145,21 @@ const toAppProduct = (req: PayloadRequest, product: VigorProduct) => {
   }
 }
 
-/** Its name and country; null without one, or once the company was deleted */
-const toAppCompany = (company: VigorProduct['company']) =>
+/**
+ * Its name and country, and whether it's verified in the app and so gets quote requests for its products; null
+ * without one, or once the company was deleted
+ */
+const toAppCompany = (
+  company: VigorProduct['company'],
+  takesQuotes: Set<Organization['company']>,
+) =>
   company && typeof company === 'object'
-    ? { id: company.id, name: company.name, country: company.country ?? null }
+    ? {
+        id: company.id,
+        name: company.name,
+        country: company.country ?? null,
+        takesQuotes: takesQuotes.has(company.id),
+      }
     : null
 
 /** The product photo, then More photos, each once */

@@ -73,6 +73,13 @@ import {
   appMarketNewsWeekEndpoint,
 } from './endpoints/appMarketNews'
 import {
+  appOrganizationEventDeleteEndpoint,
+  appOrganizationEventSaveEndpoint,
+  appOrganizationListingEndpoint,
+  appOrganizationVerificationEndpoint,
+  appVerifiedOrganizationsEndpoint,
+} from './endpoints/appOrganizationListing'
+import {
   appOrganizationDeleteEndpoint,
   appOrganizationSaveEndpoint,
 } from './endpoints/appOrganizations'
@@ -333,7 +340,12 @@ export default buildConfig({
     appMarketNewsArticleEndpoint,
     appMarketNewsSaveEndpoint,
     appOrganizationDeleteEndpoint,
+    appOrganizationEventDeleteEndpoint,
+    appOrganizationEventSaveEndpoint,
+    appOrganizationListingEndpoint,
     appOrganizationSaveEndpoint,
+    appOrganizationVerificationEndpoint,
+    appVerifiedOrganizationsEndpoint,
     appProductsEndpoint,
     appPushNotificationsDueEndpoint,
     appPushNotificationStartEndpoint,

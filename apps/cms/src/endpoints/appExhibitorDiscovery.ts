@@ -17,6 +17,8 @@ import {
   withSources,
 } from '../exhibitors/companyMatching'
 import { applyWebsiteReport } from '../exhibitors/eventWebsite'
+import { findCandidates } from '../exhibitors/findCandidates'
+import { isListed } from '../exhibitors/signupCompanies'
 import { localDay } from '../zonedTime'
 import { refuseWithoutAppApiKey } from './appApiKey'
 
@@ -39,8 +41,6 @@ import { refuseWithoutAppApiKey } from './appApiKey'
 const DAY_MS = 24 * 60 * 60 * 1000
 const MAX_EXHIBITORS_PER_REQUEST = 100
 const MAX_CLAIM_MINUTES = 6 * 60
-/** Candidate companies looked at for each exhibitor */
-const MAX_CANDIDATES = 50
 /** A complete run that finds at least this share of the exhibitors listed before marks the rest withdrawn */
 const WITHDRAW_SHARE = 0.8
 const STATUSES = ['running', 'found', 'noDirectory', 'unreadable', 'failed'] as const
@@ -405,9 +405,9 @@ const MAX_ENRICHMENT_BATCH = 100
 
 /**
  * `GET /api/app/exhibitor-discovery/companies?limit=50&recheckDays=180&retryDays=7` - companies the
- * search may read the website of: not "Keep as entered", missing an email, phone, address, city or
- * description, and not read in `recheckDays` (or `retryDays` after a failure). Those never read
- * first. `websiteFrom` says where their website is from: only one from the exhibitor list (or its
+ * search may read the website of: not "Keep as entered", not a new sign-up, missing an email, phone,
+ * address, city or description, and not read in `recheckDays` (or `retryDays` after a failure). Those
+ * never read first. `websiteFrom` says where their website is from: only one from the exhibitor list (or its
  * profile page) or the team may be read for details; for one without, the search only suggests.
  *
  *   { companies: [{ id, name, localName, legalName, country, city, website, websiteFrom, missing,
@@ -437,6 +437,8 @@ export const appExhibitorDiscoveryCompaniesEndpoint: Endpoint = {
       where: {
         and: [
           { locked: { not_equals: true } },
+          // A sign-up costs nothing to read about until the team has checked it, or a list has it
+          isListed,
           { or: MISSING_FIELDS.map((field) => ({ [field]: { equals: null } })) },
           {
             or: [
@@ -558,7 +560,7 @@ export const appExhibitorDiscoveryEnrichmentEndpoint: Endpoint = {
     const suggested = suggestionsOf(body.suggestions, company)
 
     if (suggested && !company.locked) {
-      data.suggestions = { ...suggested, accept: false, foundAt: now }
+      data.suggestions = { ...suggested, accept: false, foundAt: now, from: 'webSearch' }
     }
 
     if (status === 'done' && !filled.length) {
@@ -589,7 +591,9 @@ const websiteSource = (company: Company): null | SourceKind => {
   const entry = [...(company.fieldSources ?? [])].reverse().find((item) => item.field === 'website')
 
   if (entry) {
-    return ['exhibitorList', 'exhibitorProfile', 'team', 'webSearch'].includes(entry.sourceKind)
+    return ['exhibitorList', 'exhibitorProfile', 'signup', 'team', 'webSearch'].includes(
+      entry.sourceKind,
+    )
       ? entry.sourceKind
       : null
   }
@@ -671,7 +675,7 @@ const saveExhibitor = async ({
   }
 
   const now = new Date().toISOString()
-  const candidates = await findCandidates(req, details)
+  const candidates = await findCandidates({ details, payload: req.payload })
   const match = matchCompany(details, candidates)
   let company: Company
   let outcome: Outcome['company']
@@ -681,13 +685,19 @@ const saveExhibitor = async ({
 
   if (match.kind === 'same') {
     const existing = candidates.find((candidate) => candidate.id === match.company.id)!
+    // A sign-up's name and country are as someone typed them: the list's are the official ones
+    const fromSignup = existing.reviewStatus === 'newSignup' && !existing.locked
     const {
       conflicts: found,
       filled,
       patch,
     } = existing.locked
       ? { conflicts: [], filled: [], patch: {} }
-      : enrichment(existingDetails(existing), details, existing.curatedFields ?? [])
+      : enrichment(
+          { ...existingDetails(existing), ...(fromSignup ? { country: null } : {}) },
+          details,
+          existing.curatedFields ?? [],
+        )
 
     conflicts = found
     company = await req.payload.update({
@@ -695,6 +705,14 @@ const saveExhibitor = async ({
       context: fromAwozApi,
       data: {
         ...patch,
+        ...(fromSignup
+          ? {
+              name: details.name,
+              aliases: [...(existing.aliases ?? []), existing.name].filter(
+                (name) => name !== details.name,
+              ),
+            }
+          : {}),
         ...(filled.length
           ? { fieldSources: withSources(sourcesOf(existing), filled, source) }
           : {}),
@@ -714,6 +732,7 @@ const saveExhibitor = async ({
         fieldSources: withSources([], filledFields(details), source),
         foundBy: 'claude',
         lastVerifiedAt: now,
+        origins: ['exhibitor'],
         possibleDuplicates:
           match.kind === 'possible' ? match.companies.map((other) => other.id).slice(0, 10) : [],
         reviewStatus: match.kind === 'possible' ? 'possibleDuplicate' : 'ok',
@@ -746,32 +765,6 @@ const saveExhibitor = async ({
     name: details.name,
     ...(problems.length ? { problems } : {}),
   }
-}
-
-/** Companies the exhibitor may be: same match name, alias, website domain, or a distinctive word */
-const findCandidates = async (req: PayloadRequest, details: CompanyDetails) => {
-  const names = [details.name, details.localName].map(normalizeName).filter(Boolean)
-  const domain = websiteDomain(details.website)
-  const tokens = matchTokens([details.name, details.localName])
-  const or: Where[] = [{ matchNames: { in: names } }]
-
-  if (domain) {
-    or.push({ matchDomain: { equals: domain } })
-  }
-  if (tokens.length) {
-    or.push({ matchTokens: { in: tokens } })
-  }
-
-  const { docs } = await req.payload.find({
-    collection: 'companies',
-    depth: 0,
-    limit: MAX_CANDIDATES,
-    overrideAccess: true,
-    pagination: false,
-    where: { or },
-  })
-
-  return docs
 }
 
 const existingDetails = (company: Company): CompanyDetails => ({
@@ -832,7 +825,7 @@ const linkToEvent = async ({
   runStartedAt: Date
   sourceUrl: string
 }): Promise<{ exhibitorId: string; link: NonNullable<Outcome['link']> }> => {
-  const update = { booth, detailUrl, fromProfile, hall, req, runStartedAt, sourceUrl }
+  const update = { booth, detailUrl, fromProfile, hall, listedName, req, runStartedAt, sourceUrl }
   const now = new Date().toISOString()
   const existing = await findLink(req, eventId, companyId)
 
@@ -890,6 +883,7 @@ const updateLink = async ({
   existing,
   fromProfile,
   hall,
+  listedName,
   now,
   req,
   runStartedAt,
@@ -900,6 +894,7 @@ const updateLink = async ({
   existing: EventExhibitor
   fromProfile: boolean
   hall: null | string
+  listedName: string
   now: string
   req: PayloadRequest
   runStartedAt: Date
@@ -918,6 +913,12 @@ const updateLink = async ({
     data.sourceUrl = fromProfile ? (existing.sourceUrl ?? sourceUrl) : sourceUrl
     data.booth = seenThisRun ? combine(existing.booth, booth) : (booth ?? existing.booth)
     data.hall = seenThisRun ? combine(existing.hall, hall) : (hall ?? existing.hall)
+  }
+  if (existing.attendanceStatus === 'planned') {
+    // The company said it would come, and now the list has it: from here on like any the search found
+    data.discoveredAt = existing.discoveredAt ?? now
+    data.foundBy = 'claude'
+    data.listedName = listedName
   }
 
   const changed =

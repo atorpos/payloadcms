@@ -6,7 +6,9 @@ import {
   changedFields,
   countriesAgree,
   enrichment,
+  isCompanyName,
   matchCompany,
+  matchSignup,
   matchTokens,
   MAX_FIELD_SOURCES,
   namesAlike,
@@ -278,4 +280,55 @@ test('the fields the team changed, emptied included, untouched empty ones not', 
     ),
     ['email', 'industry'],
   )
+})
+
+test('a sign-up without a company is not put on the list', () => {
+  for (const name of [
+    '',
+    ' ',
+    'N/A',
+    'n.a.',
+    'None',
+    'Self-employed',
+    'Freelancer',
+    'Co., Ltd.',
+    'X',
+    '-',
+    '個人',
+  ]) {
+    assert.ok(!isCompanyName(name), name)
+  }
+  for (const name of ['Self Made Gems', 'Test Gems', 'AB Gems', '3M', '周大福']) {
+    assert.ok(isCompanyName(name), name)
+  }
+})
+
+test('a sign-up belongs to the company with its name in its country', () => {
+  const signup = { name: 'wing fat jewelry', country: 'Hong Kong', website: null }
+
+  assert.deepEqual(matchSignup(signup, [wingFat]), { company: wingFat, possibleDuplicates: [] })
+})
+
+test('a sign-up with a like name, or the same name elsewhere, is a new company to check', () => {
+  const elsewhere = matchSignup({ name: 'Wing Fat Jewellery', country: 'India' }, [wingFat])
+  const alike = matchSignup({ name: 'Wing Fat Gold Jewelry', country: 'Hong Kong' }, [wingFat])
+
+  assert.deepEqual(elsewhere, { company: null, possibleDuplicates: [wingFat] })
+  assert.deepEqual(alike, { company: null, possibleDuplicates: [wingFat] })
+})
+
+test('a sign-up for a company that is on the list twice joins the first', () => {
+  const twin = { ...wingFat, id: 'c2' }
+
+  assert.equal(
+    matchSignup({ name: 'Wing Fat Jewellery', country: 'Hong Kong' }, [wingFat, twin]).company?.id,
+    'c1',
+  )
+})
+
+test('a sign-up unlike any company is a new one', () => {
+  assert.deepEqual(matchSignup({ name: 'Oskar Gems', country: 'Norway' }, [wingFat]), {
+    company: null,
+    possibleDuplicates: [],
+  })
 })

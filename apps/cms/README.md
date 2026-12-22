@@ -776,8 +776,9 @@ material before adding a product to the cart. The website doesn't show them.
   own **Price (USD)** and **SKU** count. A row without a price is "on request". Saving is refused, naming the row, for
   one without any choice, one with a choice the product doesn't come in, and the same combination twice (drafts can be
   saved unfinished).
-- **Company** (sidebar) is where the product comes from, one of **Business → Companies**. The app shows its name to
-  everyone; the public API doesn't have it.
+- **Company** (sidebar) is where the product comes from, one of **Business → Companies**: an exhibitor, a company that
+  signed up (see "Companies from sign-ups"), or one you added. The picker is a list to search, and to filter by **On the
+  list from**. The app shows its name to everyone; the public API doesn't have it.
 
 **Catalog choices** (categories, gemstones, metals, grades, units, badges, news categories) are in
 `src/vigor/options.ts`. The website translates them with the `glossary` in its `shared/i18n/*.json`: when
@@ -999,8 +1000,8 @@ needs a logged-in user, so `GET /api/clients` and `GET /api/events` return `403`
 - **Clients**: company, contact person, job title, email, phone, website, address (street, city, state or
   province, ZIP or postal code, country), business type,
   industry, notes, **importance** (1–5 stars), status (lead, active, inactive) and source. Each client also
-  lists the events it is linked to. People who sign up in the VgemsAI app are added as leads (see
-  "The VgemsAI app").
+  lists the events it is linked to. People who sign up in the VgemsAI app or on the Vigor website are added as leads (see
+  "The VgemsAI app"), linked to their company under **Business → Companies** (**Company on the list**).
 - **Events**: name, type (exhibition, trade show, sales event, conference, meeting, other), description, start and end
   date and time with the **time zone** of the event, venue, booth, address, city, country, **coordinates**
   (see "Event locations"), organizer, website, linked clients, notes, status (planned, confirmed, completed,
@@ -1129,7 +1130,7 @@ until `EXHIBITOR_DISCOVERY_ENABLED=true` there). It saves who exhibits here. Und
   lists them, the page it's on, its own page on the list (**Profile page**), when it was found and last seen.
   **Attendance**: *Listed* (on the official list when last read), *Confirmed* (checked by you: the search then leaves
   the stand as you entered it), *Withdrawn* (no longer on the list, since **No longer listed since**; kept as history,
-  and listed again if it comes back).
+  and listed again if it comes back), *Planned* (only the company says so, in the app: see "Verified companies").
 - On each event: **Edition** (the start year when left empty) and, hidden, a series key shared by the editions of one
   show (the name without its year). **Official website check** says whether awoz-api verified the **Website** as this
   edition's official one (Claude fetched it and its page names the event and the year), when, and the page that
@@ -1149,9 +1150,77 @@ the company's own website shows, kept only from a page of the website its list g
 suggestions). The app and the website read them through awoz-api from `GET /api/app/events/:id/exhibitors`,
 `GET /api/app/companies`, `GET /api/app/companies/:id` and `GET /api/app/companies/:id/events` (the editions it
 exhibited at, newest first), with `sort` (`src/endpoints/appCompanies.ts`), which only answer the public fields:
-never the review fields, sources, suggestions or aliases. awoz-api caches them; with `AWOZ_API_URL` set, saving or
+never the review fields, sources, suggestions or aliases, nor new sign-ups. awoz-api caches them; with `AWOZ_API_URL` set, saving or
 deleting a company or an exhibitor here tells it to drop its cache (`src/hooks/notifyAwozApi.ts`), so the app sees
 the change at once, otherwise within 10 minutes.
+
+#### Companies from sign-ups
+
+Exhibitors and the companies of people who sign up in the VgemsAI app or on the Vigor website are on **one list**, Business →
+Companies, so a product can have either as its company, also one that never exhibited. **On the list from** says where a
+company is from: *Exhibitor list*, *Sign-up*, *The team*, or several. Every sign-up (a client), every change of company in the
+app's Account screen, and every company made in the app (an organization) is matched to the list with the exhibitor
+search's rules (`src/exhibitors/signupCompanies.ts`):
+
+- **On the list already:** the client is linked to it (**Company on the list**). Nothing of the company changes.
+- **Not yet:** it's added with its name and country, as **Review: New sign-up**, with the companies it may be the same as.
+  The website and city they entered wait under **Suggestions**. Their name, email, phone and street stay in the client.
+- **No company** ("N/A", "Freelancer", a legal form alone): nothing is added.
+
+Anyone can sign up with any company's name, so the app and the website don't list a new sign-up until you mark it
+**Checked**, or an event has it as an exhibitor. You can choose it for a product before that; the app then shows its name
+there. Being linked to a company doesn't show that someone works there.
+
+When the exhibitor search finds a new sign-up on an event's list, it's the same company: it gets the list's name (the one
+typed becomes an alias), its details and the event, and is no longer new. To put a company on an upcoming event yourself,
+use **Events → Add new** on its page, with **Attendance** *Confirmed*. **To merge a duplicate:** add its name under **Aliases**
+of the one you keep, delete the other, and choose the one you keep under **Company on the list** of its clients (deleting
+leaves that empty) and on its products.
+
+When someone deletes their account or changes their company, a company that was on the list only for them is deleted, unless
+it exhibits, a product has it, or you edited it.
+
+#### Verified companies
+
+A company made in the app may act for one on the list only once it's verified (`src/exhibitors/verifiedCompanies.ts`): its
+admins then say in the app which shows it will exhibit at, and get the quote requests for its products by email. An admin
+asks for it with **Verify Company** in the app:
+
+- **At once**, when the company's email domain in the app, which comes from a verified email, is the website of a company on
+  the list: the one it's linked to, or one with a name alike. A website from an unchecked sign-up doesn't count.
+- **Otherwise you decide:** awoz-api emails Vigor's team, and **Business → Organizations** has it as **Verification:**
+  *Requested*. Check that they work there, e.g. call the number on the company's own website. Pick the right **Company on
+  the list**, set **Verified** or **Declined** (they can't ask again), and save. The app shows it the next time it's opened;
+  nobody is told by email.
+
+Verified, it stays so, for the same company, whatever it's renamed to in the app, until you change it. Only **Company on
+the list** and **Verification** can be changed here; the app keeps the rest. When you take the verification back, pick
+another company, or the company is deleted in the app, the shows it only planned are taken back too.
+
+**Shows it plans:** a show the company says it will exhibit at is an event exhibitor with **Attendance** *Planned*, with **Said
+by** and the hall and booth they entered. The app marks it "Planned, says the company" until the event is over. When the
+exhibitor search finds the company on the event's official list, it's *Listed*, with the list's stand; the search never
+withdraws a planned one. The Vigor website and app versions from before don't get planned ones.
+
+awoz-api calls, with `X-API-Key: <APP_API_KEY>` (`src/endpoints/appOrganizationListing.ts`), after checking that the person
+is an admin with a verified email:
+
+| Call                                                | Does                                                                      |
+| --------------------------------------------------- | ------------------------------------------------------------------------- |
+| `GET /api/app/organizations/:id/listing`            | its `status`, and once verified its `company` and upcoming `events`       |
+| `POST /api/app/organizations/:id/verification`      | asks for it; `asked: true` when the team has to look at it now            |
+| `PUT /api/app/organizations/:id/events/:eventId`    | `{ booth, hall }`: it will exhibit; `409 event_over`                      |
+| `DELETE /api/app/organizations/:id/events/:eventId` | it won't; `409 on_official_list` when the official list or the team has it |
+| `GET /api/app/organizations/verified?companies=a,b` | the verified organizations of these companies, for quote requests         |
+
+The `PUT` and `DELETE` answer `403 company_not_verified` for one that isn't. `GET /api/app/events/:id/exhibitors`,
+`/api/app/companies/:id` and its `/events` have planned shows only with `planned=true`.
+
+**Migration:** `20261222_120000_company_origins.ts` fills in **On the list from**, and `20261222_120100_signup_companies.ts`
+puts the companies of everyone who signed up before on the list. Both run once by themselves when the CMS starts in
+production. Before going back to an earlier version, run `pnpm payload migrate:down`: it takes the unchecked sign-ups off the
+list and the planned shows off the events, which an earlier version would show in the app as listed. Verified companies
+have no migration: organizations from before aren't verified. Specification: [Company directory](https://github.com/atorpos/VgemsAI/blob/main/docs/features/COMPANY_DIRECTORY.md).
 
 **Migration:** categories were one text field; they're now a list. `src/migrations/20261117_120000_company_categories.ts`
 splits each company's text at commas and semicolons; it runs once by itself when the CMS starts in production
@@ -1267,6 +1336,9 @@ curl -X POST -H "X-API-Key: $APP_API_KEY" -H 'Content-Type: application/json' \
   https://cms.example.com/api/app/clients
 # 201 {"id": "…"}, or 200 with the same id when that account already has a client
 ```
+
+The client's company is put on the company list, or linked to it there: see "Companies from sign-ups". The answer is
+the same.
 
 Only `company`, `contactName`, `jobTitle`, `email`, `phone`, `website`, `address` (`street`, `city`, `state`,
 `postalCode`, `country`), `businessType` and `industry` are copied.
@@ -1391,8 +1463,9 @@ company, join one, add contacts and chat one to one: with anyone in their compan
 companies, who add each other by scanning a personal QR code (awoz-api README: "Companies and chat").
 
 **Business → Organizations** shows the companies made in the app, with their email domain and their people, each
-linked to their client record. It's read-only: awoz-api keeps it up to date within a minute of every change, and a
-company deleted in the app is deleted here too. It uses `PUT` and `DELETE /api/app/organizations/:appOrganizationId`
+linked to their client record, and each company to the one under **Business → Companies** (see "Companies from
+sign-ups"). You only decide its **Verification** and **Company on the list** (see "Verified companies"): awoz-api keeps the
+rest up to date within a minute of every change, and a company deleted in the app is deleted here too. It uses `PUT` and `DELETE /api/app/organizations/:appOrganizationId`
 (`src/endpoints/appOrganizations.ts`).
 
 #### Chat reports

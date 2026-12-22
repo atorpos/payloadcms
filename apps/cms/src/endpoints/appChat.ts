@@ -1,6 +1,7 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 
 import { chatExpiresAt } from '../collections/chatRetention'
+import { releaseCompany } from '../exhibitors/signupCompanies'
 import { refuseWithoutAppApiKey } from './appApiKey'
 
 /**
@@ -235,7 +236,8 @@ export const appChatSessionSummaryEndpoint: Endpoint = {
  * `POST /api/app/accounts/delete` - `{ appUserId }`, when someone deletes their VgemsAI app account.
  * Deletes all their chat sessions and messages. Their client is deleted too while it's still an untouched
  * app lead (status Lead, source "VgemsAI app"); once the team works with it, it stays, unlinked from the app,
- * with a note. Answers `{ client: "deleted" | "unlinked" | "none" }`.
+ * with a note. A company that was on the company list only for them goes with the client
+ * (../exhibitors/signupCompanies.ts). Answers `{ client: "deleted" | "unlinked" | "none" }`.
  */
 export const appAccountDeleteEndpoint: Endpoint = {
   handler: async (req) => {
@@ -274,6 +276,7 @@ export const appAccountDeleteEndpoint: Endpoint = {
     }
 
     if (client.status === 'lead' && client.source === 'VgemsAI app') {
+      await releaseCompany({ except: client.id, id: client.companyRecord, payload })
       await payload.delete({ id: client.id, collection: 'clients', overrideAccess: true })
       return Response.json({ client: 'deleted' })
     }

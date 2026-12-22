@@ -323,8 +323,10 @@ export const VigorProducts: CollectionConfig = {
       type: 'relationship',
       access: { read: loggedInOnly },
       admin: {
+        // A list to search and filter, e.g. by "On the list from": thousands of companies
+        appearance: 'drawer',
         description:
-          'The company this product comes from (Business → Companies). The VgemsAI app shows its name. Empty: none is shown.',
+          'The company this product comes from: one of Business → Companies, from an exhibitor list, a sign-up or added by you. The VgemsAI app shows its name to everyone. Empty: none is shown.',
         position: 'sidebar',
       },
       index: true,
