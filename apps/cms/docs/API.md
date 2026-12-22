@@ -14,11 +14,12 @@ Paths include Payload's /api prefix. File names are relative to src/endpoints.
 | Area | Method and path | Source |
 | --- | --- | --- |
 | Events | GET /api/app/events | appEvents.ts |
-| Companies | GET /api/app/companies, /api/app/events/:id/exhibitors | appCompanies.ts |
+| Companies | GET /api/app/companies, /api/app/events/:id/exhibitors (without unchecked sign-ups; with shows only planned by the company when `planned=true`; [spec](https://github.com/atorpos/VgemsAI/blob/main/docs/features/COMPANY_DIRECTORY.md)) | appCompanies.ts |
+| Verified companies | GET /api/app/organizations/:id/listing; POST .../verification; PUT/DELETE .../events/:eventId (verified only); GET /api/app/organizations/verified?companies= | appOrganizationListing.ts |
 | Exhibitor claims | POST /api/app/exhibitor-discovery/events/:id/claim and /status | appExhibitorDiscovery.ts |
-| Clients | POST /api/app/clients; GET/PATCH /api/app/clients/by-account/:appUserId | appClients.ts |
+| Clients | POST /api/app/clients; GET/PATCH /api/app/clients/by-account/:appUserId (both writes link the client to its company on the list) | appClients.ts |
 | AI chats | POST /api/app/chat-messages; GET /api/app/chat-sessions/to-summarize; POST /api/app/accounts/delete | appChat.ts |
-| Products | GET /api/app/products | appProducts.ts |
+| Products | GET /api/app/products (with photos, options, prices by combination, the company and whether it `takesQuotes`; [spec](https://github.com/atorpos/VgemsAI/blob/main/docs/features/PRODUCT_OPTIONS.md)) | appProducts.ts |
 | Market | GET /api/app/market; POST /api/app/market-prices | appMarket.ts |
 | Market news | GET/POST /api/app/market-news | appMarketNews.ts |
 | Vigor push | GET /api/app/push-notifications/due; POST /api/app/push-notifications/:id/start and /result | appPushNotifications.ts |

@@ -85,38 +85,27 @@ validate_env() {
     has_error=true
   fi
 
-  local smtp_host smtp_port smtp_username smtp_password smtp_security email_from_address
+  local smtp_host smtp_security email_from_address
   smtp_host="$(env_value SMTP_HOST)"
-  smtp_port="$(env_value SMTP_PORT)"
-  smtp_username="$(env_value SMTP_USERNAME)"
-  smtp_password="$(env_value SMTP_PASSWORD)"
   smtp_security="$(env_value SMTP_SECURITY)"
   email_from_address="$(env_value EMAIL_FROM_ADDRESS)"
 
-  if [[ -n "$smtp_host" ]]; then
-    if [[ ! "$email_from_address" =~ ^[^@[:space:]]+@[^@[:space:]]+$ ]]; then
-      echo "EMAIL_FROM_ADDRESS must be a sender address on a domain you verified in Amazon SES, e.g. cms@example.com" >&2
-      has_error=true
-    fi
-
-    if [[ -n "$smtp_username" && -z "$smtp_password" ]] || [[ -z "$smtp_username" && -n "$smtp_password" ]]; then
-      echo "Set both SMTP_USERNAME and SMTP_PASSWORD (the SES SMTP credentials), or neither." >&2
-      has_error=true
-    fi
-
-    if [[ -n "$smtp_port" && ! "$smtp_port" =~ ^[0-9]+$ ]]; then
-      echo "SMTP_PORT must be a port number, e.g. 587." >&2
-      has_error=true
-    fi
-
-    if [[ -n "$smtp_security" && ! "$smtp_security" =~ ^(starttls|tls|none)$ ]]; then
-      echo "SMTP_SECURITY must be starttls (port 587), tls (port 465) or none." >&2
-      has_error=true
-    fi
+  if [[ -n "$smtp_host" && ! "$email_from_address" =~ ^[^@[:space:]]+@[^@[:space:]]+$ ]]; then
+    echo "EMAIL_FROM_ADDRESS must be an address on a domain verified with your mail service, e.g. noreply@example.com" >&2
+    has_error=true
   fi
 
+  if [[ -n "$smtp_security" && ! "$(printf '%s' "$smtp_security" | tr '[:upper:]' '[:lower:]')" =~ ^(starttls|tls|none)$ ]]; then
+    echo "SMTP_SECURITY must be starttls (port 587), tls (port 465) or none, not \"$smtp_security\"." >&2
+    has_error=true
+  fi
+
+  # Not errors: the CMS still runs, but "forgot password" emails fail until SMTP_HOST is set (README: "Email")
+  if [[ -z "$smtp_host" && -n "$email_from_address" ]]; then
+    echo "Note: EMAIL_FROM_ADDRESS is set but SMTP_HOST isn't, so \"forgot password\" emails can't be sent." >&2
+  fi
   if [[ -n "$(env_value SENDGRID_API_KEY)" ]]; then
-    echo "Note: SENDGRID_API_KEY is no longer used; emails go over SMTP (SMTP_HOST). See README: \"Email (Amazon SES)\"." >&2
+    echo "Note: SENDGRID_API_KEY isn't used any more: emails go over SMTP (README: \"Email\")." >&2
   fi
 
   if [[ "$has_error" == true ]]; then

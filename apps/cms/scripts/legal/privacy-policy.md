@@ -4,7 +4,7 @@ slug: privacy-policy
 description: What Vigor Gems collects through the VgemsAI app and the Vigor Gems website, why, who it is shared with, how long it is kept, and how to see, change or delete it.
 ---
 
-_Last updated: November 11, 2026_
+_Last updated: December 20, 2026_
 
 This Privacy Policy explains how Vigor Gems ("Vigor", "we", "us") collects, uses and shares information when you use the VgemsAI app and its widgets, the Vigor Gems website, and your account, which works in both (together, "our services").
 

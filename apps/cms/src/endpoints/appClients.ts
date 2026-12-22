@@ -4,6 +4,7 @@ import { ValidationError } from 'payload'
 
 import type { Client } from '../payload-types'
 
+import { linkClientToCompany } from '../exhibitors/signupCompanies'
 import { refuseWithoutAppApiKey } from './appApiKey'
 import { linkAppClient } from './appOrganizations'
 
@@ -37,7 +38,8 @@ type AppClient = {
  * Body: `{ appUserId, company, contactName, jobTitle, email, phone, website,
  * address: { street, city, state, postalCode, country }, businessType, industry }`, where `appUserId`
  * is the account's ID in awoz-api. Only these fields are copied. The client starts as a lead with the
- * source "VgemsAI app"; importance, notes and status are left to the team.
+ * source "VgemsAI app"; importance, notes and status are left to the team. Its company is put on the
+ * company list, or linked to it there (../exhibitors/signupCompanies.ts).
  *
  * Answers `201 { id }`. If a client already exists for the `appUserId`, answers `200` with its `id` instead
  * of making a second one, so awoz-api can safely try again after a lost answer. It sends one signup at a
@@ -74,11 +76,13 @@ export const appClientsEndpoint: Endpoint = {
       // Internal collection: this endpoint's API key check replaces the logged-in check
       overrideAccess: true,
       pagination: false,
-      select: { appUserId: true },
       where: { appUserId: { equals: appUserId } },
     })
 
     if (existing.docs[0]) {
+      if (!existing.docs[0].companyRecord) {
+        await linkClientToCompany({ client: existing.docs[0], payload: req.payload })
+      }
       return Response.json({ id: existing.docs[0].id }, { status: 200 })
     }
 
@@ -95,6 +99,7 @@ export const appClientsEndpoint: Endpoint = {
         depth: 0,
         overrideAccess: true,
       })
+      await linkClientToCompany({ client, payload: req.payload })
       // Their company or a report may have arrived first
       await linkAppClient({ appUserId, clientId: client.id, req })
 
@@ -133,7 +138,8 @@ export const appClientByAccountEndpoint: Endpoint = {
 /**
  * `PATCH /api/app/clients/by-account/:appUserId` - saves what someone changed in the app's Account screen.
  * Takes the fields of `POST /api/app/clients` except `appUserId` and `email`, and sets all of them: a field
- * left out or empty is cleared. Importance, notes, status and everything else stay as the team set them.
+ * left out or empty is cleared. Importance, notes, status and everything else stay as the team set them; a
+ * new company, country or website links the client to its company on the list again.
  * Answers the client like the `GET`; `404` when the account has no client, `400` for invalid fields.
  */
 export const appClientUpdateEndpoint: Endpoint = {
@@ -162,6 +168,16 @@ export const appClientUpdateEndpoint: Endpoint = {
         depth: 0,
         overrideAccess: true,
       })
+
+      // Not after every edit: the team may have picked another company from the list
+      if (
+        !updated.companyRecord ||
+        updated.company !== client.company ||
+        updated.address?.country !== client.address?.country ||
+        updated.website !== client.website
+      ) {
+        await linkClientToCompany({ client: updated, payload: req.payload })
+      }
 
       return Response.json(toAppClient(updated))
     } catch (error) {

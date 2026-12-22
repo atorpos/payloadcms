@@ -5,7 +5,8 @@ import { loggedIn } from '../access/loggedIn'
 /**
  * Client records: contact details, type of business and how important the client is.
  * Internal only: every operation, including reading, requires a logged-in user.
- * People who sign up in the VgemsAI app are added as leads by POST /api/app/clients (src/endpoints/appClients.ts).
+ * People who sign up in the VgemsAI app or on the Vigor website are added as leads by POST /api/app/clients
+ * (src/endpoints/appClients.ts), and linked to their company on the company list (src/exhibitors/signupCompanies.ts).
  */
 export const Clients: CollectionConfig = {
   slug: 'clients',
@@ -161,6 +162,18 @@ export const Clients: CollectionConfig = {
       defaultSort: '-lastMessageAt',
       label: 'VgemsAI App Chats',
       on: 'client',
+    },
+    {
+      name: 'companyRecord',
+      type: 'relationship',
+      admin: {
+        description:
+          'Their company on the company list (Business → Companies). Set when they sign up or change their company, by the name, country and website they entered: it doesn’t show they work there.',
+        position: 'sidebar',
+      },
+      index: true,
+      label: 'Company on the list',
+      relationTo: 'companies',
     },
     {
       name: 'importance',

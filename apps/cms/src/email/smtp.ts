@@ -1,118 +1,141 @@
-import type { SendMailOptions } from 'nodemailer'
-import type { EmailAdapter, SendEmailOptions } from 'payload'
+import type { Transporter } from 'nodemailer'
+import type { EmailAdapter } from 'payload'
 
 import nodemailer from 'nodemailer'
 
-export type SmtpSecurity = 'none' | 'starttls' | 'tls'
-
 /**
- * Sends Payload's emails (e.g. "forgot password") over SMTP, such as Amazon SES. Enabled when
- * SMTP_HOST is set; without it Payload only writes emails to the server log.
+ * Sends Payload's emails (e.g. "forgot password") over SMTP, e.g. Amazon SES: the same settings as awoz-api and
+ * the Vigor website. Without SMTP_HOST and EMAIL_FROM_ADDRESS, Payload only writes emails to the server log.
  *
- *   SMTP_HOST           e.g. email-smtp.us-east-1.amazonaws.com (the region of your SES identity)
- *   SMTP_PORT           optional, defaults to 587
- *   SMTP_USERNAME       the SES SMTP credentials (not AWS access keys)
+ *   SMTP_HOST            e.g. email-smtp.eu-west-1.amazonaws.com
+ *   SMTP_USERNAME        the SMTP credentials; for SES, the ones its console creates (not AWS access keys)
  *   SMTP_PASSWORD
- *   SMTP_SECURITY       optional: starttls (default, refuses servers that can't encrypt), tls (port 465)
- *                       or none (local test servers only)
- *   EMAIL_FROM_ADDRESS  an address on a domain (or an address) verified in SES
- *   EMAIL_FROM_NAME     optional, defaults to "Payload CMS"
+ *   EMAIL_FROM_ADDRESS   an address on a domain verified with the mail service
+ *   EMAIL_FROM_NAME      optional, defaults to "Payload CMS"
+ *   SMTP_PORT            optional, defaults to 587
+ *   SMTP_SECURITY        optional: starttls (default, port 587), tls (port 465), or none (only for a mail
+ *                        server on the same machine)
  *
- * Throws when SMTP_HOST is set but the rest can't work, so a wrong setting stops the CMS at startup
- * instead of failing on the first email.
+ * The connection is encrypted and the server's certificate checked unless SMTP_SECURITY=none, and starttls never
+ * falls back to plain text. If the settings are wrong, the CMS logs why at startup and sending fails with that
+ * reason, rather than writing the emails to the log.
  */
 export const smtpAdapter = ({
   env = process.env,
-}: { env?: Record<string, string | undefined> } = {}): EmailAdapter | undefined => {
-  const host = env.SMTP_HOST?.trim()
-  if (!host) {
+  transport,
+}: {
+  env?: NodeJS.ProcessEnv
+  /** Replaces the SMTP connection, for tests */
+  transport?: Transporter
+} = {}): EmailAdapter | undefined => {
+  const { problem, settings } = readSmtpSettings({ env })
+  if (!problem && !settings) {
     return undefined
   }
 
-  const defaultFromAddress = env.EMAIL_FROM_ADDRESS?.trim() || ''
-  if (!/^[^@\s]+@[^@\s]+$/.test(defaultFromAddress)) {
-    throw new Error('SMTP_HOST is set: set EMAIL_FROM_ADDRESS to a sender address, e.g. cms@example.com')
+  const mailer =
+    transport ??
+    (settings &&
+      nodemailer.createTransport({
+        auth: settings.username ? { pass: settings.password, user: settings.username } : undefined,
+        connectionTimeout: 5_000,
+        greetingTimeout: 5_000,
+        host: settings.host,
+        ignoreTLS: settings.security === 'none',
+        port: settings.port,
+        requireTLS: settings.security === 'starttls',
+        secure: settings.security === 'tls',
+        socketTimeout: 15_000,
+      }))
+
+  const defaultFromAddress = settings?.fromAddress ?? ''
+  const defaultFromName = settings?.fromName ?? 'Payload CMS'
+
+  return ({ payload }) => {
+    if (problem) {
+      payload.logger.error({ msg: `Emails can't be sent: ${problem}` })
+    }
+    if (env.SENDGRID_API_KEY) {
+      payload.logger.warn({ msg: 'SENDGRID_API_KEY is no longer used: emails go over SMTP (README: "Email")' })
+    }
+
+    return {
+      defaultFromAddress,
+      defaultFromName,
+      name: 'smtp',
+      sendEmail: async (message) => {
+        if (problem || !mailer) {
+          throw new Error(`Emails can't be sent: ${problem}`)
+        }
+
+        try {
+          const info = await mailer.sendMail({
+            ...message,
+            from: message.from || { address: defaultFromAddress, name: defaultFromName },
+          })
+          return { messageId: info.messageId }
+        } catch (err) {
+          // A new error without a cause: the server's answer can name the sender and recipients
+          throw new Error(`The mail server didn't take the email: ${withoutAddresses(errorMessage(err))}`)
+        }
+      },
+    }
   }
-
-  const username = env.SMTP_USERNAME || ''
-  const password = env.SMTP_PASSWORD || ''
-  if (Boolean(username) !== Boolean(password)) {
-    throw new Error('Set both SMTP_USERNAME and SMTP_PASSWORD, or neither')
-  }
-
-  const security = parseSecurity({ value: env.SMTP_SECURITY })
-  const port = parsePort({ value: env.SMTP_PORT })
-  const defaultFromName = env.EMAIL_FROM_NAME?.trim() || 'Payload CMS'
-
-  const transport = nodemailer.createTransport({
-    auth: username ? { pass: password, user: username } : undefined,
-    connectionTimeout: 5_000,
-    greetingTimeout: 5_000,
-    host,
-    ignoreTLS: security === 'none',
-    port,
-    requireTLS: security === 'starttls',
-    secure: security === 'tls',
-    socketTimeout: 15_000,
-  })
-
-  return () => ({
-    defaultFromAddress,
-    defaultFromName,
-    name: 'smtp',
-    sendEmail: async (message: SendEmailOptions) => {
-      try {
-        const info = await transport.sendMail({
-          ...message,
-          from: message.from ?? { address: defaultFromAddress, name: defaultFromName },
-        } as SendMailOptions)
-
-        return { messageID: info.messageId }
-      } catch (err) {
-        // A new error without `cause`: SMTP errors quote recipient addresses, which mustn't reach the log
-        throw new Error(`The SMTP server didn't take the email: ${describeSmtpError({ err })}`)
-      }
-    },
-  })
 }
 
-/**
- * What went wrong, e.g. "EAUTH 535 Authentication Credentials Invalid", with email addresses
- * replaced by <address>.
- */
-export const describeSmtpError = ({ err }: { err: unknown }): string => {
-  const { code, message, response } = (err ?? {}) as {
-    code?: unknown
-    message?: unknown
-    response?: unknown
-  }
-  const detail = typeof response === 'string' && response ? response : String(message ?? err)
-  const text = [typeof code === 'string' ? code : '', detail].filter(Boolean).join(' ')
-
-  return text
-    .replace(/<?[^\s<>@"']+@[^\s<>@"']+>?/g, '<address>')
-    .replace(/\s+/g, ' ')
-    .trim()
+export type SmtpSettings = {
+  fromAddress: string
+  fromName: string
+  host: string
+  password: string
+  port: number
+  security: 'none' | 'starttls' | 'tls'
+  username: string
 }
 
-const parseSecurity = ({ value }: { value: string | undefined }): SmtpSecurity => {
-  const security = (value?.trim() || 'starttls').toLowerCase()
-  if (security === 'none' || security === 'starttls' || security === 'tls') {
-    return security
+/** Neither SMTP_HOST nor EMAIL_FROM_ADDRESS set: email isn't set up, and Payload writes emails to the log */
+export const readSmtpSettings = ({
+  env,
+}: {
+  env: NodeJS.ProcessEnv
+}): { problem?: string; settings?: SmtpSettings } => {
+  const host = env.SMTP_HOST?.trim() || ''
+  const fromAddress = env.EMAIL_FROM_ADDRESS?.trim() || ''
+  if (!host && !fromAddress) {
+    return {}
+  }
+  if (!host) {
+    return { problem: 'set SMTP_HOST (README: "Email")' }
+  }
+  if (!fromAddress) {
+    return { problem: 'set EMAIL_FROM_ADDRESS (README: "Email")' }
   }
 
-  throw new Error(`SMTP_SECURITY must be starttls, tls or none, not "${value}"`)
-}
-
-const parsePort = ({ value }: { value: string | undefined }): number => {
-  if (!value?.trim()) {
-    return 587
+  const security = env.SMTP_SECURITY?.trim().toLowerCase() || 'starttls'
+  if (security !== 'starttls' && security !== 'tls' && security !== 'none') {
+    return { problem: `SMTP_SECURITY must be starttls, tls or none, not "${security}"` }
   }
 
-  const port = Number(value)
+  const port = Number(env.SMTP_PORT?.trim() || 587)
   if (!Number.isInteger(port) || port < 1 || port > 65_535) {
-    throw new Error(`SMTP_PORT must be a port number such as 587, not "${value}"`)
+    return { problem: `SMTP_PORT must be a port number, not "${env.SMTP_PORT}"` }
   }
 
-  return port
+  return {
+    settings: {
+      fromAddress,
+      fromName: env.EMAIL_FROM_NAME?.trim() || 'Payload CMS',
+      host,
+      password: env.SMTP_PASSWORD?.trim() || '',
+      port,
+      security,
+      username: env.SMTP_USERNAME?.trim() || '',
+    },
+  }
 }
+
+/** Mail servers quote addresses in their answers (e.g. SES: "Email address is not verified … noreply@…") */
+export const withoutAddresses = (text: string): string =>
+  text.replace(/[\w.%+-]+@[\w-]+(\.[\w-]+)+/g, '<address>').slice(0, 500)
+
+const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err))

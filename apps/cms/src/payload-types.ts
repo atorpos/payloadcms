@@ -234,6 +234,7 @@ export interface Config {
     };
     companies: {
       events: 'event-exhibitors';
+      signups: 'clients';
     };
     'chat-sessions': {
       messages: 'chat-messages';
@@ -1329,6 +1330,10 @@ export interface Client {
     totalDocs?: number;
   };
   /**
+   * Their company on the company list (Business → Companies). Set when they sign up or change their company, by the name, country and website they entered: it doesn’t show they work there.
+   */
+  companyRecord?: (string | null) | Company;
+  /**
    * How important this client is to the business
    */
   importance?: ('5' | '4' | '3' | '2' | '1') | null;
@@ -1503,7 +1508,7 @@ export interface EventExhibitor {
    * Hall or exhibition zone, as listed
    */
   hall?: string | null;
-  attendanceStatus: 'listed' | 'confirmed' | 'withdrawn';
+  attendanceStatus: 'listed' | 'confirmed' | 'withdrawn' | 'planned';
   /**
    * The exhibitor list page it was found on
    */
@@ -1515,6 +1520,10 @@ export interface EventExhibitor {
   discoveredAt?: string | null;
   lastVerifiedAt?: string | null;
   withdrawnAt?: string | null;
+  /**
+   * The verified company in the VgemsAI app that said it will exhibit
+   */
+  saidBy?: (string | null) | Organization;
   foundBy?: 'claude' | null;
   createdBy?: {
     relationTo: 'users';
@@ -1528,7 +1537,7 @@ export interface EventExhibitor {
   createdAt: string;
 }
 /**
- * Exhibitors of trade shows, found on their official exhibitor lists. Empty fields were not on the list.
+ * Companies from the exhibitor lists of trade shows, and those of people who sign up in the VgemsAI app or on the website. A product’s company is one of them. Empty fields were not on the exhibitor list.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "companies".
@@ -1582,12 +1591,12 @@ export interface Company {
    */
   lastVerifiedAt?: string | null;
   /**
-   * Where each value is from: the exhibitor list, its profile page, the company’s website, a web search (checked by the team) or the team
+   * Where each value is from: the exhibitor list, its profile page, the company’s website, a web search (checked by the team), a sign-up or the team
    */
   fieldSources?:
     | {
         field: string;
-        sourceKind: 'exhibitorList' | 'exhibitorProfile' | 'companyWebsite' | 'webSearch' | 'team';
+        sourceKind: 'exhibitorList' | 'exhibitorProfile' | 'companyWebsite' | 'webSearch' | 'signup' | 'team';
         confidence?: ('high' | 'medium') | null;
         sourceUrl?: string | null;
         seenAt?: string | null;
@@ -1595,7 +1604,7 @@ export interface Company {
       }[]
     | null;
   /**
-   * Found by a web search, not on the exhibitor list: check them, then tick "Use the suggestions" to fill in the empty fields with them. Never shown in the app until then.
+   * Found by a web search or entered at a sign-up, not on the exhibitor list: check them, then tick "Use the suggestions" to fill in the empty fields with them. Never shown in the app until then.
    */
   suggestions?: {
     website?: string | null;
@@ -1605,6 +1614,7 @@ export interface Company {
     city?: string | null;
     sourceUrl?: string | null;
     foundAt?: string | null;
+    from?: ('webSearch' | 'signup') | null;
     note?: string | null;
     accept?: boolean | null;
   };
@@ -1617,9 +1627,21 @@ export interface Company {
     totalDocs?: number;
   };
   /**
-   * Possible duplicate: found under a name like another company's, or the same name in another country. Merge them by hand if they are the same, then mark it Checked.
+   * People who signed up with this company’s name. That isn’t checked: it doesn’t show they work there. Never shown in the app.
    */
-  reviewStatus?: ('ok' | 'possibleDuplicate' | 'checked') | null;
+  signups?: {
+    docs?: (string | Client)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Exhibitor list: exhibits at an event. Sign-up: someone signed up with it in the app or on the website.
+   */
+  origins?: ('exhibitor' | 'signup' | 'team')[] | null;
+  /**
+   * New sign-up: anyone can enter any name, so the app doesn't list it until you mark it Checked or it exhibits at an event. Possible duplicate: found under a name like another company's, or the same name in another country. Merge them by hand if they are the same, then mark it Checked.
+   */
+  reviewStatus?: ('ok' | 'newSignup' | 'possibleDuplicate' | 'checked') | null;
   possibleDuplicates?: (string | Company)[] | null;
   /**
    * The exhibitor search never changes this company
@@ -1639,6 +1661,62 @@ export interface Company {
   matchNames?: string[] | null;
   matchTokens?: string[] | null;
   matchDomain?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Companies in the VgemsAI app and the people in them, kept up to date by the app. Filter by Verification: Requested to see which ones ask to be verified.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organizations".
+ */
+export interface Organization {
+  id: string;
+  name: string;
+  /**
+   * People who verify an email at this domain join the company by themselves. Empty when its creator uses a free email such as Gmail.
+   */
+  emailDomain?: string | null;
+  members?:
+    | {
+        /**
+         * Their client record, from their app signup
+         */
+        client?: (string | null) | Client;
+        role: 'admin' | 'staff';
+        joinedVia: 'created' | 'email' | 'code';
+        joinedAt?: string | null;
+        /**
+         * Their account in the app
+         */
+        appUserId: number;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * On the company list (Business → Companies). Matched by the name its people entered, which proves nothing: pick the right one before you verify it.
+   */
+  company?: (string | null) | Company;
+  /**
+   * Verified: its admins can say which shows the company will exhibit at, and get the quote requests for its products by email. Check first that they work there, e.g. call the number on the company’s own website. Declined: they can’t ask again.
+   */
+  verification?: ('unverified' | 'requested' | 'verified' | 'declined') | null;
+  verifiedBy?: ('emailDomain' | 'team') | null;
+  verifiedAt?: string | null;
+  requestedAt?: string | null;
+  memberCount?: number | null;
+  /**
+   * The company in the app
+   */
+  appOrganizationId: number;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -1724,51 +1802,6 @@ export interface ChatMessage {
   outputTokens?: number | null;
   durationMs?: number | null;
   expiresAt?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Companies in the VgemsAI app and the people in them. Kept up to date by the app: people create, join and leave companies there.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "organizations".
- */
-export interface Organization {
-  id: string;
-  name: string;
-  /**
-   * People who verify an email at this domain join the company by themselves. Empty when its creator uses a free email such as Gmail.
-   */
-  emailDomain?: string | null;
-  members?:
-    | {
-        /**
-         * Their client record, from their app signup
-         */
-        client?: (string | null) | Client;
-        role: 'admin' | 'staff';
-        joinedVia: 'created' | 'email' | 'code';
-        joinedAt?: string | null;
-        /**
-         * Their account in the app
-         */
-        appUserId: number;
-        id?: string | null;
-      }[]
-    | null;
-  memberCount?: number | null;
-  /**
-   * The company in the app
-   */
-  appOrganizationId: number;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -2579,24 +2612,185 @@ export interface VigorProduct {
     | 'Loose (unset)'
     | 'No metal';
   /**
+   * Other materials this style also comes in, if any.
+   */
+  otherMetals?:
+    | (
+        | '18K yellow gold'
+        | '18K white gold'
+        | '18K rose gold'
+        | '14K yellow gold'
+        | '14K white gold'
+        | 'Platinum'
+        | 'Sterling silver'
+        | '18K yellow gold clasp'
+        | 'Sterling silver clasp'
+        | 'Loose (unset)'
+        | 'No metal'
+      )[]
+    | null;
+  /**
+   * Every quality grade this style comes in. Empty: the app asks for none.
+   */
+  grades?: ('AAA' | 'AA' | 'A' | 'B')[] | null;
+  /**
    * Optional, e.g. 1.20 ct emerald, 0.45 ct diamonds; inner length 19 cm
    */
   weight?: string | null;
   moq: number;
   unit: 'piece' | 'pair' | 'parcel' | 'strand';
   /**
-   * Optional, in US dollars per unit (above). Only people signed in to the VgemsAI app see it; the website and its visitors never get it. Empty: "price on request". Publish the change to apply it.
+   * Optional, in US dollars per unit (above), for every combination not listed below. Only people signed in to the VgemsAI app see it; the website and its visitors never get it. Empty: "price on request". Publish the change to apply it.
    */
   price?: number | null;
+  /**
+   * Optional: a price and SKU of its own for a gemstone, size, grade and material. Leave a choice empty when it doesn’t matter, e.g. only a grade for one price per grade. When several rows fit what a buyer picked, the one with the most choices filled in counts; among equals, the first.
+   */
+  variants?:
+    | {
+        stone?:
+          | (
+              | 'Emerald'
+              | 'Diamond'
+              | 'Lab-grown diamond'
+              | 'Sapphire'
+              | 'Ruby'
+              | 'Pearl'
+              | 'Tanzanite'
+              | 'Amazonite'
+              | 'Amethyst'
+              | 'Artistic jasper'
+              | 'Bamboo coral (dyed)'
+              | 'Black agate'
+              | 'Black and white onyx'
+              | 'Black line jasper'
+              | 'Black obsidian'
+              | 'Black onyx'
+              | 'Black stone'
+              | 'Blue agate'
+              | 'Blue goldstone'
+              | 'Blue lace agate'
+              | 'Botswana agate'
+              | 'Brecciated jasper'
+              | 'Butter jasper'
+              | 'Carnelian'
+              | "Cat's eye (synthetic)"
+              | 'Citrine'
+              | 'Crackle quartz'
+              | 'Crystal quartz'
+              | 'Dalmatian jasper'
+              | 'Dumortierite'
+              | 'Dyed howlite'
+              | 'Fancy agate'
+              | 'Flower jasper'
+              | 'Fluorite'
+              | 'Garnet'
+              | 'Goldstone'
+              | 'Green agate'
+              | 'Green aventurine'
+              | 'Green lace stone'
+              | 'Hematite'
+              | 'Hydrothermal citrine'
+              | 'Imitation tourmaline'
+              | 'Jadeite (B+C treated)'
+              | 'Korea jade'
+              | 'Labradorite'
+              | 'Lapis lazuli'
+              | 'Lavender agate'
+              | 'Lavender amethyst'
+              | 'Lemon new jade'
+              | 'Lemon quartz'
+              | 'Leopard skin jasper'
+              | 'Lepidolite'
+              | 'Malachite'
+              | 'Mixed stones'
+              | 'Moss agate'
+              | 'Mookaite jasper'
+              | 'Mother of pearl'
+              | 'New jade'
+              | 'Ocean jasper'
+              | 'Olive quartz'
+              | 'Peach aventurine'
+              | 'Peach stone'
+              | 'Picasso jasper'
+              | 'Picture jasper'
+              | 'Pink agate'
+              | 'Purple agate (dyed)'
+              | 'Qinghai jade'
+              | 'Rainbow fluorite'
+              | 'Red agate'
+              | 'Red aventurine'
+              | 'Red jasper'
+              | 'Red picture jasper'
+              | 'Rhodonite'
+              | 'Rose quartz'
+              | 'Rutilated quartz'
+              | 'Smoky quartz'
+              | 'Snowflake obsidian'
+              | 'Sodalite'
+              | 'South China jade'
+              | 'Three-color tiger eye'
+              | 'Tiger eye'
+              | 'Tourmaline'
+              | 'Turquoise'
+              | 'Unakite'
+              | 'White and dyed howlite'
+              | 'White howlite'
+              | 'White onyx'
+              | 'White quartz'
+              | 'Yellow calcite'
+              | 'Yellow turquoise jasper'
+              | 'Zebra jasper'
+            )
+          | null;
+        /**
+         * As in Sizes above. Empty: any.
+         */
+        size?: string | null;
+        grade?: ('AAA' | 'AA' | 'A' | 'B') | null;
+        metal?:
+          | (
+              | '18K yellow gold'
+              | '18K white gold'
+              | '18K rose gold'
+              | '14K yellow gold'
+              | '14K white gold'
+              | 'Platinum'
+              | 'Sterling silver'
+              | '18K yellow gold clasp'
+              | 'Sterling silver clasp'
+              | 'Loose (unset)'
+              | 'No metal'
+            )
+          | null;
+        /**
+         * Per unit. Empty: on request, also when the product has a price above. Never on the website.
+         */
+        price?: number | null;
+        /**
+         * Empty: the product’s SKU
+         */
+        sku?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   summary: string;
   /**
    * Separate paragraphs with a blank line.
    */
   body?: string | null;
   /**
-   * Optional product photo. Without one, the website draws the piece from its gemstone and metal.
+   * Optional product photo: the first one in the app, and the one on the website. Without one, the website draws the piece from its gemstone and metal.
    */
   image?: (string | null) | Media;
+  /**
+   * Optional: the other photos of this product, in the order the VgemsAI app shows them after the one above. The website shows only the one above.
+   */
+  photos?: (string | Media)[] | null;
+  /**
+   * The company this product comes from: one of Business → Companies, from an exhibitor list, a sign-up or added by you. The VgemsAI app shows its name to everyone. Empty: none is shown.
+   */
+  company?: (string | null) | Company;
   /**
    * Takes the product off the website (its page, the catalog, search and Vigor AI) without unpublishing or deleting it. Publish the change to apply it; untick and publish to show it again.
    */
@@ -3577,6 +3771,7 @@ export interface ClientsSelect<T extends boolean = true> {
   notes?: T;
   events?: T;
   chatSessions?: T;
+  companyRecord?: T;
   importance?: T;
   status?: T;
   source?: T;
@@ -3603,6 +3798,11 @@ export interface OrganizationsSelect<T extends boolean = true> {
         appUserId?: T;
         id?: T;
       };
+  company?: T;
+  verification?: T;
+  verifiedBy?: T;
+  verifiedAt?: T;
+  requestedAt?: T;
   memberCount?: T;
   appOrganizationId?: T;
   createdBy?: T;
@@ -3720,10 +3920,13 @@ export interface CompaniesSelect<T extends boolean = true> {
         city?: T;
         sourceUrl?: T;
         foundAt?: T;
+        from?: T;
         note?: T;
         accept?: T;
       };
   events?: T;
+  signups?: T;
+  origins?: T;
   reviewStatus?: T;
   possibleDuplicates?: T;
   locked?: T;
@@ -3761,6 +3964,7 @@ export interface EventExhibitorsSelect<T extends boolean = true> {
   discoveredAt?: T;
   lastVerifiedAt?: T;
   withdrawnAt?: T;
+  saidBy?: T;
   foundBy?: T;
   createdBy?: T;
   updatedBy?: T;
@@ -4116,13 +4320,28 @@ export interface VigorProductsSelect<T extends boolean = true> {
   stones?: T;
   sizes?: T;
   metal?: T;
+  otherMetals?: T;
+  grades?: T;
   weight?: T;
   moq?: T;
   unit?: T;
   price?: T;
+  variants?:
+    | T
+    | {
+        stone?: T;
+        size?: T;
+        grade?: T;
+        metal?: T;
+        price?: T;
+        sku?: T;
+        id?: T;
+      };
   summary?: T;
   body?: T;
   image?: T;
+  photos?: T;
+  company?: T;
   hidden?: T;
   slug?: T;
   sku?: T;

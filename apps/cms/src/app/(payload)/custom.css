@@ -1,0 +1,45 @@
+/*
+ * Sign-in screens (login, forgot and reset password, first user, two-factor): sized like GitHub's
+ * sign-in form, which uses Primer's controls. Its fields and full-width "Sign in" button are 32px
+ * tall with 14px text, and its fields use 16px text below 768px, so phones don't zoom into a field.
+ * Payload's own login button is 24px tall with 12px text, shorter than the 32px fields above it.
+ * "Sign in with a passkey" and "Add a passkey" match it; the small "Remove" buttons in the passkey
+ * list stay compact. Only screens on the minimal template change; the rest of the admin keeps
+ * Payload's sizes.
+ */
+
+.template-minimal .form-submit .btn,
+.template-minimal .two-factor .btn,
+.template-minimal .passkey-login .btn,
+.template-minimal .passkeys__form .btn {
+  height: var(--spacer-5);
+  padding-inline: var(--spacer-3);
+  font-size: var(--text-body-large-bold-font-size);
+  font-weight: var(--text-body-large-bold-font-weight);
+  line-height: var(--text-body-large-bold-line-height);
+}
+
+.template-minimal .form-submit,
+.template-minimal .form-submit .btn {
+  width: 100%;
+}
+
+/* .btn is a flex row: center the label in these full-width buttons */
+.template-minimal .form-submit .btn,
+.template-minimal .two-factor .btn {
+  justify-content: center;
+}
+
+.template-minimal .form-input,
+.template-minimal .form-input::placeholder {
+  font-size: var(--text-body-xl-font-size);
+  line-height: var(--text-body-xl-line-height);
+}
+
+@media (min-width: 768px) {
+  .template-minimal .form-input,
+  .template-minimal .form-input::placeholder {
+    font-size: var(--text-body-large-font-size);
+    line-height: var(--text-body-large-line-height);
+  }
+}

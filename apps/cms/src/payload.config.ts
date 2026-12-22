@@ -73,6 +73,13 @@ import {
   appMarketNewsWeekEndpoint,
 } from './endpoints/appMarketNews'
 import {
+  appOrganizationEventDeleteEndpoint,
+  appOrganizationEventSaveEndpoint,
+  appOrganizationListingEndpoint,
+  appOrganizationVerificationEndpoint,
+  appVerifiedOrganizationsEndpoint,
+} from './endpoints/appOrganizationListing'
+import {
   appOrganizationDeleteEndpoint,
   appOrganizationSaveEndpoint,
 } from './endpoints/appOrganizations'
@@ -298,7 +305,7 @@ export default buildConfig({
     url: process.env.DATABASE_URL || '',
   }),
   editor: lexicalEditor(),
-  // Sends emails such as "forgot password" over SMTP (Amazon SES) when SMTP_HOST is set
+  // Sends emails such as "forgot password" over SMTP (e.g. Amazon SES) when SMTP_HOST is set
   email: smtpAdapter(),
   endpoints: [
     flickrGalleryEndpoint,
@@ -333,7 +340,12 @@ export default buildConfig({
     appMarketNewsArticleEndpoint,
     appMarketNewsSaveEndpoint,
     appOrganizationDeleteEndpoint,
+    appOrganizationEventDeleteEndpoint,
+    appOrganizationEventSaveEndpoint,
+    appOrganizationListingEndpoint,
     appOrganizationSaveEndpoint,
+    appOrganizationVerificationEndpoint,
+    appVerifiedOrganizationsEndpoint,
     appProductsEndpoint,
     appPushNotificationsDueEndpoint,
     appPushNotificationStartEndpoint,

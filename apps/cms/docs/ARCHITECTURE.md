@@ -12,15 +12,15 @@ flowchart LR
   Admin["CMS admin / 2FA"] --> CMS
   CMS --> DB["Private MongoDB"]
   CMS --> Media["Media volume or optional S3"]
-  CMS --> External["Amazon SES (SMTP) / maps / Flickr / other providers"]
+  CMS --> External["Email over SMTP (Amazon SES) / maps / Flickr / other providers"]
 ```
 
 ## Ownership
 | Domain | CMS responsibility | External boundary |
 | --- | --- | --- |
 | Vigor catalog, sites and legal pages | Localized collections/globals, publication and media | Website and app consume content |
-| Events and exhibitors | Events, companies, event links, evidence, matching and discovery status | Spring Boot discovery/import caller |
-| Clients, organizations, AI chats | Selected mirrored records, AI chat history and reports | Spring Boot owns account auth and durable business chat |
+| Events and exhibitors | Events, the company list (exhibitors and sign-ups), event links, evidence, matching and discovery status | Spring Boot discovery/import caller; sign-ups arrive as clients and organizations |
+| Clients, organizations, AI chats | Selected mirrored records, AI chat history and reports; whether an organization is verified as a company on the list, which is decided here | Spring Boot owns account auth and durable business chat |
 | Market | Materials, price history and editorial articles | Spring Boot supplies prices and draft research |
 | Hockey | Member/fantasy content, push queue, trade articles | HockeyPoolCap API owns master NHL data, trade state and account operations |
 | App sites and personal website | Pages, projects, posts, photos, offer codes | Website clients and revalidation |

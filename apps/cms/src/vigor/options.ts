@@ -138,6 +138,9 @@ export const metals = options([
   'No metal',
 ])
 
+/** Best first. awoz-api shows and filters them in this order (ProductCatalog.GRADES) */
+export const grades = options(['AAA', 'AA', 'A', 'B'])
+
 export const units = options(['piece', 'pair', 'parcel', 'strand'])
 
 export const badges = options(['New', 'Best seller'])
