@@ -4,6 +4,7 @@ import type { Company, Event, EventExhibitor } from '../payload-types'
 
 import { categories } from '../exhibitors/companyMatching'
 import { isListed } from '../exhibitors/signupCompanies'
+import { isOver } from '../exhibitors/verifiedCompanies'
 import { localDay } from '../zonedTime'
 import { refuseWithoutAppApiKey } from './appApiKey'
 
@@ -20,7 +21,9 @@ import { refuseWithoutAppApiKey } from './appApiKey'
  * Only what an exhibitor list or the company's website publishes leaves the CMS (names, country, city,
  * address, phone, email, website, contact page, social media, categories, description, source): never
  * the review fields, sources, suggestions, aliases or who added it, and never a new sign-up the team
- * hasn't checked (../exhibitors/signupCompanies.ts). Lists take `page` (from 1),
+ * hasn't checked (../exhibitors/signupCompanies.ts). Events and exhibitors that only the company says
+ * ("Planned") come with `planned=true`, until the event is over: a client from before them would show them
+ * as listed. Lists take `page` (from 1),
  * `limit` (1 to 100, 50 by default) and `sort` (see each), and answer as Payload's REST API does:
  * `{ docs, totalDocs, page, limit, totalPages, hasNextPage }`.
  */
@@ -69,7 +72,7 @@ export const appEventExhibitorsEndpoint: Endpoint = {
     const hall = param(req, 'hall')
     const base: Where[] = [
       { event: { equals: event.id } },
-      { attendanceStatus: { not_equals: 'withdrawn' } },
+      { attendanceStatus: { not_in: hidden(req, event) } },
     ]
     const filters: Where[] = [...base]
 
@@ -163,7 +166,10 @@ export const appCompaniesEndpoint: Endpoint = {
         pagination: false,
         select: { company: true },
         where: {
-          and: [{ event: { equals: eventId } }, { attendanceStatus: { not_equals: 'withdrawn' } }],
+          and: [
+            { event: { equals: eventId } },
+            { attendanceStatus: { not_in: ['withdrawn', 'planned'] } },
+          ],
         },
       })
 
@@ -223,7 +229,7 @@ export const appCompanyEndpoint: Endpoint = {
     })
     const events = docs
       .map((link) => ({ event: link.event as Event, link }))
-      .filter(({ event }) => event && typeof event === 'object' && event.status !== 'cancelled')
+      .filter((edition) => isShown(req, edition))
       .sort((a, b) => Date.parse(a.event.startDate) - Date.parse(b.event.startDate))
       .map(({ event, link }) => companyEvent(event, link))
 
@@ -282,7 +288,7 @@ export const appCompanyEventsEndpoint: Endpoint = {
     })
     const all = links
       .map((link) => ({ event: link.event as Event, link }))
-      .filter(({ event }) => event && typeof event === 'object' && event.status !== 'cancelled')
+      .filter((edition) => isShown(req, edition))
       .sort((a, b) => Date.parse(b.event.startDate) - Date.parse(a.event.startDate))
     const { limit, page } = paging(req)
     const totalPages = Math.max(1, Math.ceil(all.length / limit))
@@ -307,8 +313,18 @@ export const appCompanyEventsEndpoint: Endpoint = {
   path: '/app/companies/:id/events',
 }
 
+/** The attendance an event's list leaves out: "Planned" too, unless it's asked for and the event isn't over */
+const hidden = (req: PayloadRequest, event: Event): EventExhibitor['attendanceStatus'][] =>
+  param(req, 'planned') === 'true' && !isOver(event) ? ['withdrawn'] : ['withdrawn', 'planned']
+
+const isShown = (req: PayloadRequest, { event, link }: { event: Event; link: EventExhibitor }) =>
+  event &&
+  typeof event === 'object' &&
+  event.status !== 'cancelled' &&
+  !hidden(req, event).includes(link.attendanceStatus)
+
 /** An edition the company exhibits at, with its stand and when the search saw it there */
-const companyEvent = (event: Event, link: EventExhibitor) => ({
+export const companyEvent = (event: Event, link: EventExhibitor) => ({
   id: event.id,
   name: event.name,
   ...publicLink(link),

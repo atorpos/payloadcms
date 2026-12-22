@@ -10,7 +10,9 @@ import { notifyAwozApiAfterChange, notifyAwozApiAfterDelete } from '../hooks/not
  * exhibitor list (../endpoints/appExhibitorDiscovery.ts); the team can add or correct them by hand.
  *
  * Attendance: "Listed" was on the official list when last read; "Confirmed" the team checked it, and
- * the search then leaves the stand as entered; "Withdrawn" no longer on the list, or cancelled.
+ * the search then leaves the stand as entered; "Withdrawn" no longer on the list, or cancelled;
+ * "Planned" only the company says so, in the VgemsAI app (../exhibitors/verifiedCompanies.ts), until the
+ * search finds it on the list.
  *
  * The event is one edition of a show, so these records are the company's history of editions: a
  * company that's no longer listed is marked withdrawn (when), never removed, and listed again if it
@@ -97,6 +99,7 @@ export const EventExhibitors: CollectionConfig = {
         { label: 'Listed (on the official exhibitor list)', value: 'listed' },
         { label: 'Confirmed (checked by the team)', value: 'confirmed' },
         { label: 'Withdrawn', value: 'withdrawn' },
+        { label: 'Planned (says the company, not on the official list yet)', value: 'planned' },
       ],
       required: true,
     },
@@ -145,6 +148,19 @@ export const EventExhibitors: CollectionConfig = {
           label: 'No longer listed since',
         },
       ],
+    },
+    {
+      name: 'saidBy',
+      type: 'relationship',
+      admin: {
+        condition: (data) => Boolean(data?.saidBy),
+        description: 'The verified company in the VgemsAI app that said it will exhibit',
+        position: 'sidebar',
+        readOnly: true,
+      },
+      index: true,
+      label: 'Said by',
+      relationTo: 'organizations',
     },
     {
       name: 'foundBy',

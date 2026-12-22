@@ -10,8 +10,9 @@ import { linkClientToCompany, linkOrganizationToCompany } from '../exhibitors/si
  * Saved one by one, outside the migration's transaction, which can't take long. That's why the companies
  * already there get their origin in a migration of its own, before this one.
  *
- * `down` takes the unchecked sign-ups off the list again, except those a product has: an earlier version of
- * the CMS would show them in the app.
+ * `down` takes off again what an earlier version of the CMS would show in the app: the unchecked sign-ups, except
+ * those a product has, and the shows companies only said they'd exhibit at. Verified companies stay linked: a new
+ * link would go by the name alone.
  */
 export async function up({ payload }: MigrateUpArgs): Promise<void> {
   const { docs: clients } = await payload.find({
@@ -54,6 +55,7 @@ export async function up({ payload }: MigrateUpArgs): Promise<void> {
 
 export async function down({ payload, session }: MigrateDownArgs): Promise<void> {
   const { clients, companies, organizations } = payload.db.collections
+  const exhibitors = payload.db.collections['event-exhibitors'].collection
   const products = payload.db.collections['vigor-products'].collection
   const versions = payload.db.versions['vigor-products'].collection
   const used = [
@@ -66,5 +68,15 @@ export async function down({ payload, session }: MigrateDownArgs): Promise<void>
     { session },
   )
   await clients.collection.updateMany({}, { $unset: { companyRecord: '' } }, { session })
-  await organizations.collection.updateMany({}, { $unset: { company: '' } }, { session })
+  await organizations.collection.updateMany(
+    { verification: { $ne: 'verified' } },
+    { $unset: { company: '' } },
+    { session },
+  )
+  await exhibitors.deleteMany({ attendanceStatus: 'planned', discoveredAt: null }, { session })
+  await exhibitors.updateMany(
+    { attendanceStatus: 'planned' },
+    { $set: { attendanceStatus: 'withdrawn', withdrawnAt: new Date() }, $unset: { saidBy: '' } },
+    { session },
+  )
 }

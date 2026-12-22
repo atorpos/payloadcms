@@ -1130,7 +1130,7 @@ until `EXHIBITOR_DISCOVERY_ENABLED=true` there). It saves who exhibits here. Und
   lists them, the page it's on, its own page on the list (**Profile page**), when it was found and last seen.
   **Attendance**: *Listed* (on the official list when last read), *Confirmed* (checked by you: the search then leaves
   the stand as you entered it), *Withdrawn* (no longer on the list, since **No longer listed since**; kept as history,
-  and listed again if it comes back).
+  and listed again if it comes back), *Planned* (only the company says so, in the app: see "Verified companies").
 - On each event: **Edition** (the start year when left empty) and, hidden, a series key shared by the editions of one
   show (the name without its year). **Official website check** says whether awoz-api verified the **Website** as this
   edition's official one (Claude fetched it and its page names the event and the year), when, and the page that
@@ -1180,10 +1180,47 @@ leaves that empty) and on its products.
 When someone deletes their account or changes their company, a company that was on the list only for them is deleted, unless
 it exhibits, a product has it, or you edited it.
 
+#### Verified companies
+
+A company made in the app may act for one on the list only once it's verified (`src/exhibitors/verifiedCompanies.ts`): its
+admins then say in the app which shows it will exhibit at, and get the quote requests for its products by email. An admin
+asks for it with **Verify Company** in the app:
+
+- **At once**, when the company's email domain in the app, which comes from a verified email, is the website of a company on
+  the list: the one it's linked to, or one with a name alike. A website from an unchecked sign-up doesn't count.
+- **Otherwise you decide:** awoz-api emails Vigor's team, and **Business → Organizations** has it as **Verification:**
+  *Requested*. Check that they work there, e.g. call the number on the company's own website. Pick the right **Company on
+  the list**, set **Verified** or **Declined** (they can't ask again), and save. The app shows it the next time it's opened;
+  nobody is told by email.
+
+Verified, it stays so, for the same company, whatever it's renamed to in the app, until you change it. Only **Company on
+the list** and **Verification** can be changed here; the app keeps the rest. When you take the verification back, pick
+another company, or the company is deleted in the app, the shows it only planned are taken back too.
+
+**Shows it plans:** a show the company says it will exhibit at is an event exhibitor with **Attendance** *Planned*, with **Said
+by** and the hall and booth they entered. The app marks it "Planned, says the company" until the event is over. When the
+exhibitor search finds the company on the event's official list, it's *Listed*, with the list's stand; the search never
+withdraws a planned one. The Vigor website and app versions from before don't get planned ones.
+
+awoz-api calls, with `X-API-Key: <APP_API_KEY>` (`src/endpoints/appOrganizationListing.ts`), after checking that the person
+is an admin with a verified email:
+
+| Call                                                | Does                                                                      |
+| --------------------------------------------------- | ------------------------------------------------------------------------- |
+| `GET /api/app/organizations/:id/listing`            | its `status`, and once verified its `company` and upcoming `events`       |
+| `POST /api/app/organizations/:id/verification`      | asks for it; `asked: true` when the team has to look at it now            |
+| `PUT /api/app/organizations/:id/events/:eventId`    | `{ booth, hall }`: it will exhibit; `409 event_over`                      |
+| `DELETE /api/app/organizations/:id/events/:eventId` | it won't; `409 on_official_list` when the official list or the team has it |
+| `GET /api/app/organizations/verified?companies=a,b` | the verified organizations of these companies, for quote requests         |
+
+The `PUT` and `DELETE` answer `403 company_not_verified` for one that isn't. `GET /api/app/events/:id/exhibitors`,
+`/api/app/companies/:id` and its `/events` have planned shows only with `planned=true`.
+
 **Migration:** `20261222_120000_company_origins.ts` fills in **On the list from**, and `20261222_120100_signup_companies.ts`
 puts the companies of everyone who signed up before on the list. Both run once by themselves when the CMS starts in
 production. Before going back to an earlier version, run `pnpm payload migrate:down`: it takes the unchecked sign-ups off the
-list, which an earlier version would show in the app. Specification: [Company directory](https://github.com/atorpos/VgemsAI/blob/main/docs/features/COMPANY_DIRECTORY.md).
+list and the planned shows off the events, which an earlier version would show in the app as listed. Verified companies
+have no migration: organizations from before aren't verified. Specification: [Company directory](https://github.com/atorpos/VgemsAI/blob/main/docs/features/COMPANY_DIRECTORY.md).
 
 **Migration:** categories were one text field; they're now a list. `src/migrations/20261117_120000_company_categories.ts`
 splits each company's text at commas and semicolons; it runs once by itself when the CMS starts in production
@@ -1427,8 +1464,8 @@ companies, who add each other by scanning a personal QR code (awoz-api README: "
 
 **Business → Organizations** shows the companies made in the app, with their email domain and their people, each
 linked to their client record, and each company to the one under **Business → Companies** (see "Companies from
-sign-ups"). It's read-only: awoz-api keeps it up to date within a minute of every change, and a
-company deleted in the app is deleted here too. It uses `PUT` and `DELETE /api/app/organizations/:appOrganizationId`
+sign-ups"). You only decide its **Verification** and **Company on the list** (see "Verified companies"): awoz-api keeps the
+rest up to date within a minute of every change, and a company deleted in the app is deleted here too. It uses `PUT` and `DELETE /api/app/organizations/:appOrganizationId`
 (`src/endpoints/appOrganizations.ts`).
 
 #### Chat reports

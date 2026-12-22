@@ -1,4 +1,10 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Payload, Where } from 'payload'
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  Payload,
+  PayloadRequest,
+  Where,
+} from 'payload'
 
 import type { Client, Company, EventExhibitor, Organization } from '../payload-types'
 
@@ -154,7 +160,7 @@ const linkClient = async ({ client, payload }: { client: Client; payload: Payloa
 /**
  * Links a company made in the app to its company here: the one its people signed up with when the names are
  * alike, else like a sign-up. Not while none of its people has a client: their sign-ups arrive on their own,
- * and link it then.
+ * and link it then. A verified one (./verifiedCompanies.ts) keeps the company it was verified for.
  */
 export const linkOrganizationToCompany = async (args: {
   organization: Organization
@@ -177,6 +183,10 @@ const linkOrganization = async ({
   organization: Organization
   payload: Payload
 }) => {
+  if (organization.verification === 'verified' && organization.company) {
+    return
+  }
+
   const members = organization.members ?? []
   // Its admins first: they made it
   const ids = [
@@ -312,7 +322,10 @@ export const releaseCompany = async ({
   }
 }
 
-/** Companies → after one is deleted, e.g. a duplicate: the clients and organizations that had it have none */
+/**
+ * Companies → after one is deleted, e.g. a duplicate: the clients and organizations that had it have none, and a
+ * verified organization waits for the team to say which company it is now
+ */
 export const unlinkSignups: CollectionAfterDeleteHook<Company> = async ({ id, doc, req }) => {
   await req.payload.update({
     collection: 'clients',
@@ -321,6 +334,14 @@ export const unlinkSignups: CollectionAfterDeleteHook<Company> = async ({ id, do
     overrideAccess: true,
     req,
     where: { companyRecord: { equals: id } },
+  })
+  await req.payload.update({
+    collection: 'organizations',
+    data: { company: null, verification: 'requested' },
+    depth: 0,
+    overrideAccess: true,
+    req,
+    where: { and: [{ company: { equals: id } }, { verification: { equals: 'verified' } }] },
   })
   await req.payload.update({
     collection: 'organizations',
@@ -335,7 +356,8 @@ export const unlinkSignups: CollectionAfterDeleteHook<Company> = async ({ id, do
 
 /**
  * Event exhibitors → after a company is put on an event, by the exhibitor search or the team: it's from an
- * exhibitor list now, and a new sign-up has been checked with that.
+ * exhibitor list now, and a new sign-up has been checked with that. Not while only the company says so
+ * ("Planned").
  */
 export const companyExhibits: CollectionAfterChangeHook<EventExhibitor> = async ({
   doc,
@@ -344,12 +366,30 @@ export const companyExhibits: CollectionAfterChangeHook<EventExhibitor> = async 
   req,
 }) => {
   const id = idOf(doc.company)
+  const isNew =
+    operation === 'create' ||
+    id !== idOf(previousDoc?.company) ||
+    previousDoc?.attendanceStatus === 'planned'
 
-  if (!id || (operation === 'update' && id === idOf(previousDoc?.company))) {
-    return doc
+  if (id && isNew && doc.attendanceStatus !== 'planned') {
+    await checkSignup({ id, origin: 'exhibitor', payload: req.payload, req })
   }
+  return doc
+}
 
-  const company: Company | null = await req.payload.findByID({
+/** A new sign-up has been checked, by the team or an exhibitor list; with `origin`, it's also from there */
+export const checkSignup = async ({
+  id,
+  origin,
+  payload,
+  req,
+}: {
+  id: string
+  origin?: 'exhibitor'
+  payload: Payload
+  req?: PayloadRequest
+}) => {
+  const company: Company | null = await payload.findByID({
     id,
     collection: 'companies',
     depth: 0,
@@ -358,13 +398,14 @@ export const companyExhibits: CollectionAfterChangeHook<EventExhibitor> = async 
     req,
   })
   const isNewSignup = company?.reviewStatus === 'newSignup'
+  const isNewOrigin = Boolean(origin && !company?.origins?.includes(origin))
 
-  if (company && (isNewSignup || !company.origins?.includes('exhibitor'))) {
-    await req.payload.update({
+  if (company && (isNewSignup || isNewOrigin)) {
+    await payload.update({
       id,
       collection: 'companies',
       data: {
-        origins: [...new Set([...(company.origins ?? []), 'exhibitor' as const])],
+        ...(origin ? { origins: [...new Set([...(company.origins ?? []), origin])] } : {}),
         ...(isNewSignup
           ? { reviewStatus: company.possibleDuplicates?.length ? 'possibleDuplicate' : 'ok' }
           : {}),
@@ -374,5 +415,4 @@ export const companyExhibits: CollectionAfterChangeHook<EventExhibitor> = async 
       req,
     })
   }
-  return doc
 }

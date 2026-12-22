@@ -825,7 +825,7 @@ const linkToEvent = async ({
   runStartedAt: Date
   sourceUrl: string
 }): Promise<{ exhibitorId: string; link: NonNullable<Outcome['link']> }> => {
-  const update = { booth, detailUrl, fromProfile, hall, req, runStartedAt, sourceUrl }
+  const update = { booth, detailUrl, fromProfile, hall, listedName, req, runStartedAt, sourceUrl }
   const now = new Date().toISOString()
   const existing = await findLink(req, eventId, companyId)
 
@@ -883,6 +883,7 @@ const updateLink = async ({
   existing,
   fromProfile,
   hall,
+  listedName,
   now,
   req,
   runStartedAt,
@@ -893,6 +894,7 @@ const updateLink = async ({
   existing: EventExhibitor
   fromProfile: boolean
   hall: null | string
+  listedName: string
   now: string
   req: PayloadRequest
   runStartedAt: Date
@@ -911,6 +913,12 @@ const updateLink = async ({
     data.sourceUrl = fromProfile ? (existing.sourceUrl ?? sourceUrl) : sourceUrl
     data.booth = seenThisRun ? combine(existing.booth, booth) : (booth ?? existing.booth)
     data.hall = seenThisRun ? combine(existing.hall, hall) : (hall ?? existing.hall)
+  }
+  if (existing.attendanceStatus === 'planned') {
+    // The company said it would come, and now the list has it: from here on like any the search found
+    data.discoveredAt = existing.discoveredAt ?? now
+    data.foundBy = 'claude'
+    data.listedName = listedName
   }
 
   const changed =

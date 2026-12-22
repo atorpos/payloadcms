@@ -1508,7 +1508,7 @@ export interface EventExhibitor {
    * Hall or exhibition zone, as listed
    */
   hall?: string | null;
-  attendanceStatus: 'listed' | 'confirmed' | 'withdrawn';
+  attendanceStatus: 'listed' | 'confirmed' | 'withdrawn' | 'planned';
   /**
    * The exhibitor list page it was found on
    */
@@ -1520,6 +1520,10 @@ export interface EventExhibitor {
   discoveredAt?: string | null;
   lastVerifiedAt?: string | null;
   withdrawnAt?: string | null;
+  /**
+   * The verified company in the VgemsAI app that said it will exhibit
+   */
+  saidBy?: (string | null) | Organization;
   foundBy?: 'claude' | null;
   createdBy?: {
     relationTo: 'users';
@@ -1669,6 +1673,62 @@ export interface Company {
   createdAt: string;
 }
 /**
+ * Companies in the VgemsAI app and the people in them, kept up to date by the app. Filter by Verification: Requested to see which ones ask to be verified.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organizations".
+ */
+export interface Organization {
+  id: string;
+  name: string;
+  /**
+   * People who verify an email at this domain join the company by themselves. Empty when its creator uses a free email such as Gmail.
+   */
+  emailDomain?: string | null;
+  members?:
+    | {
+        /**
+         * Their client record, from their app signup
+         */
+        client?: (string | null) | Client;
+        role: 'admin' | 'staff';
+        joinedVia: 'created' | 'email' | 'code';
+        joinedAt?: string | null;
+        /**
+         * Their account in the app
+         */
+        appUserId: number;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * On the company list (Business → Companies). Matched by the name its people entered, which proves nothing: pick the right one before you verify it.
+   */
+  company?: (string | null) | Company;
+  /**
+   * Verified: its admins can say which shows the company will exhibit at, and get the quote requests for its products by email. Check first that they work there, e.g. call the number on the company’s own website. Declined: they can’t ask again.
+   */
+  verification?: ('unverified' | 'requested' | 'verified' | 'declined') | null;
+  verifiedBy?: ('emailDomain' | 'team') | null;
+  verifiedAt?: string | null;
+  requestedAt?: string | null;
+  memberCount?: number | null;
+  /**
+   * The company in the app
+   */
+  appOrganizationId: number;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Conversations in the VgemsAI app. Each is deleted 90 days after its last message.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1742,55 +1802,6 @@ export interface ChatMessage {
   outputTokens?: number | null;
   durationMs?: number | null;
   expiresAt?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Companies in the VgemsAI app and the people in them. Kept up to date by the app: people create, join and leave companies there.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "organizations".
- */
-export interface Organization {
-  id: string;
-  name: string;
-  /**
-   * People who verify an email at this domain join the company by themselves. Empty when its creator uses a free email such as Gmail.
-   */
-  emailDomain?: string | null;
-  members?:
-    | {
-        /**
-         * Their client record, from their app signup
-         */
-        client?: (string | null) | Client;
-        role: 'admin' | 'staff';
-        joinedVia: 'created' | 'email' | 'code';
-        joinedAt?: string | null;
-        /**
-         * Their account in the app
-         */
-        appUserId: number;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * On the company list (Business → Companies), matched by its name. The people in it chose that name: it doesn’t show they represent the company.
-   */
-  company?: (string | null) | Company;
-  memberCount?: number | null;
-  /**
-   * The company in the app
-   */
-  appOrganizationId: number;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -3788,6 +3799,10 @@ export interface OrganizationsSelect<T extends boolean = true> {
         id?: T;
       };
   company?: T;
+  verification?: T;
+  verifiedBy?: T;
+  verifiedAt?: T;
+  requestedAt?: T;
   memberCount?: T;
   appOrganizationId?: T;
   createdBy?: T;
@@ -3949,6 +3964,7 @@ export interface EventExhibitorsSelect<T extends boolean = true> {
   discoveredAt?: T;
   lastVerifiedAt?: T;
   withdrawnAt?: T;
+  saidBy?: T;
   foundBy?: T;
   createdBy?: T;
   updatedBy?: T;

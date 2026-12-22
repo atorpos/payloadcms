@@ -1,6 +1,7 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 
 import { linkOrganizationToCompany, releaseCompany } from '../exhibitors/signupCompanies'
+import { cancelPlans } from '../exhibitors/verifiedCompanies'
 import { refuseWithoutAppApiKey } from './appApiKey'
 
 /**
@@ -108,12 +109,12 @@ export const appOrganizationSaveEndpoint: Endpoint = {
       limit: 1,
       overrideAccess: true,
       pagination: false,
-      select: {},
       where: { appOrganizationId: { equals: appOrganizationId } },
     })
-    const saved = docs[0]
+    const before = docs[0]
+    const saved = before
       ? await req.payload.update({
-          id: docs[0].id,
+          id: before.id,
           collection: 'organizations',
           data,
           depth: 0,
@@ -126,7 +127,10 @@ export const appOrganizationSaveEndpoint: Endpoint = {
           overrideAccess: true,
         })
 
-    await linkOrganizationToCompany({ organization: saved, payload: req.payload })
+    // Not when someone joined or left: the team may have picked another company meanwhile
+    if (!before?.company || before.name !== name || before.emailDomain !== emailDomain) {
+      await linkOrganizationToCompany({ organization: saved, payload: req.payload })
+    }
 
     return Response.json({ id: saved.id })
   },
@@ -158,6 +162,7 @@ export const appOrganizationDeleteEndpoint: Endpoint = {
       where: byId,
     })
     if (docs[0]) {
+      await cancelPlans({ context: {}, organization: docs[0].id, payload: req.payload })
       await releaseCompany({ except: docs[0].id, id: docs[0].company, payload: req.payload })
     }
     await req.payload.delete({
