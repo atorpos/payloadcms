@@ -5,7 +5,7 @@
  *
  * What a buyer picked gets the price and SKU of the variant that fits it best: one whose every filled-in
  * choice is what they picked, with the most choices filled in; among equals, the first. Without one, the
- * product's own. awoz-api (ProductCms.Product.variantFor) and the VgemsAI app (Product.variant(for:))
+ * product's own. awoz-api (ProductCms.Product.priceFor) and the VgemsAI app (Product.variant(for:))
  * follow the same rule: change it in all three.
  */
 
