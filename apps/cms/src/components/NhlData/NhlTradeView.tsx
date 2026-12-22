@@ -5,7 +5,7 @@ import React from 'react'
 import type { BroadcastPreview, TradeDetail } from '../../nhl/trades'
 
 import { errorMessage, hockeyApi } from '../../nhl/hockeyApi'
-import { duration, money, TRADE_STATUS_LABELS } from '../../nhl/trades'
+import { capBeforeTrade, duration, money, TRADE_STATUS_LABELS } from '../../nhl/trades'
 import { NhlLoadError, NhlPage, nhlURL, segments } from './NhlPage'
 import { AssetSettleForm, NotificationControls, TradeControls } from './TradeActions'
 
@@ -159,18 +159,29 @@ export async function NhlTradeView(props: AdminViewServerProps) {
           </thead>
           <tbody>
             {cap.map((after) => {
-              const before = trade.cap.find(
-                (row) => row.phase === 'BEFORE' && row.team === after.team && row.season === after.season,
-              )
+              const before = capBeforeTrade({
+                after,
+                before: trade.cap.find(
+                  (row) => row.phase === 'BEFORE' && row.team === after.team && row.season === after.season,
+                ),
+              })
               return (
                 <tr key={after.id}>
                   <td>{after.team}</td>
                   <td>{after.season}</td>
                   <td>
-                    {money(before?.capHit)} → {money(after.capHit)}
+                    {money(before.capHit)} → {money(after.capHit)}
+                    {after.outsideChange ? (
+                      <>
+                        <br />
+                        <small>
+                          before includes {money(after.outsideChange)} changed outside the trade since
+                        </small>
+                      </>
+                    ) : null}
                   </td>
                   <td>
-                    {money(before?.capSpace)} → {money(after.capSpace)}
+                    {money(before.capSpace)} → {money(after.capSpace)}
                   </td>
                   <td>{money(after.ltirRelief)}</td>
                   <td>{after.contracts}</td>

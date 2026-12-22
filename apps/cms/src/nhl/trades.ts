@@ -72,23 +72,31 @@ export type TradeNotification = {
   title: string
 }
 
+/** A team's cap as the trade's cap check kept it, before or after the trade */
+export type TradeCapSnapshot = {
+  capHit: number
+  capSpace: null | number
+  capUpperLimit: null | number
+  contracts: number
+  id: number
+  ltirRelief: number
+  /**
+   * AFTER only: the part of the change from players outside the trade (the nightly roster import, call-ups, injuries).
+   * Absent from an API older than it.
+   */
+  outsideChange?: number
+  phase: 'AFTER' | 'BEFORE'
+  reportedCapSpace: null | number
+  retained: number
+  season: string
+  team: string
+}
+
 export type TradeDetail = {
   articleId: null | string
   articleSlug: null | string
   assets: TradeAsset[]
-  cap: {
-    capHit: number
-    capSpace: null | number
-    capUpperLimit: null | number
-    contracts: number
-    id: number
-    ltirRelief: number
-    phase: 'AFTER' | 'BEFORE'
-    reportedCapSpace: null | number
-    retained: number
-    season: string
-    team: string
-  }[]
+  cap: TradeCapSnapshot[]
   effectiveOn: null | string
   findings: null | string
   history: { at: string; level: 'ERROR' | 'INFO' | 'WARN'; message: string; status: TradeStatus }[]
@@ -129,6 +137,24 @@ export const TRADE_STATUS_LABELS: Record<TradeStatus, string> = {
 export const AUDIENCE_LABELS: Record<string, string> = {
   breakingNews: 'Everyone with breaking news on',
   tradeFollowers: 'Fans and followers of its teams and players',
+}
+
+/**
+ * A team's cap before the trade, as of its AFTER snapshot: what changed outside the trade in between is added in, so
+ * before → after is what the trade did. Null figures without a BEFORE snapshot.
+ */
+export const capBeforeTrade = ({
+  after,
+  before,
+}: {
+  after: TradeCapSnapshot
+  before: TradeCapSnapshot | undefined
+}): { capHit: null | number; capSpace: null | number } => {
+  const outsideChange = after.outsideChange ?? 0
+  return {
+    capHit: before ? before.capHit + outsideChange : null,
+    capSpace: before && before.capSpace !== null ? before.capSpace - outsideChange : null,
+  }
 }
 
 /** "$8,700,000" */
