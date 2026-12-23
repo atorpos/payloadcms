@@ -1002,6 +1002,10 @@ needs a logged-in user, so `GET /api/clients` and `GET /api/events` return `403`
   industry, notes, **importance** (1–5 stars), status (lead, active, inactive) and source. Each client also
   lists the events it is linked to. People who sign up in the VgemsAI app or on the Vigor website are added as leads (see
   "The VgemsAI app"), linked to their company under **Business → Companies** (**Company on the list**).
+  **Client of** says whose clients they are: yours for those the team adds or imports, and later also of other
+  companies on the list. **VgemsAI sign-up** links a client from your old files to the account the same person made in
+  the app. They stay two records on purpose: a sign-up arrives before its email address is checked, and the person can
+  change and delete it. **EDM** says whether they can get marketing emails (see "EDMs").
 - **Events**: name, type (exhibition, trade show, sales event, conference, meeting, other), description, start and end
   date and time with the **time zone** of the event, venue, booth, address, city, country, **coordinates**
   (see "Event locations"), organizer, website, linked clients, notes, status (planned, confirmed, completed,
@@ -1010,6 +1014,35 @@ needs a logged-in user, so `GET /api/clients` and `GET /api/events` return `403`
 
 Attachments are stored in Media, whose files are publicly readable by URL. Don't attach confidential
 documents to events.
+
+### Importing the old client files
+
+`scripts/import-clients.ts` puts the clients of an old database (two CSV files, e.g. from FileMaker) into **Clients**:
+the client master, and the contacts reviewed for EDMs. It combines them by email address: every row of the master
+becomes a client, those on the reviewed list are marked **Can receive EDMs**, and all are clients of your own company.
+
+The files hold personal data. Never commit them (this repository is public), and delete them from the server
+afterwards.
+
+```bash
+scp clients.csv edm.csv <server>:~/
+# Checks every line and shows what would happen; saves nothing
+apps/cms/deploy/import-clients.sh ~/clients.csv --edm ~/edm.csv --client-of "Example Gems" --dry-run
+apps/cms/deploy/import-clients.sh ~/clients.csv --edm ~/edm.csv --client-of "Example Gems"
+rm ~/clients.csv ~/edm.csv
+```
+
+- `--client-of` is your company's name. It's found under **Business → Companies**, or added there (**the app shows that
+  list**), and becomes **Your company** under **Marketing → Settings**.
+- A line that can't be read stops the import before anything is saved. Problems name the line, never what's in it.
+- Running it again is safe: clients imported before are kept as the team changed them. A client the team had already,
+  with the same email address, only gets what was still empty.
+- `--update-checks` also takes the email check and **Can receive EDMs** from the files again for clients imported
+  before, e.g. after a new review.
+- A client whose company is on the list already, e.g. as an exhibitor, is linked to it. The import adds no companies
+  to the list besides yours.
+- Codes and record numbers of the old database are kept under **Old records**, so a client can still be found by them.
+- Nobody gets **Permission: Agreed** from the files: only "Do not contact" is taken over, and it always counts.
 
 ### Importing events
 
@@ -1221,6 +1254,32 @@ puts the companies of everyone who signed up before on the list. Both run once b
 production. Before going back to an earlier version, run `pnpm payload migrate:down`: it takes the unchecked sign-ups off the
 list and the planned shows off the events, which an earlier version would show in the app as listed. Verified companies
 have no migration: organizations from before aren't verified. Specification: [Company directory](https://github.com/atorpos/VgemsAI/blob/main/docs/features/COMPANY_DIRECTORY.md).
+
+#### Products companies add themselves
+
+A verified company's admins add and change its products in the VgemsAI app (`src/vigor/companyProducts.ts`), up to 100
+with 10 photos each. You find them with your own under **Vigor website → Products**, and on the organization:
+
+- **Review: Waiting** (filter by it): the company added or changed the product. Look at it and **publish** it to approve it.
+  Until then the app shows nothing, or what was published before. awoz-api emails the sales team when a company that had
+  nothing waiting sends something.
+- To decline it, set **Review** to **Declined**, write why (the company reads it in the app) and save a draft.
+- **Business → Organizations → Publish products without review** lets a company you trust publish by itself.
+- They're **Only in the VgemsAI app**, after your own products. Untick that to show one on the Vigor website too.
+- **Managed by** says whose it is. Choose a verified company there to hand it one of your products, or empty it to take a
+  product back. Its **Company** follows.
+- When a company isn't verified any more, or is deleted in the app, its products are gone from the app and the website at
+  once. They stay here for you to delete or take back.
+
+A company's SKUs start with its number in the app, e.g. `12-R-100`, as every SKU here is unique; the company sees `R-100`.
+Its photos are drawn anew when uploaded, at most 2400 pixels, without what the camera wrote in the file, e.g. the place.
+They're in **Media** and, like all of it, public for whoever knows the address, also before you approve the product.
+
+`GET`, `POST /api/app/organizations/:id/products`, `PUT`, `DELETE …/:productId` and `POST …/:productId/photos` (one image,
+at most 5 MB) are for awoz-api, with `X-API-Key: <APP_API_KEY>`; `src/endpoints/appOrganizationProducts.ts` has the
+fields. Rollback: an earlier version shows the published ones on the website too, and changes that wait stay drafts: first
+unpublish the products with a **Managed by**. Specification:
+[Company products](https://github.com/atorpos/VgemsAI/blob/main/docs/features/COMPANY_PRODUCTS.md).
 
 **Migration:** categories were one text field; they're now a list. `src/migrations/20261117_120000_company_categories.ts`
 splits each company's text at commas and semicolons; it runs once by itself when the CMS starts in production
@@ -1857,6 +1916,81 @@ addresses, so the form doesn't reveal which accounts exist. If no email arrives,
   the sandbox and the recipient isn't verified.
 
 The SES console's _Account dashboard_ shows how many emails were sent.
+
+## EDMs
+
+Marketing emails to clients, under **Marketing** in the admin panel. They go out over the SMTP settings of "Email", e.g.
+Amazon SES. Everything here is private: only logged-in users can read it.
+
+- **EDM Contacts**: the clients an EDM can go to, by country, permission and email check, with the last EDM each got;
+  and in two more lists those who have an email address but aren't chosen, and those never to be emailed.
+- **EDMs**: write one or paste its HTML, record its web page (**EDM page URL**), look at it under **Preview**, send
+  yourself a test, choose who gets it, and send it now or at a set time.
+- **Sent EDMs**: one line per EDM and contact: sent, refused, left out, bounced, marked as spam or unsubscribed.
+- **Do-Not-Email List**: addresses no EDM goes to. Unsubscribing, a bounce or a complaint adds one by itself. It's kept
+  by address, so it still counts after a client is deleted or imported again. Other emails, e.g. sign-in codes, aren't
+  affected.
+- **Settings**: your company, the sender, your postal address, and how many emails go out per minute.
+
+### Who gets one
+
+A client needs **Can receive EDMs**, an email address that isn't on the do-not-email list, and no **Permission: Do not
+contact** (also not on another client with the same address). An EDM goes to all of them, to those in some countries, or to
+chosen ones; to each address once.
+
+On each EDM you also choose, with no default, between **Only contacts who agreed** (**Permission: Agreed** on the client,
+with how and when) and **Also contacts without permission on record**. Many countries only allow marketing emails with
+consent, or to existing customers under conditions, e.g. Canada, the UK, the EU, Australia and Singapore. The CMS can't
+decide that for you: it keeps who chose what.
+
+### Before the first one
+
+1. Set up "Email", and get the mail service's permission for marketing emails. With SES, production access is granted for
+   the use you described: if you only described sign-in codes and other transactional emails, tell AWS support that you now
+   also send marketing emails, to whom, and how people unsubscribe.
+2. Under **Marketing → Settings**, fill in the sender's name and your postal address. Consider a sender address on a
+   subdomain of its own, e.g. `news@news.example.com`, verified in SES too.
+3. Set up the bounce reports below.
+4. Start small, e.g. with one country, and look at the results before the next one.
+
+### Bounces and complaints
+
+SES watches how many addresses bounce (it wants less than 5 %) and how many people press "Spam" (less than 0.1 %), for the
+whole account: above that it can stop **all** its emails, the app's sign-in codes too. Let SES report them to the CMS:
+
+1. In the AWS console, **SNS → Topics → Create topic**: Standard, in the same region as SES.
+2. Add its ARN to `.env` as `SES_EVENTS_TOPIC_ARN` and run `./deploy/deploy.sh`.
+3. On the topic: **Create subscription**, protocol HTTPS, endpoint `https://<your CMS>/api/edm/ses-events`, raw message
+   delivery **off**. The CMS confirms it by itself within a minute (**Status: Confirmed**).
+4. **SES → Configuration sets → Create set**, then **Event destinations → Add destination**: Hard bounces and
+   Complaints, to this SNS topic.
+5. Add the set's name to `.env` as `SES_CONFIGURATION_SET` and deploy again, or make it the default configuration set of
+   your domain's identity: then the app's emails are reported too.
+6. Test it: send a test EDM to `bounce@simulator.amazonses.com`. The address appears on the do-not-email list.
+
+The CMS checks the signature of each report and only takes those of your topic.
+
+An EDM stops by itself (**Stopped**, with the reason) when more than 5 % of at least 20 emails bounced, two people marked it
+as spam, or the mail server refused five in a row. **Continue sending** goes on with those who haven't got it yet.
+
+### How they're sent
+
+The server looks for EDMs to send every minute, and sends as many as **Settings** allows. An EDM has one line per address,
+taken by one server at a time, so nobody gets it twice, also with several servers or after a restart. An email that was
+being handed over when the connection broke is marked **May have been sent** and not sent again. When the mail server
+can't be reached, it tries again every minute, 15 times. An EDM more than 12 hours late, e.g. because the server was off,
+waits for you to press **Continue sending**. On a copy of the database, leave `SMTP_HOST` empty: then nothing is sent.
+
+Once it goes out, an EDM can no longer be changed or deleted: it's the record of who got it. **Duplicate** it for the
+next one.
+
+Every EDM ends with why they get it, your postal address and an unsubscribe link, also when you pasted the HTML, and carries
+the headers for the mail app's own Unsubscribe button. The link opens a page with a button, as mail filters open every
+link; it works without logging in and doesn't expire. It's made with `PAYLOAD_SECRET`: with a new secret, the links in
+earlier EDMs stop working.
+
+In the subject and the text, `{{name}}` and `{{company}}` are the contact's; `{{name|there}}` says what to write without a
+name. In pasted HTML, `{{page}}` is the EDM page and `{{unsubscribe}}` the unsubscribe link.
 
 ## Troubleshooting
 

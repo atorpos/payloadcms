@@ -1,0 +1,68 @@
+.edm-actions,
+.edm-actions__test,
+.edm-actions__audience {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacer-2);
+}
+
+.edm-actions {
+  margin-block-end: var(--spacer-3);
+}
+
+.edm-actions .btn {
+  align-self: flex-start;
+}
+
+.edm-actions p {
+  margin: 0;
+}
+
+.edm-actions__test label {
+  font-weight: 550;
+}
+
+.edm-actions__test input {
+  inline-size: 100%;
+  padding: var(--spacer-1-5) var(--spacer-2);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: var(--stroke-width-small, 1px) solid var(--color-border);
+  border-radius: var(--radius-medium);
+}
+
+.edm-actions__hint {
+  color: var(--color-text-secondary);
+}
+
+.edm-actions__problem {
+  color: var(--color-text-danger, #b91c1c);
+}
+
+/* Above the list of EDMs */
+.edm-summary {
+  display: grid;
+  gap: var(--spacer-1);
+  padding-block: var(--spacer-3);
+  padding-inline: var(--gutter-h);
+}
+
+.edm-summary p {
+  margin: 0;
+}
+
+.edm-summary a {
+  text-decoration: underline;
+}
+
+/* EDM Contacts: which list */
+.edm-lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacer-2) var(--spacer-4);
+}
+
+.edm-lists a[aria-current='page'] {
+  font-weight: 600;
+  text-decoration: none;
+}

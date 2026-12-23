@@ -113,6 +113,17 @@ export const Organizations: CollectionConfig = {
       },
     },
     {
+      name: 'products',
+      type: 'join',
+      admin: {
+        allowCreate: false,
+        defaultColumns: ['name', 'sku', 'review', '_status'],
+        description: 'The products it manages in the app',
+      },
+      collection: 'vigor-products',
+      on: 'managedBy',
+    },
+    {
       // Matched by src/exhibitors/signupCompanies.ts until it's verified
       name: 'company',
       type: 'relationship',
@@ -130,7 +141,7 @@ export const Organizations: CollectionConfig = {
       type: 'select',
       admin: {
         description:
-          'Verified: its admins can say which shows the company will exhibit at, and get the quote requests for its products by email. Check first that they work there, e.g. call the number on the company’s own website. Declined: they can’t ask again.',
+          'Verified: its admins can say which shows the company will exhibit at, add its products in the app, and get the quote requests for them by email. Check first that they work there, e.g. call the number on the company’s own website. Declined: they can’t ask again.',
         position: 'sidebar',
       },
       defaultValue: 'unverified',
@@ -141,6 +152,18 @@ export const Organizations: CollectionConfig = {
         { label: 'Verified', value: 'verified' },
         { label: 'Declined', value: 'declined' },
       ],
+    },
+    {
+      name: 'publishesDirectly',
+      type: 'checkbox',
+      admin: {
+        condition: (data) => data?.verification === 'verified',
+        description:
+          'What it adds or changes is in the app within minutes, on the Vigor website too for products shown there. Otherwise you publish it: under Vigor website → Products, filter by Review: Waiting.',
+        position: 'sidebar',
+      },
+      defaultValue: false,
+      label: 'Publish products without review',
     },
     {
       name: 'verifiedBy',

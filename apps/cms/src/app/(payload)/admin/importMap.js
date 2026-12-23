@@ -28,13 +28,17 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { PhotoTextButton as PhotoTextButton_a25239b684c306c2353d089bdeb2c229 } from '../../../components/PhotoTextButton'
 import { RelationshipFeatureClient as RelationshipFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { EdmActions as EdmActions_09db1475ce6f49c6c8b5edc25b4a1359 } from '../../../components/Marketing/EdmActions'
+import { EdmListSummary as EdmListSummary_72140390720d512889b22d35fc8664b0 } from '../../../components/Marketing/EdmListSummary'
 import { OfferCodeSummary as OfferCodeSummary_9b521fbbaf6887e1392ca7ce58bf9dcd } from '../../../components/OfferCodeSummary'
 import { VariantRowLabel as VariantRowLabel_ad3dfa1ca2cfc2bf25d3009824371c2b } from '../../../components/VariantRowLabel'
 import { LLMInstructionsDescription as LLMInstructionsDescription_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { LLMInstructionsCell as LLMInstructionsCell_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
 import { PasskeyLogin as PasskeyLogin_16531a234f3f7ff4fe7cbdb09b0015f7 } from '../../../components/PasskeyLogin'
+import { MarketingNavLinks as MarketingNavLinks_6990a6abd25c39630a516508bd65b38b } from '../../../components/Marketing/MarketingNavLinks'
 import { NhlNavLinks as NhlNavLinks_f23b31150373cc8526a40f7b043bb318 } from '../../../components/NhlData/NhlNavLinks'
 import { AccountNavLinks as AccountNavLinks_e9210f805669dd91d920a56e7eaf3cd6 } from '../../../components/HockeyAccounts/AccountNavLinks'
+import { EdmContactsView as EdmContactsView_6f6297a2a406e7be3210f901f28a6ca5 } from '../../../components/Marketing/EdmContactsView'
 import { HockeyAccountView as HockeyAccountView_2d037f13b23f9ebf128f33083d6b1517 } from '../../../components/HockeyAccounts/HockeyAccountView'
 import { HockeyAccountsView as HockeyAccountsView_d93a3dc14fc130b5baee07553ad13e1a } from '../../../components/HockeyAccounts/HockeyAccountsView'
 import { NhlImportView as NhlImportView_420615cb966a20cb64b8e62ea201f976 } from '../../../components/NhlData/NhlImportView'
@@ -88,13 +92,17 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/PhotoTextButton#PhotoTextButton": PhotoTextButton_a25239b684c306c2353d089bdeb2c229,
   "@payloadcms/richtext-lexical/client#RelationshipFeatureClient": RelationshipFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/Marketing/EdmActions#EdmActions": EdmActions_09db1475ce6f49c6c8b5edc25b4a1359,
+  "/components/Marketing/EdmListSummary#EdmListSummary": EdmListSummary_72140390720d512889b22d35fc8664b0,
   "/components/OfferCodeSummary#OfferCodeSummary": OfferCodeSummary_9b521fbbaf6887e1392ca7ce58bf9dcd,
   "/components/VariantRowLabel#VariantRowLabel": VariantRowLabel_ad3dfa1ca2cfc2bf25d3009824371c2b,
   "@payloadcms/ui#LLMInstructionsDescription": LLMInstructionsDescription_3817bf644402e67bfe6577f60ef982de,
   "@payloadcms/ui/rsc#LLMInstructionsCell": LLMInstructionsCell_ab83ff7e88da8d3530831f296ec4756a,
   "/components/PasskeyLogin#PasskeyLogin": PasskeyLogin_16531a234f3f7ff4fe7cbdb09b0015f7,
+  "/components/Marketing/MarketingNavLinks#MarketingNavLinks": MarketingNavLinks_6990a6abd25c39630a516508bd65b38b,
   "/components/NhlData/NhlNavLinks#NhlNavLinks": NhlNavLinks_f23b31150373cc8526a40f7b043bb318,
   "/components/HockeyAccounts/AccountNavLinks#AccountNavLinks": AccountNavLinks_e9210f805669dd91d920a56e7eaf3cd6,
+  "/components/Marketing/EdmContactsView#EdmContactsView": EdmContactsView_6f6297a2a406e7be3210f901f28a6ca5,
   "/components/HockeyAccounts/HockeyAccountView#HockeyAccountView": HockeyAccountView_2d037f13b23f9ebf128f33083d6b1517,
   "/components/HockeyAccounts/HockeyAccountsView#HockeyAccountsView": HockeyAccountsView_d93a3dc14fc130b5baee07553ad13e1a,
   "/components/NhlData/NhlImportView#NhlImportView": NhlImportView_420615cb966a20cb64b8e62ea201f976,

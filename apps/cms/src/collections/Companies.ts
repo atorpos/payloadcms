@@ -437,12 +437,26 @@ export const Companies: CollectionConfig = {
       admin: {
         defaultColumns: ['contactName', 'jobTitle', 'status', 'createdAt'],
         description:
-          'People who signed up with this company’s name. That isn’t checked: it doesn’t show they work there. Never shown in the app.',
+          'Clients at this company, and people who signed up with its name. That isn’t checked: it doesn’t show they work there. Never shown in the app.',
       },
       collection: 'clients',
       defaultLimit: 50,
-      label: 'Sign-ups',
+      label: 'People',
       on: 'companyRecord',
+    },
+    {
+      name: 'clients',
+      type: 'join',
+      admin: {
+        allowCreate: false,
+        defaultColumns: ['company', 'contactName', 'address.country', 'edm.status'],
+        description:
+          'The clients of this company (“Client of” on a client): your own company’s are those you manage here. Never shown in the app.',
+      },
+      collection: 'clients',
+      defaultLimit: 20,
+      label: 'Its clients',
+      on: 'clientOf',
     },
     {
       name: 'origins',

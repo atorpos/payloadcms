@@ -12,6 +12,7 @@ import { array, text, textarea } from 'payload/shared'
 
 import type { ProductOptions, Variant } from '../productVariants'
 
+import { prepareManagedProduct, validateManager } from '../companyProducts'
 import { bodyField, imageField, requiredInEnglish, slugField, sortOrderField } from '../fields'
 import { badges, gemstones, grades, metals, productCategories, units } from '../options'
 import { materialsOf, variantsProblem } from '../productVariants'
@@ -19,11 +20,22 @@ import { revalidateVigorAfterChange, revalidateVigorAfterDelete } from '../reval
 
 /**
  * Logged-in users see every product; everyone else, including the website, only published products
- * that aren't hidden ("Hide on the website"). A hidden product is never sent outside the admin panel.
+ * that aren't hidden ("Hide on the website") or only for the app, nor of a company that manages its
+ * products itself and isn't verified any more. A hidden product is never sent outside the admin panel.
  */
 const publishedAndShown: Access = ({ req }) => {
   const shown: Where = {
-    and: [{ _status: { equals: 'published' } }, { hidden: { not_equals: true } }],
+    and: [
+      { _status: { equals: 'published' } },
+      { hidden: { not_equals: true } },
+      { appOnly: { not_equals: true } },
+      {
+        or: [
+          { managedBy: { exists: false } },
+          { 'managedBy.verification': { equals: 'verified' } },
+        ],
+      },
+    ],
   }
   return req.user ? true : shown
 }
@@ -36,6 +48,9 @@ const loggedInOnly: FieldAccess = ({ req }) => Boolean(req.user)
 
 /** Shown only on products imported from the old website */
 const isLegacy: Condition = (data) => Boolean(data?.legacyCode)
+
+/** Shown only on products a company manages in the VgemsAI app */
+const isManaged: Condition = (data) => Boolean(data?.managedBy)
 
 /** In "Prices by combination", only what the product itself comes in can be chosen */
 const onlyTheProducts =
@@ -77,9 +92,12 @@ export const VigorProducts: CollectionConfig = {
       'price',
       'badge',
       'legacyHint',
+      'review',
       'hidden',
       '_status',
     ],
+    description:
+      'Your products, and those verified companies add in the VgemsAI app. Filter by Review: Waiting to see what companies added or changed; publish a product to approve it.',
     group: 'Vigor website',
     listSearchableFields: ['name', 'sku', 'slug'],
     useAsTitle: 'name',
@@ -343,6 +361,65 @@ export const VigorProducts: CollectionConfig = {
       defaultValue: false,
       label: 'Hide on the website',
     },
+    {
+      name: 'appOnly',
+      type: 'checkbox',
+      access: { read: loggedInOnly },
+      admin: {
+        description:
+          'Shows the product in the VgemsAI app and not on the website. On for what companies add in the app. Publish the change to apply it.',
+        position: 'sidebar',
+      },
+      defaultValue: false,
+      label: 'Only in the VgemsAI app',
+    },
+    {
+      // Set for what a company adds in the app; the team can hand one of its own to a company, or take it back
+      name: 'managedBy',
+      type: 'relationship',
+      access: { read: loggedInOnly },
+      admin: {
+        appearance: 'drawer',
+        description:
+          'The verified company whose admins change this product in the VgemsAI app, and delete it. It’s shown only while that company is verified. Empty: only you do.',
+        position: 'sidebar',
+      },
+      filterOptions: { verification: { equals: 'verified' } },
+      hooks: { beforeDuplicate: [() => null] },
+      index: true,
+      label: 'Managed by',
+      relationTo: 'organizations',
+      validate: validateManager,
+    },
+    {
+      name: 'review',
+      type: 'select',
+      access: { read: loggedInOnly },
+      admin: {
+        condition: isManaged,
+        description:
+          'Waiting: the company added or changed it. Publish it to approve it; until then the app shows what was published before, if anything. To decline it, choose Declined, say why below, and save it as a draft. To also take a published one off, unpublish it.',
+        position: 'sidebar',
+      },
+      index: true,
+      options: [
+        { label: 'Waiting', value: 'waiting' },
+        { label: 'Approved', value: 'approved' },
+        { label: 'Declined', value: 'declined' },
+      ],
+    },
+    {
+      name: 'reviewNote',
+      type: 'textarea',
+      access: { read: loggedInOnly },
+      admin: {
+        condition: (data) => Boolean(data?.managedBy) && data?.review === 'declined',
+        description: 'The company reads this in the app',
+        position: 'sidebar',
+      },
+      label: 'Why it’s declined',
+      maxLength: 500,
+    },
     slugField({ from: 'name' }),
     {
       name: 'sku',
@@ -428,6 +505,7 @@ export const VigorProducts: CollectionConfig = {
   hooks: {
     afterChange: [revalidateVigorAfterChange],
     afterDelete: [revalidateVigorAfterDelete],
+    beforeChange: [prepareManagedProduct],
   },
   labels: {
     plural: 'Products',

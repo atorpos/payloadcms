@@ -16,6 +16,7 @@ Paths include Payload's /api prefix. File names are relative to src/endpoints.
 | Events | GET /api/app/events | appEvents.ts |
 | Companies | GET /api/app/companies, /api/app/events/:id/exhibitors (without unchecked sign-ups; with shows only planned by the company when `planned=true`; [spec](https://github.com/atorpos/VgemsAI/blob/main/docs/features/COMPANY_DIRECTORY.md)) | appCompanies.ts |
 | Verified companies | GET /api/app/organizations/:id/listing; POST .../verification; PUT/DELETE .../events/:eventId (verified only); GET /api/app/organizations/verified?companies= | appOrganizationListing.ts |
+| Company products | GET/POST /api/app/organizations/:id/products; PUT/DELETE .../:productId; POST .../:productId/photos (verified only; [spec](https://github.com/atorpos/VgemsAI/blob/main/docs/features/COMPANY_PRODUCTS.md)) | appOrganizationProducts.ts |
 | Exhibitor claims | POST /api/app/exhibitor-discovery/events/:id/claim and /status | appExhibitorDiscovery.ts |
 | Clients | POST /api/app/clients; GET/PATCH /api/app/clients/by-account/:appUserId (both writes link the client to its company on the list) | appClients.ts |
 | AI chats | POST /api/app/chat-messages; GET /api/app/chat-sessions/to-summarize; POST /api/app/accounts/delete | appChat.ts |
@@ -27,6 +28,7 @@ Paths include Payload's /api prefix. File names are relative to src/endpoints.
 | Hockey fantasy | GET/PUT/DELETE /api/hockey/members/:appUserId/fantasy-league | hockeyFantasyLeague.ts |
 | Hockey trade articles | GET/PUT /api/hockey/trade-articles/by-trade/:tradeId; POST same path plus /publish | hockeyTradeArticles.ts |
 | Hockey push | GET /api/hockey/push-notifications/due; POST /api/hockey/push-notifications/:id/start and /result | hockeyPushNotifications.ts |
+| EDMs | GET/POST /api/edm/unsubscribe (public, by code); POST /api/edm/ses-events (Amazon SNS, signed); GET /api/edms/:id/preview, /audience; POST /api/edms/:id/test, /stop, /continue (logged-in users); [spec](features/client-edm.md) | ../edm |
 | Health | GET /api/health | health.ts |
 | Admin passkeys | GET /api/users/passkeys; POST .../register/options and /register/verify; DELETE .../:id (two-factor verified session); POST .../login/options and /login/verify (public) | ../passkeys/endpoints.ts |
 

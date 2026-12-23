@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import net from 'node:net'
 import { after, before, beforeEach, test } from 'node:test'
 
-import { readSmtpSettings, smtpAdapter } from '../src/email/smtp.ts'
+import { outcomeOf, readSmtpSettings, smtpAdapter } from '../src/email/smtp.ts'
 
 /** A loopback SMTP server: AUTH PLAIN/LOGIN with one password, no STARTTLS, optionally refusing every message */
 const fakeSmtp = {
   authAttempts: 0,
+  dropAt: '' as '' | 'data' | 'recipient',
   mails: [] as { data: string; from: string; to: string[] }[],
   port: 0,
   refuseWith: '',
@@ -40,6 +41,10 @@ const serve = (socket: net.Socket) => {
         if (line !== '.') {
           data += `${line.startsWith('..') ? line.slice(1) : line}\n`
           continue
+        }
+        if (fakeSmtp.dropAt === 'data') {
+          socket.destroy()
+          return
         }
         if (fakeSmtp.refuseWith) {
           reply(fakeSmtp.refuseWith)
@@ -93,6 +98,10 @@ const serve = (socket: net.Socket) => {
           socket.end()
           break
         case 'RCPT':
+          if (fakeSmtp.dropAt === 'recipient') {
+            socket.destroy()
+            return
+          }
           to.push(line.match(/<([^>]*)>/)?.[1] ?? '')
           reply('250 Ok')
           break
@@ -118,6 +127,7 @@ after(() => {
 
 beforeEach(() => {
   fakeSmtp.authAttempts = 0
+  fakeSmtp.dropAt = ''
   fakeSmtp.mails = []
   fakeSmtp.refuseWith = ''
 })
@@ -235,6 +245,27 @@ test('a refused email fails without the addresses the server quotes, and without
   assert.match(error.message, /<address>, <address>/)
   assert.doesNotMatch(error.message, /vigor\.example/)
   assert.equal(error.cause, undefined)
+})
+
+test('a lost connection: whether the email may have arrived', async () => {
+  const { email } = initialize(env())
+  const lostAt = async (step: typeof fakeSmtp.dropAt) => {
+    fakeSmtp.dropAt = step
+    return email.sendEmail({ subject: 'Hello', text: 'Hi', to: 'editor@vigor.example' }).then(
+      () => 'sent',
+      (err: unknown) => outcomeOf(err),
+    )
+  }
+
+  assert.equal(await lostAt('recipient'), 'later')
+  assert.equal(await lostAt('data'), 'unknown')
+  assert.equal(await lostAt(''), 'sent')
+
+  const unreachable = initialize(env({ SMTP_PORT: '1' }))
+  await assert.rejects(
+    unreachable.email.sendEmail({ subject: 'Hello', text: 'Hi', to: 'editor@vigor.example' }),
+    (err: unknown) => outcomeOf(err) === 'later',
+  )
 })
 
 test('starttls, the default, never logs in or sends over an unencrypted connection', async () => {

@@ -1,12 +1,21 @@
 import type { CollectionConfig } from 'payload'
 
 import { loggedIn } from '../access/loggedIn'
+import { ownCompanyDefault, releaseClient } from '../clients/ownClients'
+import { edmClientFields } from '../edm/clientFields'
+import { prepareEdmStatus } from '../edm/eligibility'
 
 /**
  * Client records: contact details, type of business and how important the client is.
  * Internal only: every operation, including reading, requires a logged-in user.
- * People who sign up in the VgemsAI app or on the Vigor website are added as leads by POST /api/app/clients
- * (src/endpoints/appClients.ts), and linked to their company on the company list (src/exhibitors/signupCompanies.ts).
+ *
+ * Where they're from:
+ * - the old client files (deploy/import-clients.sh) and the team: clients of your own company ("Client of",
+ *   ../clients/ownClients.ts);
+ * - people who sign up in the VgemsAI app or on the Vigor website: added as leads by POST /api/app/clients
+ *   (../endpoints/appClients.ts), and linked to their company on the company list
+ *   (../exhibitors/signupCompanies.ts). Someone who was a client before has both records, linked: the app shows and
+ *   changes only its own.
  */
 export const Clients: CollectionConfig = {
   slug: 'clients',
@@ -26,10 +35,14 @@ export const Clients: CollectionConfig = {
       'address.country',
     ],
     group: 'Business',
-    listSearchableFields: ['company', 'contactName', 'email'],
+    listSearchableFields: ['company', 'contactName', 'email', 'clientCodes'],
     useAsTitle: 'company',
   },
   defaultSort: 'company',
+  hooks: {
+    beforeChange: [prepareEdmStatus],
+    beforeDelete: [releaseClient],
+  },
   fields: [
     {
       type: 'row',
@@ -58,6 +71,7 @@ export const Clients: CollectionConfig = {
         {
           name: 'email',
           type: 'email',
+          index: true,
         },
         {
           name: 'phone',
@@ -143,6 +157,76 @@ export const Clients: CollectionConfig = {
       type: 'textarea',
     },
     {
+      type: 'collapsible',
+      admin: { initCollapsed: true },
+      label: 'More contact details',
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'otherContacts',
+              type: 'text',
+              hasMany: true,
+              label: 'Other contact people',
+            },
+            {
+              name: 'otherCompanyNames',
+              type: 'text',
+              hasMany: true,
+              label: 'Other company names',
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'otherPhones', type: 'text', hasMany: true, label: 'Other phone numbers' },
+            { name: 'fax', type: 'text', label: 'Fax or mobile' },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'collapsible',
+      admin: {
+        description: 'From the old client files, as they were',
+        initCollapsed: true,
+      },
+      label: 'Old records',
+      fields: [
+        {
+          name: 'clientCodes',
+          type: 'text',
+          admin: { description: 'The client’s codes there, e.g. C-1024. You can search for them.' },
+          hasMany: true,
+          index: true,
+          label: 'Client codes',
+        },
+        {
+          name: 'oldWebDomains',
+          type: 'text',
+          hasMany: true,
+          label: 'Web domains',
+        },
+        {
+          name: 'unreadableEmail',
+          type: 'text',
+          admin: { description: 'An address that isn’t one as written: correct it and put it under Email' },
+          label: 'Unreadable email',
+        },
+        {
+          name: 'sourceRecords',
+          type: 'text',
+          admin: { description: 'The files and rows it was in', readOnly: true },
+          hasMany: true,
+          index: true,
+          label: 'Found in',
+        },
+      ],
+    },
+    edmClientFields,
+    {
       name: 'events',
       type: 'join',
       admin: {
@@ -162,6 +246,51 @@ export const Clients: CollectionConfig = {
       defaultSort: '-lastMessageAt',
       label: 'VgemsAI App Chats',
       on: 'client',
+    },
+    {
+      // Many clients belong to one company, and a client can belong to several: when a company in the VgemsAI app
+      // gets its own clients one day, it's added here next to yours
+      name: 'clientOf',
+      type: 'relationship',
+      admin: {
+        appearance: 'drawer',
+        description:
+          'The company on the list (Business → Companies) whose client this is: your own, set under Marketing → Settings, or also others. Empty for people who only signed up in the VgemsAI app.',
+        position: 'sidebar',
+      },
+      defaultValue: ownCompanyDefault,
+      hasMany: true,
+      index: true,
+      label: 'Client of',
+      relationTo: 'companies',
+    },
+    {
+      // Set when the emails match (../clients/ownClients.ts). Never sent to the app
+      name: 'signup',
+      type: 'relationship',
+      admin: {
+        condition: (data) => Boolean(data?.signup),
+        description:
+          'The record of their sign-up in the VgemsAI app or on the website, found by the same email. What they change there is there.',
+        position: 'sidebar',
+      },
+      filterOptions: { appUserId: { exists: true } },
+      index: true,
+      label: 'VgemsAI sign-up',
+      relationTo: 'clients',
+    },
+    {
+      name: 'earlierRecords',
+      type: 'join',
+      admin: {
+        allowCreate: false,
+        condition: (data) => Boolean(data?.appUserId),
+        defaultColumns: ['company', 'contactName', 'clientOf'],
+        description: 'Client records from before they signed up, with the same email',
+      },
+      collection: 'clients',
+      label: 'Client before',
+      on: 'signup',
     },
     {
       name: 'companyRecord',
@@ -194,6 +323,7 @@ export const Clients: CollectionConfig = {
       name: 'status',
       type: 'select',
       admin: {
+        description: 'Not confirmed: an old client; whether the business still exists isn’t known',
         position: 'sidebar',
       },
       defaultValue: 'lead',
@@ -201,6 +331,7 @@ export const Clients: CollectionConfig = {
         { label: 'Lead', value: 'lead' },
         { label: 'Active', value: 'active' },
         { label: 'Inactive', value: 'inactive' },
+        { label: 'Not confirmed', value: 'unconfirmed' },
       ],
       required: true,
     },

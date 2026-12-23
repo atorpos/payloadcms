@@ -112,17 +112,17 @@ export type LexicalNodes_8909F562 =
   | SerializedListItemNode<LexicalNodes_8909F562>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_B47966FF".
+ * via the `definition` "LexicalNodes_98C40E0C".
  */
-export type LexicalNodes_B47966FF =
+export type LexicalNodes_98C40E0C =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_B47966FF>
+  | SerializedParagraphNode<LexicalNodes_98C40E0C>
   | SerializedHorizontalRuleNode
   | SerializedUploadNode<'media'>
   | SerializedUploadNode<'personal-photos'>
-  | SerializedQuoteNode<LexicalNodes_B47966FF>
+  | SerializedQuoteNode<LexicalNodes_98C40E0C>
   | SerializedRelationshipNode<
       | 'users'
       | 'posts'
@@ -134,6 +134,9 @@ export type LexicalNodes_B47966FF =
       | 'pages'
       | 'profiles'
       | 'clients'
+      | 'edms'
+      | 'edm-deliveries'
+      | 'do-not-email'
       | 'organizations'
       | 'events'
       | 'companies'
@@ -155,15 +158,32 @@ export type LexicalNodes_B47966FF =
       | 'vigor-news'
       | 'vigor-events'
       | 'payload-kv'
+      | 'payload-jobs'
       | 'payload-locked-documents'
       | 'payload-preferences'
       | 'payload-migrations'
     >
-  | SerializedAutoLinkNode<LexicalNodes_B47966FF, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_B47966FF, LexicalLinkFields>
-  | SerializedListNode<LexicalNodes_B47966FF>
-  | SerializedListItemNode<LexicalNodes_B47966FF>
-  | SerializedHeadingNode<LexicalNodes_B47966FF>;
+  | SerializedAutoLinkNode<LexicalNodes_98C40E0C, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_98C40E0C, LexicalLinkFields>
+  | SerializedListNode<LexicalNodes_98C40E0C>
+  | SerializedListItemNode<LexicalNodes_98C40E0C>
+  | SerializedHeadingNode<LexicalNodes_98C40E0C>;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_6D01EFB5".
+ */
+export type LexicalNodes_6D01EFB5 =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_6D01EFB5>
+  | SerializedUploadNode<'media'>
+  | SerializedHorizontalRuleNode
+  | SerializedListNode<LexicalNodes_6D01EFB5>
+  | SerializedListItemNode<LexicalNodes_6D01EFB5>
+  | SerializedAutoLinkNode<LexicalNodes_6D01EFB5, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_6D01EFB5, LexicalLinkFields>
+  | SerializedHeadingNode<LexicalNodes_6D01EFB5, 'h2' | 'h3'>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_3DE324E4".
@@ -195,6 +215,9 @@ export interface Config {
     pages: Page;
     profiles: Profile;
     clients: Client;
+    edms: Edm;
+    'edm-deliveries': EdmDelivery;
+    'do-not-email': DoNotEmail;
     organizations: Organization;
     events: Event;
     companies: Company;
@@ -216,6 +239,7 @@ export interface Config {
     'vigor-news': VigorNewsArticle;
     'vigor-events': VigorEvent;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -226,8 +250,16 @@ export interface Config {
       photos: 'personal-photos';
     };
     clients: {
+      'edm.sent': 'edm-deliveries';
       events: 'events';
       chatSessions: 'chat-sessions';
+      earlierRecords: 'clients';
+    };
+    edms: {
+      deliveries: 'edm-deliveries';
+    };
+    organizations: {
+      products: 'vigor-products';
     };
     events: {
       exhibitors: 'event-exhibitors';
@@ -235,6 +267,7 @@ export interface Config {
     companies: {
       events: 'event-exhibitors';
       signups: 'clients';
+      clients: 'clients';
     };
     'chat-sessions': {
       messages: 'chat-messages';
@@ -260,6 +293,9 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     profiles: ProfilesSelect<false> | ProfilesSelect<true>;
     clients: ClientsSelect<false> | ClientsSelect<true>;
+    edms: EdmsSelect<false> | EdmsSelect<true>;
+    'edm-deliveries': EdmDeliveriesSelect<false> | EdmDeliveriesSelect<true>;
+    'do-not-email': DoNotEmailSelect<false> | DoNotEmailSelect<true>;
     organizations: OrganizationsSelect<false> | OrganizationsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     companies: CompaniesSelect<false> | CompaniesSelect<true>;
@@ -281,6 +317,7 @@ export interface Config {
     'vigor-news': VigorNewsSelect<false> | VigorNewsSelect<true>;
     'vigor-events': VigorEventsSelect<false> | VigorEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -300,10 +337,12 @@ export interface Config {
     'personal-photos-page': PersonalPhotosPage;
     'personal-blog-page': PersonalBlogPage;
     'personal-contact': PersonalContact;
+    'marketing-settings': MarketingSetting;
     'vigor-settings': VigorSettings;
     'vigor-home': VigorHome;
     'vigor-about': VigorAbout;
     'vigor-app': VigorApp;
+    'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'personal-settings': PersonalSettingsSelect<false> | PersonalSettingsSelect<true>;
@@ -314,10 +353,12 @@ export interface Config {
     'personal-photos-page': PersonalPhotosPageSelect<false> | PersonalPhotosPageSelect<true>;
     'personal-blog-page': PersonalBlogPageSelect<false> | PersonalBlogPageSelect<true>;
     'personal-contact': PersonalContactSelect<false> | PersonalContactSelect<true>;
+    'marketing-settings': MarketingSettingsSelect<false> | MarketingSettingsSelect<true>;
     'vigor-settings': VigorSettingsSelect<false> | VigorSettingsSelect<true>;
     'vigor-home': VigorHomeSelect<false> | VigorHomeSelect<true>;
     'vigor-about': VigorAboutSelect<false> | VigorAboutSelect<true>;
     'vigor-app': VigorAppSelect<false> | VigorAppSelect<true>;
+    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'en' | 'es' | 'fr' | 'zh-Hant';
   widgets: {
@@ -329,7 +370,13 @@ export interface Config {
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      sendEdms: TaskSendEdms;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -428,6 +475,10 @@ export interface User {
 export interface Media {
   id: string;
   alt: string;
+  /**
+   * A company in the VgemsAI app uploaded it for one of its products
+   */
+  addedBy?: (string | null) | Organization;
   prefix?: string | null;
   _objectKey?: string | null;
   createdBy?: {
@@ -491,6 +542,1182 @@ export interface Media {
       _objectKey?: string | null;
     };
   };
+}
+/**
+ * Companies in the VgemsAI app and the people in them, kept up to date by the app. Filter by Verification: Requested to see which ones ask to be verified.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organizations".
+ */
+export interface Organization {
+  id: string;
+  name: string;
+  /**
+   * People who verify an email at this domain join the company by themselves. Empty when its creator uses a free email such as Gmail.
+   */
+  emailDomain?: string | null;
+  members?:
+    | {
+        /**
+         * Their client record, from their app signup
+         */
+        client?: (string | null) | Client;
+        role: 'admin' | 'staff';
+        joinedVia: 'created' | 'email' | 'code';
+        joinedAt?: string | null;
+        /**
+         * Their account in the app
+         */
+        appUserId: number;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The products it manages in the app
+   */
+  products?: {
+    docs?: (string | VigorProduct)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * On the company list (Business → Companies). Matched by the name its people entered, which proves nothing: pick the right one before you verify it.
+   */
+  company?: (string | null) | Company;
+  /**
+   * Verified: its admins can say which shows the company will exhibit at, add its products in the app, and get the quote requests for them by email. Check first that they work there, e.g. call the number on the company’s own website. Declined: they can’t ask again.
+   */
+  verification?: ('unverified' | 'requested' | 'verified' | 'declined') | null;
+  /**
+   * What it adds or changes is in the app within minutes, on the Vigor website too for products shown there. Otherwise you publish it: under Vigor website → Products, filter by Review: Waiting.
+   */
+  publishesDirectly?: boolean | null;
+  verifiedBy?: ('emailDomain' | 'team') | null;
+  verifiedAt?: string | null;
+  requestedAt?: string | null;
+  memberCount?: number | null;
+  /**
+   * The company in the app
+   */
+  appOrganizationId: number;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clients".
+ */
+export interface Client {
+  id: string;
+  company: string;
+  /**
+   * Main contact person
+   */
+  contactName?: string | null;
+  jobTitle?: string | null;
+  email?: string | null;
+  /**
+   * With country code, e.g. +852 1234 5678
+   */
+  phone?: string | null;
+  website?: string | null;
+  address?: {
+    street?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
+  };
+  businessType?:
+    ('retailer' | 'wholesaler' | 'distributor' | 'manufacturer' | 'ecommerce' | 'brand' | 'services' | 'other') | null;
+  /**
+   * e.g. Jewelry, Fashion, Electronics
+   */
+  industry?: string | null;
+  notes?: string | null;
+  otherContacts?: string[] | null;
+  otherCompanyNames?: string[] | null;
+  otherPhones?: string[] | null;
+  fax?: string | null;
+  /**
+   * The client’s codes there, e.g. C-1024. You can search for them.
+   */
+  clientCodes?: string[] | null;
+  oldWebDomains?: string[] | null;
+  /**
+   * An address that isn’t one as written: correct it and put it under Email
+   */
+  unreadableEmail?: string | null;
+  /**
+   * The files and rows it was in
+   */
+  sourceRecords?: string[] | null;
+  /**
+   * Marketing emails from your own company. Another company in the VgemsAI app needs its own permission.
+   */
+  edm?: {
+    /**
+     * Tick the contacts an EDM may go to. Listed under Marketing → EDM Contacts.
+     */
+    receives?: boolean | null;
+    /**
+     * Whether they agreed to marketing emails from you. Many countries require it, e.g. Canada, the UK and the EU. “Do not contact” always wins.
+     */
+    permission?: ('notDocumented' | 'agreed' | 'doNotContact') | null;
+    /**
+     * How and when they agreed, e.g. “Gave a card for our mailing list, March 2027”
+     */
+    permissionNote?: string | null;
+    /**
+     * Worked out from the fields here and the do-not-email list
+     */
+    status?: ('ready' | 'notChosen' | 'noEmail' | 'doNotContact' | 'doNotEmail') | null;
+    check?: {
+      review?:
+        | (
+            | 'onSite'
+            | 'likelyActive'
+            | 'matchingSite'
+            | 'verifyCompany'
+            | 'reviewContact'
+            | 'alternative'
+            | 'correctEmail'
+            | 'holdDomain'
+            | 'wrongAddress'
+            | 'doNotContact'
+            | 'noEmail'
+          )
+        | null;
+      mailDomain?: ('found' | 'notFound' | 'noMx' | 'rejects' | 'parked' | 'notResolved' | 'inconclusive') | null;
+      addressType?: ('shared' | 'administrative' | 'other') | null;
+      /**
+       * What to look at, e.g. an earlier bounce
+       */
+      notes?: string | null;
+      /**
+       * What shows the company is active
+       */
+      evidence?: string | null;
+      /**
+       * The page the address is on
+       */
+      evidenceUrl?: string | null;
+      checkedAt?: string | null;
+    };
+    /**
+     * The EDMs sent to them, newest first
+     */
+    sent?: {
+      docs?: (string | EdmDelivery)[];
+      hasNextPage?: boolean;
+      totalDocs?: number;
+    };
+  };
+  /**
+   * Events where you met or worked with this client (set on the event).
+   */
+  events?: {
+    docs?: (string | Event)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Their conversations in the VgemsAI app, newest first (kept 90 days).
+   */
+  chatSessions?: {
+    docs?: (string | ChatSession)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * The company on the list (Business → Companies) whose client this is: your own, set under Marketing → Settings, or also others. Empty for people who only signed up in the VgemsAI app.
+   */
+  clientOf?: (string | Company)[] | null;
+  /**
+   * The record of their sign-up in the VgemsAI app or on the website, found by the same email. What they change there is there.
+   */
+  signup?: (string | null) | Client;
+  /**
+   * Client records from before they signed up, with the same email
+   */
+  earlierRecords?: {
+    docs?: (string | Client)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Their company on the company list (Business → Companies). Set when they sign up or change their company, by the name, country and website they entered: it doesn’t show they work there.
+   */
+  companyRecord?: (string | null) | Company;
+  /**
+   * How important this client is to the business
+   */
+  importance?: ('5' | '4' | '3' | '2' | '1') | null;
+  /**
+   * Not confirmed: an old client; whether the business still exists isn’t known
+   */
+  status: 'lead' | 'active' | 'inactive' | 'unconfirmed';
+  /**
+   * How you found them, e.g. a referral or an event
+   */
+  source?: string | null;
+  /**
+   * Signed up in the VgemsAI app: the ID of their account there. Set by the app.
+   */
+  appUserId?: number | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Who got which EDM, and what came back
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "edm-deliveries".
+ */
+export interface EdmDelivery {
+  id: string;
+  edm: string | Edm;
+  client?: (string | null) | Client;
+  email: string;
+  name?: string | null;
+  company?: string | null;
+  status: 'waiting' | 'sending' | 'sent' | 'failed' | 'skipped' | 'unknown';
+  answer?: ('bounced' | 'complained' | 'unsubscribed') | null;
+  sentAt?: string | null;
+  answeredAt?: string | null;
+  problem?: string | null;
+  messageId?: string | null;
+  claimedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Marketing emails to your clients. Write one, look at it under Preview, send yourself a test, then choose who gets it and when.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "edms".
+ */
+export interface Edm {
+  id: string;
+  /**
+   * For your team only, e.g. Christmas 2026
+   */
+  title: string;
+  /**
+   * The web page of this EDM, e.g. https://www.example.com/edm/christmas. The photo, the button and “View in browser” in the email open it.
+   */
+  pageUrl?: string | null;
+  /**
+   * You can write {{name}} and {{company}}, or {{name|there}} for when there’s no name.
+   */
+  subject: string;
+  /**
+   * What mail apps show after the subject in the list of emails
+   */
+  preheader?: string | null;
+  content: 'write' | 'html';
+  /**
+   * Optional, at the top
+   */
+  image?: (string | null) | Media;
+  body?: LexicalRichText<LexicalNodes_6D01EFB5> | null;
+  /**
+   * Opens the EDM page. Empty: no button.
+   */
+  buttonLabel?: string | null;
+  /**
+   * From your designer, with the styles on each element and full image addresses. {{page}} is the EDM page and {{unsubscribe}} the unsubscribe link; your address and the unsubscribe link are added at the end in any case.
+   */
+  html?: string | null;
+  /**
+   * Only contacts marked “Can receive EDMs” (Marketing → EDM Contacts), and never an address on the do-not-email list.
+   */
+  audience: {
+    to: 'all' | 'countries' | 'chosen';
+    /**
+     * As on the clients, e.g. Hong Kong. Press Enter after each.
+     */
+    countries?: string[] | null;
+    clients?: (string | Client)[] | null;
+    /**
+     * Many countries only allow marketing emails to people who agreed, or to existing customers under conditions, e.g. Canada, the UK, the EU, Australia and Singapore. Who chose this is kept with the EDM.
+     */
+    permission?: ('agreed' | 'marked') | null;
+  };
+  delivery: 'draft' | 'now' | 'scheduled';
+  sendAt?: string | null;
+  sendAt_tz?: SupportedTimezones;
+  status: 'draft' | 'queued' | 'sending' | 'paused' | 'sent' | 'failed';
+  problem?: string | null;
+  sentAt?: string | null;
+  /**
+   * Who chose to send it, to whom
+   */
+  scheduledBy?: (string | null) | User;
+  results?: {
+    /**
+     * Who it goes to
+     */
+    recipients?: number | null;
+    /**
+     * Taken by the mail server
+     */
+    sent?: number | null;
+    /**
+     * Not taken by the mail server
+     */
+    failed?: number | null;
+    /**
+     * They unsubscribed or changed meanwhile
+     */
+    skipped?: number | null;
+    /**
+     * The address doesn’t work: never sent to again
+     */
+    bounced?: number | null;
+    /**
+     * Never sent to again
+     */
+    complained?: number | null;
+    /**
+     * Never sent to again
+     */
+    unsubscribed?: number | null;
+  };
+  startedAt?: string | null;
+  recipientsAt?: string | null;
+  tries?: number | null;
+  accepted?: {
+    bounced?: number | null;
+    complained?: number | null;
+    sent?: number | null;
+  };
+  /**
+   * One line per contact
+   */
+  deliveries?: {
+    docs?: (string | EdmDelivery)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: string;
+  name: string;
+  type: 'exhibition' | 'tradeShow' | 'salesEvent' | 'conference' | 'meeting' | 'other';
+  /**
+   * What the event is about, e.g. "B2B wholesale jewellery trade show"
+   */
+  description?: string | null;
+  startDate: string;
+  startDate_tz: SupportedTimezones;
+  /**
+   * Leave empty for a single-day event
+   */
+  endDate?: string | null;
+  endDate_tz?: SupportedTimezones;
+  /**
+   * Which edition, e.g. 2026 or 45th. The start year when left empty.
+   */
+  edition?: string | null;
+  location: {
+    /**
+     * e.g. Hong Kong Convention and Exhibition Centre
+     */
+    venue?: string | null;
+    /**
+     * Hall / booth number
+     */
+    booth?: string | null;
+    address?: string | null;
+    city: string;
+    country: string;
+    /**
+     * Filled in from Apple Maps when the venue, address, city or country changes. Correct them if the pin is in the wrong place; clear them to look the place up again.
+     *
+     * @minItems 2
+     * @maxItems 2
+     */
+    coordinates?: [number, number] | null;
+    /**
+     * How precise the coordinates are
+     */
+    coordinatesSource?: ('venue' | 'address' | 'city' | 'country' | 'manual') | null;
+    coordinatesProblem?: string | null;
+  };
+  organizer?: string | null;
+  /**
+   * The edition's official website
+   */
+  website?: string | null;
+  /**
+   * awoz-api checks that the website is this edition's: its page names the event and the year. A website you enter is kept as it is.
+   */
+  websiteCheck?: {
+    status?: ('verified' | 'unverified' | 'team') | null;
+    checkedAt?: string | null;
+    /**
+     * The page that showed it
+     */
+    sourceUrl?: string | null;
+    /**
+     * Another website found for this edition. If it is the right one, copy it into Website.
+     */
+    suggestedUrl?: string | null;
+    note?: string | null;
+  };
+  /**
+   * Clients you met or worked with at this event
+   */
+  clients?: (string | Client)[] | null;
+  /**
+   * Results, leads, follow-ups
+   */
+  notes?: string | null;
+  status: 'planned' | 'confirmed' | 'completed' | 'cancelled';
+  /**
+   * Added by awoz-api's weekly web search; its sources are in the notes. Check the dates and the place.
+   */
+  foundBy?: 'claude' | null;
+  /**
+   * Brochures, floor plans, photos
+   */
+  attachments?: (string | Media)[] | null;
+  /**
+   * Companies exhibiting, from the official exhibitor list (Event exhibitors)
+   */
+  exhibitors?: {
+    docs?: (string | EventExhibitor)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * awoz-api reads the event's official exhibitor list and adds its companies under Exhibitors.
+   */
+  exhibitorSearch?: {
+    status?: ('running' | 'found' | 'noDirectory' | 'unreadable' | 'failed') | null;
+    /**
+     * e.g. an event without exhibitors
+     */
+    skip?: boolean | null;
+    /**
+     * The official exhibitor list. Found by the search; enter it to have this list read instead.
+     */
+    directoryUrl?: string | null;
+    lastRunAt?: string | null;
+    found?: number | null;
+    saved?: number | null;
+    pagesRead?: number | null;
+    complete?: boolean | null;
+    problems?: string | null;
+    resumeUrl?: string | null;
+    pendingPages?: string[] | null;
+    readPages?: string[] | null;
+    attempts?: number | null;
+    claimedUntil?: string | null;
+  };
+  seriesKey?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-exhibitors".
+ */
+export interface EventExhibitor {
+  id: string;
+  event: string | Event;
+  company: string | Company;
+  /**
+   * The exhibitor’s name as the event lists it
+   */
+  listedName: string;
+  /**
+   * Booth or stand number, as listed
+   */
+  booth?: string | null;
+  /**
+   * Hall or exhibition zone, as listed
+   */
+  hall?: string | null;
+  attendanceStatus: 'listed' | 'confirmed' | 'withdrawn' | 'planned';
+  /**
+   * The exhibitor list page it was found on
+   */
+  sourceUrl?: string | null;
+  /**
+   * The exhibitor's own page on the list, if it has one
+   */
+  detailUrl?: string | null;
+  discoveredAt?: string | null;
+  lastVerifiedAt?: string | null;
+  withdrawnAt?: string | null;
+  /**
+   * The verified company in the VgemsAI app that said it will exhibit
+   */
+  saidBy?: (string | null) | Organization;
+  foundBy?: 'claude' | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Companies from the exhibitor lists of trade shows, and those of people who sign up in the VgemsAI app or on the website. A product’s company is one of them. Empty fields were not on the exhibitor list.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "companies".
+ */
+export interface Company {
+  id: string;
+  name: string;
+  /**
+   * The name in Chinese or another language, as listed
+   */
+  localName?: string | null;
+  /**
+   * The registered name with its legal form, when shown and different from Name
+   */
+  legalName?: string | null;
+  /**
+   * Other names it is listed under. A company found under one of these names is this one.
+   */
+  aliases?: string[] | null;
+  /**
+   * In English, e.g. Hong Kong
+   */
+  country?: string | null;
+  city?: string | null;
+  /**
+   * Business categories, as listed, e.g. Diamonds, Pearls
+   */
+  industry?: string[] | null;
+  /**
+   * What the company does, as the list or its website describes it
+   */
+  description?: string | null;
+  address?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  website?: string | null;
+  contactPageUrl?: string | null;
+  linkedinUrl?: string | null;
+  instagramUrl?: string | null;
+  facebookUrl?: string | null;
+  /**
+   * Other official pages, e.g. WeChat, YouTube, X
+   */
+  otherLinks?: string[] | null;
+  /**
+   * The page these details are from
+   */
+  sourceUrl?: string | null;
+  /**
+   * When it was last seen on an exhibitor list
+   */
+  lastVerifiedAt?: string | null;
+  /**
+   * Where each value is from: the exhibitor list, its profile page, the company’s website, a web search (checked by the team), a sign-up or the team
+   */
+  fieldSources?:
+    | {
+        field: string;
+        sourceKind: 'exhibitorList' | 'exhibitorProfile' | 'companyWebsite' | 'webSearch' | 'signup' | 'team';
+        confidence?: ('high' | 'medium') | null;
+        sourceUrl?: string | null;
+        seenAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Found by a web search or entered at a sign-up, not on the exhibitor list: check them, then tick "Use the suggestions" to fill in the empty fields with them. Never shown in the app until then.
+   */
+  suggestions?: {
+    website?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    city?: string | null;
+    sourceUrl?: string | null;
+    foundAt?: string | null;
+    from?: ('webSearch' | 'signup') | null;
+    note?: string | null;
+    accept?: boolean | null;
+  };
+  /**
+   * The events it exhibits at
+   */
+  events?: {
+    docs?: (string | EventExhibitor)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Clients at this company, and people who signed up with its name. That isn’t checked: it doesn’t show they work there. Never shown in the app.
+   */
+  signups?: {
+    docs?: (string | Client)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * The clients of this company (“Client of” on a client): your own company’s are those you manage here. Never shown in the app.
+   */
+  clients?: {
+    docs?: (string | Client)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Exhibitor list: exhibits at an event. Sign-up: someone signed up with it in the app or on the website.
+   */
+  origins?: ('exhibitor' | 'signup' | 'team')[] | null;
+  /**
+   * New sign-up: anyone can enter any name, so the app doesn't list it until you mark it Checked or it exhibits at an event. Possible duplicate: found under a name like another company's, or the same name in another country. Merge them by hand if they are the same, then mark it Checked.
+   */
+  reviewStatus?: ('ok' | 'newSignup' | 'possibleDuplicate' | 'checked') | null;
+  possibleDuplicates?: (string | Company)[] | null;
+  /**
+   * The exhibitor search never changes this company
+   */
+  locked?: boolean | null;
+  /**
+   * Added by awoz-api's exhibitor search, from the event's exhibitor list
+   */
+  foundBy?: 'claude' | null;
+  enrichment?: {
+    status?: ('done' | 'nothingNew' | 'noWebsite' | 'failed') | null;
+    lastTriedAt?: string | null;
+    attempts?: number | null;
+  };
+  curatedFields?: string[] | null;
+  matchName?: string | null;
+  matchNames?: string[] | null;
+  matchTokens?: string[] | null;
+  matchDomain?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Conversations in the VgemsAI app. Each is deleted 90 days after its last message.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-sessions".
+ */
+export interface ChatSession {
+  id: string;
+  /**
+   * The first question
+   */
+  title: string;
+  /**
+   * Written by the AI once the conversation has been quiet for 30 minutes
+   */
+  summary?: string | null;
+  topics?: string[] | null;
+  messages?: {
+    docs?: (string | ChatMessage)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Who asked: the client made from their app signup
+   */
+  client?: (string | null) | Client;
+  /**
+   * Their account ID in the app
+   */
+  appUserId: number;
+  messageCount?: number | null;
+  lastMessageAt?: string | null;
+  /**
+   * The AI model of the last answer
+   */
+  model?: string | null;
+  expiresAt?: string | null;
+  needsSummary?: boolean | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Every question and answer in the VgemsAI app, kept 90 days.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-messages".
+ */
+export interface ChatMessage {
+  id: string;
+  session: string | ChatSession;
+  role: 'user' | 'assistant';
+  text: string;
+  /**
+   * The AI declined to answer
+   */
+  refused?: boolean | null;
+  appUserId: number;
+  /**
+   * claude or openai
+   */
+  provider?: string | null;
+  model?: string | null;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  durationMs?: number | null;
+  expiresAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Your products, and those verified companies add in the VgemsAI app. Filter by Review: Waiting to see what companies added or changed; publish a product to approve it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vigor-products".
+ */
+export interface VigorProduct {
+  id: string;
+  name: string;
+  category:
+    | 'Rings'
+    | 'Necklaces'
+    | 'Earrings'
+    | 'Bracelets'
+    | 'Loose gemstones'
+    | 'Pearls'
+    | 'Beads'
+    | 'Cabochons'
+    | 'Pendants'
+    | 'Carvings'
+    | 'Globes'
+    | 'Accessories';
+  /**
+   * Products with a badge are featured on the home page.
+   */
+  badge?: ('New' | 'Best seller') | null;
+  /**
+   * Every gemstone this style comes in.
+   */
+  stones: (
+    | 'Emerald'
+    | 'Diamond'
+    | 'Lab-grown diamond'
+    | 'Sapphire'
+    | 'Ruby'
+    | 'Pearl'
+    | 'Tanzanite'
+    | 'Amazonite'
+    | 'Amethyst'
+    | 'Artistic jasper'
+    | 'Bamboo coral (dyed)'
+    | 'Black agate'
+    | 'Black and white onyx'
+    | 'Black line jasper'
+    | 'Black obsidian'
+    | 'Black onyx'
+    | 'Black stone'
+    | 'Blue agate'
+    | 'Blue goldstone'
+    | 'Blue lace agate'
+    | 'Botswana agate'
+    | 'Brecciated jasper'
+    | 'Butter jasper'
+    | 'Carnelian'
+    | "Cat's eye (synthetic)"
+    | 'Citrine'
+    | 'Crackle quartz'
+    | 'Crystal quartz'
+    | 'Dalmatian jasper'
+    | 'Dumortierite'
+    | 'Dyed howlite'
+    | 'Fancy agate'
+    | 'Flower jasper'
+    | 'Fluorite'
+    | 'Garnet'
+    | 'Goldstone'
+    | 'Green agate'
+    | 'Green aventurine'
+    | 'Green lace stone'
+    | 'Hematite'
+    | 'Hydrothermal citrine'
+    | 'Imitation tourmaline'
+    | 'Jadeite (B+C treated)'
+    | 'Korea jade'
+    | 'Labradorite'
+    | 'Lapis lazuli'
+    | 'Lavender agate'
+    | 'Lavender amethyst'
+    | 'Lemon new jade'
+    | 'Lemon quartz'
+    | 'Leopard skin jasper'
+    | 'Lepidolite'
+    | 'Malachite'
+    | 'Mixed stones'
+    | 'Moss agate'
+    | 'Mookaite jasper'
+    | 'Mother of pearl'
+    | 'New jade'
+    | 'Ocean jasper'
+    | 'Olive quartz'
+    | 'Peach aventurine'
+    | 'Peach stone'
+    | 'Picasso jasper'
+    | 'Picture jasper'
+    | 'Pink agate'
+    | 'Purple agate (dyed)'
+    | 'Qinghai jade'
+    | 'Rainbow fluorite'
+    | 'Red agate'
+    | 'Red aventurine'
+    | 'Red jasper'
+    | 'Red picture jasper'
+    | 'Rhodonite'
+    | 'Rose quartz'
+    | 'Rutilated quartz'
+    | 'Smoky quartz'
+    | 'Snowflake obsidian'
+    | 'Sodalite'
+    | 'South China jade'
+    | 'Three-color tiger eye'
+    | 'Tiger eye'
+    | 'Tourmaline'
+    | 'Turquoise'
+    | 'Unakite'
+    | 'White and dyed howlite'
+    | 'White howlite'
+    | 'White onyx'
+    | 'White quartz'
+    | 'Yellow calcite'
+    | 'Yellow turquoise jasper'
+    | 'Zebra jasper'
+  )[];
+  /**
+   * Every size this style comes in, one at a time, e.g. 8 mm, 12 × 28 mm, US 6. If a gemstone comes in fewer sizes, say so in the body.
+   */
+  sizes?: string[] | null;
+  metal:
+    | '18K yellow gold'
+    | '18K white gold'
+    | '18K rose gold'
+    | '14K yellow gold'
+    | '14K white gold'
+    | 'Platinum'
+    | 'Sterling silver'
+    | '18K yellow gold clasp'
+    | 'Sterling silver clasp'
+    | 'Loose (unset)'
+    | 'No metal';
+  /**
+   * Other materials this style also comes in, if any.
+   */
+  otherMetals?:
+    | (
+        | '18K yellow gold'
+        | '18K white gold'
+        | '18K rose gold'
+        | '14K yellow gold'
+        | '14K white gold'
+        | 'Platinum'
+        | 'Sterling silver'
+        | '18K yellow gold clasp'
+        | 'Sterling silver clasp'
+        | 'Loose (unset)'
+        | 'No metal'
+      )[]
+    | null;
+  /**
+   * Every quality grade this style comes in. Empty: the app asks for none.
+   */
+  grades?: ('AAA' | 'AA' | 'A' | 'B')[] | null;
+  /**
+   * Optional, e.g. 1.20 ct emerald, 0.45 ct diamonds; inner length 19 cm
+   */
+  weight?: string | null;
+  moq: number;
+  unit: 'piece' | 'pair' | 'parcel' | 'strand';
+  /**
+   * Optional, in US dollars per unit (above), for every combination not listed below. Only people signed in to the VgemsAI app see it; the website and its visitors never get it. Empty: "price on request". Publish the change to apply it.
+   */
+  price?: number | null;
+  /**
+   * Optional: a price and SKU of its own for a gemstone, size, grade and material. Leave a choice empty when it doesn’t matter, e.g. only a grade for one price per grade. When several rows fit what a buyer picked, the one with the most choices filled in counts; among equals, the first.
+   */
+  variants?:
+    | {
+        stone?:
+          | (
+              | 'Emerald'
+              | 'Diamond'
+              | 'Lab-grown diamond'
+              | 'Sapphire'
+              | 'Ruby'
+              | 'Pearl'
+              | 'Tanzanite'
+              | 'Amazonite'
+              | 'Amethyst'
+              | 'Artistic jasper'
+              | 'Bamboo coral (dyed)'
+              | 'Black agate'
+              | 'Black and white onyx'
+              | 'Black line jasper'
+              | 'Black obsidian'
+              | 'Black onyx'
+              | 'Black stone'
+              | 'Blue agate'
+              | 'Blue goldstone'
+              | 'Blue lace agate'
+              | 'Botswana agate'
+              | 'Brecciated jasper'
+              | 'Butter jasper'
+              | 'Carnelian'
+              | "Cat's eye (synthetic)"
+              | 'Citrine'
+              | 'Crackle quartz'
+              | 'Crystal quartz'
+              | 'Dalmatian jasper'
+              | 'Dumortierite'
+              | 'Dyed howlite'
+              | 'Fancy agate'
+              | 'Flower jasper'
+              | 'Fluorite'
+              | 'Garnet'
+              | 'Goldstone'
+              | 'Green agate'
+              | 'Green aventurine'
+              | 'Green lace stone'
+              | 'Hematite'
+              | 'Hydrothermal citrine'
+              | 'Imitation tourmaline'
+              | 'Jadeite (B+C treated)'
+              | 'Korea jade'
+              | 'Labradorite'
+              | 'Lapis lazuli'
+              | 'Lavender agate'
+              | 'Lavender amethyst'
+              | 'Lemon new jade'
+              | 'Lemon quartz'
+              | 'Leopard skin jasper'
+              | 'Lepidolite'
+              | 'Malachite'
+              | 'Mixed stones'
+              | 'Moss agate'
+              | 'Mookaite jasper'
+              | 'Mother of pearl'
+              | 'New jade'
+              | 'Ocean jasper'
+              | 'Olive quartz'
+              | 'Peach aventurine'
+              | 'Peach stone'
+              | 'Picasso jasper'
+              | 'Picture jasper'
+              | 'Pink agate'
+              | 'Purple agate (dyed)'
+              | 'Qinghai jade'
+              | 'Rainbow fluorite'
+              | 'Red agate'
+              | 'Red aventurine'
+              | 'Red jasper'
+              | 'Red picture jasper'
+              | 'Rhodonite'
+              | 'Rose quartz'
+              | 'Rutilated quartz'
+              | 'Smoky quartz'
+              | 'Snowflake obsidian'
+              | 'Sodalite'
+              | 'South China jade'
+              | 'Three-color tiger eye'
+              | 'Tiger eye'
+              | 'Tourmaline'
+              | 'Turquoise'
+              | 'Unakite'
+              | 'White and dyed howlite'
+              | 'White howlite'
+              | 'White onyx'
+              | 'White quartz'
+              | 'Yellow calcite'
+              | 'Yellow turquoise jasper'
+              | 'Zebra jasper'
+            )
+          | null;
+        /**
+         * As in Sizes above. Empty: any.
+         */
+        size?: string | null;
+        grade?: ('AAA' | 'AA' | 'A' | 'B') | null;
+        metal?:
+          | (
+              | '18K yellow gold'
+              | '18K white gold'
+              | '18K rose gold'
+              | '14K yellow gold'
+              | '14K white gold'
+              | 'Platinum'
+              | 'Sterling silver'
+              | '18K yellow gold clasp'
+              | 'Sterling silver clasp'
+              | 'Loose (unset)'
+              | 'No metal'
+            )
+          | null;
+        /**
+         * Per unit. Empty: on request, also when the product has a price above. Never on the website.
+         */
+        price?: number | null;
+        /**
+         * Empty: the product’s SKU
+         */
+        sku?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  summary: string;
+  /**
+   * Separate paragraphs with a blank line.
+   */
+  body?: string | null;
+  /**
+   * Optional product photo: the first one in the app, and the one on the website. Without one, the website draws the piece from its gemstone and metal.
+   */
+  image?: (string | null) | Media;
+  /**
+   * Optional: the other photos of this product, in the order the VgemsAI app shows them after the one above. The website shows only the one above.
+   */
+  photos?: (string | Media)[] | null;
+  /**
+   * The company this product comes from: one of Business → Companies, from an exhibitor list, a sign-up or added by you. The VgemsAI app shows its name to everyone. Empty: none is shown.
+   */
+  company?: (string | null) | Company;
+  /**
+   * Takes the product off the website (its page, the catalog, search and Vigor AI) without unpublishing or deleting it. Publish the change to apply it; untick and publish to show it again.
+   */
+  hidden?: boolean | null;
+  /**
+   * Shows the product in the VgemsAI app and not on the website. On for what companies add in the app. Publish the change to apply it.
+   */
+  appOnly?: boolean | null;
+  /**
+   * The verified company whose admins change this product in the VgemsAI app, and delete it. It’s shown only while that company is verified. Empty: only you do.
+   */
+  managedBy?: (string | null) | Organization;
+  /**
+   * Waiting: the company added or changed it. Publish it to approve it; until then the app shows what was published before, if anything. To decline it, choose Declined, say why below, and save it as a draft. To also take a published one off, unpublish it.
+   */
+  review?: ('waiting' | 'approved' | 'declined') | null;
+  /**
+   * The company reads this in the app
+   */
+  reviewNote?: string | null;
+  /**
+   * Used in the address on the website, the same in every language. Filled in from the name when left empty; don't change it once the page is live.
+   */
+  slug: string;
+  sku: string;
+  /**
+   * Lower numbers are shown first.
+   */
+  sortOrder?: number | null;
+  /**
+   * Style code on the old website
+   */
+  legacyCode?: string | null;
+  /**
+   * What the old records suggest. Likely: photo and several records, seen 2012 or later. Old: no photo, only seen before 2010. Doubtful: inactive in the 2016 stock list.
+   */
+  legacyHint?: ('likely' | 'check' | 'old' | 'doubtful') | null;
+  /**
+   * Latest year an old record shows it
+   */
+  legacyLastSeen?: number | null;
+  /**
+   * Everything the old website knew about this style: its stones and sizes, where it was seen, the text of the old catalogs, and what the import had to guess. Not shown on the website.
+   */
+  legacyNotes?: string | null;
+  legacyImportedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1213,7 +2440,7 @@ export interface Profile {
    */
   headline?: string | null;
   photo?: (string | null) | Media;
-  bio?: LexicalRichText<LexicalNodes_B47966FF> | null;
+  bio?: LexicalRichText<LexicalNodes_98C40E0C> | null;
   links?:
     | {
         platform: 'github' | 'linkedin' | 'youtube' | 'x' | 'website' | 'other';
@@ -1282,526 +2509,20 @@ export interface Profile {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "clients".
- */
-export interface Client {
-  id: string;
-  company: string;
-  /**
-   * Main contact person
-   */
-  contactName?: string | null;
-  jobTitle?: string | null;
-  email?: string | null;
-  /**
-   * With country code, e.g. +852 1234 5678
-   */
-  phone?: string | null;
-  website?: string | null;
-  address?: {
-    street?: string | null;
-    city?: string | null;
-    state?: string | null;
-    postalCode?: string | null;
-    country?: string | null;
-  };
-  businessType?:
-    ('retailer' | 'wholesaler' | 'distributor' | 'manufacturer' | 'ecommerce' | 'brand' | 'services' | 'other') | null;
-  /**
-   * e.g. Jewelry, Fashion, Electronics
-   */
-  industry?: string | null;
-  notes?: string | null;
-  /**
-   * Events where you met or worked with this client (set on the event).
-   */
-  events?: {
-    docs?: (string | Event)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  /**
-   * Their conversations in the VgemsAI app, newest first (kept 90 days).
-   */
-  chatSessions?: {
-    docs?: (string | ChatSession)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  /**
-   * Their company on the company list (Business → Companies). Set when they sign up or change their company, by the name, country and website they entered: it doesn’t show they work there.
-   */
-  companyRecord?: (string | null) | Company;
-  /**
-   * How important this client is to the business
-   */
-  importance?: ('5' | '4' | '3' | '2' | '1') | null;
-  status: 'lead' | 'active' | 'inactive';
-  /**
-   * How you found them, e.g. a referral or an event
-   */
-  source?: string | null;
-  /**
-   * Signed up in the VgemsAI app: the ID of their account there. Set by the app.
-   */
-  appUserId?: number | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "events".
- */
-export interface Event {
-  id: string;
-  name: string;
-  type: 'exhibition' | 'tradeShow' | 'salesEvent' | 'conference' | 'meeting' | 'other';
-  /**
-   * What the event is about, e.g. "B2B wholesale jewellery trade show"
-   */
-  description?: string | null;
-  startDate: string;
-  startDate_tz: SupportedTimezones;
-  /**
-   * Leave empty for a single-day event
-   */
-  endDate?: string | null;
-  endDate_tz?: SupportedTimezones;
-  /**
-   * Which edition, e.g. 2026 or 45th. The start year when left empty.
-   */
-  edition?: string | null;
-  location: {
-    /**
-     * e.g. Hong Kong Convention and Exhibition Centre
-     */
-    venue?: string | null;
-    /**
-     * Hall / booth number
-     */
-    booth?: string | null;
-    address?: string | null;
-    city: string;
-    country: string;
-    /**
-     * Filled in from Apple Maps when the venue, address, city or country changes. Correct them if the pin is in the wrong place; clear them to look the place up again.
-     *
-     * @minItems 2
-     * @maxItems 2
-     */
-    coordinates?: [number, number] | null;
-    /**
-     * How precise the coordinates are
-     */
-    coordinatesSource?: ('venue' | 'address' | 'city' | 'country' | 'manual') | null;
-    coordinatesProblem?: string | null;
-  };
-  organizer?: string | null;
-  /**
-   * The edition's official website
-   */
-  website?: string | null;
-  /**
-   * awoz-api checks that the website is this edition's: its page names the event and the year. A website you enter is kept as it is.
-   */
-  websiteCheck?: {
-    status?: ('verified' | 'unverified' | 'team') | null;
-    checkedAt?: string | null;
-    /**
-     * The page that showed it
-     */
-    sourceUrl?: string | null;
-    /**
-     * Another website found for this edition. If it is the right one, copy it into Website.
-     */
-    suggestedUrl?: string | null;
-    note?: string | null;
-  };
-  /**
-   * Clients you met or worked with at this event
-   */
-  clients?: (string | Client)[] | null;
-  /**
-   * Results, leads, follow-ups
-   */
-  notes?: string | null;
-  status: 'planned' | 'confirmed' | 'completed' | 'cancelled';
-  /**
-   * Added by awoz-api's weekly web search; its sources are in the notes. Check the dates and the place.
-   */
-  foundBy?: 'claude' | null;
-  /**
-   * Brochures, floor plans, photos
-   */
-  attachments?: (string | Media)[] | null;
-  /**
-   * Companies exhibiting, from the official exhibitor list (Event exhibitors)
-   */
-  exhibitors?: {
-    docs?: (string | EventExhibitor)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  /**
-   * awoz-api reads the event's official exhibitor list and adds its companies under Exhibitors.
-   */
-  exhibitorSearch?: {
-    status?: ('running' | 'found' | 'noDirectory' | 'unreadable' | 'failed') | null;
-    /**
-     * e.g. an event without exhibitors
-     */
-    skip?: boolean | null;
-    /**
-     * The official exhibitor list. Found by the search; enter it to have this list read instead.
-     */
-    directoryUrl?: string | null;
-    lastRunAt?: string | null;
-    found?: number | null;
-    saved?: number | null;
-    pagesRead?: number | null;
-    complete?: boolean | null;
-    problems?: string | null;
-    resumeUrl?: string | null;
-    pendingPages?: string[] | null;
-    readPages?: string[] | null;
-    attempts?: number | null;
-    claimedUntil?: string | null;
-  };
-  seriesKey?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "event-exhibitors".
- */
-export interface EventExhibitor {
-  id: string;
-  event: string | Event;
-  company: string | Company;
-  /**
-   * The exhibitor’s name as the event lists it
-   */
-  listedName: string;
-  /**
-   * Booth or stand number, as listed
-   */
-  booth?: string | null;
-  /**
-   * Hall or exhibition zone, as listed
-   */
-  hall?: string | null;
-  attendanceStatus: 'listed' | 'confirmed' | 'withdrawn' | 'planned';
-  /**
-   * The exhibitor list page it was found on
-   */
-  sourceUrl?: string | null;
-  /**
-   * The exhibitor's own page on the list, if it has one
-   */
-  detailUrl?: string | null;
-  discoveredAt?: string | null;
-  lastVerifiedAt?: string | null;
-  withdrawnAt?: string | null;
-  /**
-   * The verified company in the VgemsAI app that said it will exhibit
-   */
-  saidBy?: (string | null) | Organization;
-  foundBy?: 'claude' | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Companies from the exhibitor lists of trade shows, and those of people who sign up in the VgemsAI app or on the website. A product’s company is one of them. Empty fields were not on the exhibitor list.
+ * Addresses that get no EDMs. Unsubscribing, a bounce or a spam complaint adds one by itself. Only take one off when that person asks for your emails again.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "companies".
+ * via the `definition` "do-not-email".
  */
-export interface Company {
+export interface DoNotEmail {
   id: string;
-  name: string;
+  email: string;
+  reason: 'unsubscribed' | 'bounced' | 'complained' | 'asked';
   /**
-   * The name in Chinese or another language, as listed
+   * The EDM they answered this way
    */
-  localName?: string | null;
-  /**
-   * The registered name with its legal form, when shown and different from Name
-   */
-  legalName?: string | null;
-  /**
-   * Other names it is listed under. A company found under one of these names is this one.
-   */
-  aliases?: string[] | null;
-  /**
-   * In English, e.g. Hong Kong
-   */
-  country?: string | null;
-  city?: string | null;
-  /**
-   * Business categories, as listed, e.g. Diamonds, Pearls
-   */
-  industry?: string[] | null;
-  /**
-   * What the company does, as the list or its website describes it
-   */
-  description?: string | null;
-  address?: string | null;
-  phone?: string | null;
-  email?: string | null;
-  website?: string | null;
-  contactPageUrl?: string | null;
-  linkedinUrl?: string | null;
-  instagramUrl?: string | null;
-  facebookUrl?: string | null;
-  /**
-   * Other official pages, e.g. WeChat, YouTube, X
-   */
-  otherLinks?: string[] | null;
-  /**
-   * The page these details are from
-   */
-  sourceUrl?: string | null;
-  /**
-   * When it was last seen on an exhibitor list
-   */
-  lastVerifiedAt?: string | null;
-  /**
-   * Where each value is from: the exhibitor list, its profile page, the company’s website, a web search (checked by the team), a sign-up or the team
-   */
-  fieldSources?:
-    | {
-        field: string;
-        sourceKind: 'exhibitorList' | 'exhibitorProfile' | 'companyWebsite' | 'webSearch' | 'signup' | 'team';
-        confidence?: ('high' | 'medium') | null;
-        sourceUrl?: string | null;
-        seenAt?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Found by a web search or entered at a sign-up, not on the exhibitor list: check them, then tick "Use the suggestions" to fill in the empty fields with them. Never shown in the app until then.
-   */
-  suggestions?: {
-    website?: string | null;
-    email?: string | null;
-    phone?: string | null;
-    address?: string | null;
-    city?: string | null;
-    sourceUrl?: string | null;
-    foundAt?: string | null;
-    from?: ('webSearch' | 'signup') | null;
-    note?: string | null;
-    accept?: boolean | null;
-  };
-  /**
-   * The events it exhibits at
-   */
-  events?: {
-    docs?: (string | EventExhibitor)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  /**
-   * People who signed up with this company’s name. That isn’t checked: it doesn’t show they work there. Never shown in the app.
-   */
-  signups?: {
-    docs?: (string | Client)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  /**
-   * Exhibitor list: exhibits at an event. Sign-up: someone signed up with it in the app or on the website.
-   */
-  origins?: ('exhibitor' | 'signup' | 'team')[] | null;
-  /**
-   * New sign-up: anyone can enter any name, so the app doesn't list it until you mark it Checked or it exhibits at an event. Possible duplicate: found under a name like another company's, or the same name in another country. Merge them by hand if they are the same, then mark it Checked.
-   */
-  reviewStatus?: ('ok' | 'newSignup' | 'possibleDuplicate' | 'checked') | null;
-  possibleDuplicates?: (string | Company)[] | null;
-  /**
-   * The exhibitor search never changes this company
-   */
-  locked?: boolean | null;
-  /**
-   * Added by awoz-api's exhibitor search, from the event's exhibitor list
-   */
-  foundBy?: 'claude' | null;
-  enrichment?: {
-    status?: ('done' | 'nothingNew' | 'noWebsite' | 'failed') | null;
-    lastTriedAt?: string | null;
-    attempts?: number | null;
-  };
-  curatedFields?: string[] | null;
-  matchName?: string | null;
-  matchNames?: string[] | null;
-  matchTokens?: string[] | null;
-  matchDomain?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Companies in the VgemsAI app and the people in them, kept up to date by the app. Filter by Verification: Requested to see which ones ask to be verified.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "organizations".
- */
-export interface Organization {
-  id: string;
-  name: string;
-  /**
-   * People who verify an email at this domain join the company by themselves. Empty when its creator uses a free email such as Gmail.
-   */
-  emailDomain?: string | null;
-  members?:
-    | {
-        /**
-         * Their client record, from their app signup
-         */
-        client?: (string | null) | Client;
-        role: 'admin' | 'staff';
-        joinedVia: 'created' | 'email' | 'code';
-        joinedAt?: string | null;
-        /**
-         * Their account in the app
-         */
-        appUserId: number;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * On the company list (Business → Companies). Matched by the name its people entered, which proves nothing: pick the right one before you verify it.
-   */
-  company?: (string | null) | Company;
-  /**
-   * Verified: its admins can say which shows the company will exhibit at, and get the quote requests for its products by email. Check first that they work there, e.g. call the number on the company’s own website. Declined: they can’t ask again.
-   */
-  verification?: ('unverified' | 'requested' | 'verified' | 'declined') | null;
-  verifiedBy?: ('emailDomain' | 'team') | null;
-  verifiedAt?: string | null;
-  requestedAt?: string | null;
-  memberCount?: number | null;
-  /**
-   * The company in the app
-   */
-  appOrganizationId: number;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Conversations in the VgemsAI app. Each is deleted 90 days after its last message.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "chat-sessions".
- */
-export interface ChatSession {
-  id: string;
-  /**
-   * The first question
-   */
-  title: string;
-  /**
-   * Written by the AI once the conversation has been quiet for 30 minutes
-   */
-  summary?: string | null;
-  topics?: string[] | null;
-  messages?: {
-    docs?: (string | ChatMessage)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  /**
-   * Who asked: the client made from their app signup
-   */
-  client?: (string | null) | Client;
-  /**
-   * Their account ID in the app
-   */
-  appUserId: number;
-  messageCount?: number | null;
-  lastMessageAt?: string | null;
-  /**
-   * The AI model of the last answer
-   */
-  model?: string | null;
-  expiresAt?: string | null;
-  needsSummary?: boolean | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Every question and answer in the VgemsAI app, kept 90 days.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "chat-messages".
- */
-export interface ChatMessage {
-  id: string;
-  session: string | ChatSession;
-  role: 'user' | 'assistant';
-  text: string;
-  /**
-   * The AI declined to answer
-   */
-  refused?: boolean | null;
-  appUserId: number;
-  /**
-   * claude or openai
-   */
-  provider?: string | null;
-  model?: string | null;
-  inputTokens?: number | null;
-  outputTokens?: number | null;
-  durationMs?: number | null;
-  expiresAt?: string | null;
+  edm?: (string | null) | Edm;
+  note?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -2477,364 +3198,6 @@ export interface OfferCode {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "vigor-products".
- */
-export interface VigorProduct {
-  id: string;
-  name: string;
-  category:
-    | 'Rings'
-    | 'Necklaces'
-    | 'Earrings'
-    | 'Bracelets'
-    | 'Loose gemstones'
-    | 'Pearls'
-    | 'Beads'
-    | 'Cabochons'
-    | 'Pendants'
-    | 'Carvings'
-    | 'Globes'
-    | 'Accessories';
-  /**
-   * Products with a badge are featured on the home page.
-   */
-  badge?: ('New' | 'Best seller') | null;
-  /**
-   * Every gemstone this style comes in.
-   */
-  stones: (
-    | 'Emerald'
-    | 'Diamond'
-    | 'Lab-grown diamond'
-    | 'Sapphire'
-    | 'Ruby'
-    | 'Pearl'
-    | 'Tanzanite'
-    | 'Amazonite'
-    | 'Amethyst'
-    | 'Artistic jasper'
-    | 'Bamboo coral (dyed)'
-    | 'Black agate'
-    | 'Black and white onyx'
-    | 'Black line jasper'
-    | 'Black obsidian'
-    | 'Black onyx'
-    | 'Black stone'
-    | 'Blue agate'
-    | 'Blue goldstone'
-    | 'Blue lace agate'
-    | 'Botswana agate'
-    | 'Brecciated jasper'
-    | 'Butter jasper'
-    | 'Carnelian'
-    | "Cat's eye (synthetic)"
-    | 'Citrine'
-    | 'Crackle quartz'
-    | 'Crystal quartz'
-    | 'Dalmatian jasper'
-    | 'Dumortierite'
-    | 'Dyed howlite'
-    | 'Fancy agate'
-    | 'Flower jasper'
-    | 'Fluorite'
-    | 'Garnet'
-    | 'Goldstone'
-    | 'Green agate'
-    | 'Green aventurine'
-    | 'Green lace stone'
-    | 'Hematite'
-    | 'Hydrothermal citrine'
-    | 'Imitation tourmaline'
-    | 'Jadeite (B+C treated)'
-    | 'Korea jade'
-    | 'Labradorite'
-    | 'Lapis lazuli'
-    | 'Lavender agate'
-    | 'Lavender amethyst'
-    | 'Lemon new jade'
-    | 'Lemon quartz'
-    | 'Leopard skin jasper'
-    | 'Lepidolite'
-    | 'Malachite'
-    | 'Mixed stones'
-    | 'Moss agate'
-    | 'Mookaite jasper'
-    | 'Mother of pearl'
-    | 'New jade'
-    | 'Ocean jasper'
-    | 'Olive quartz'
-    | 'Peach aventurine'
-    | 'Peach stone'
-    | 'Picasso jasper'
-    | 'Picture jasper'
-    | 'Pink agate'
-    | 'Purple agate (dyed)'
-    | 'Qinghai jade'
-    | 'Rainbow fluorite'
-    | 'Red agate'
-    | 'Red aventurine'
-    | 'Red jasper'
-    | 'Red picture jasper'
-    | 'Rhodonite'
-    | 'Rose quartz'
-    | 'Rutilated quartz'
-    | 'Smoky quartz'
-    | 'Snowflake obsidian'
-    | 'Sodalite'
-    | 'South China jade'
-    | 'Three-color tiger eye'
-    | 'Tiger eye'
-    | 'Tourmaline'
-    | 'Turquoise'
-    | 'Unakite'
-    | 'White and dyed howlite'
-    | 'White howlite'
-    | 'White onyx'
-    | 'White quartz'
-    | 'Yellow calcite'
-    | 'Yellow turquoise jasper'
-    | 'Zebra jasper'
-  )[];
-  /**
-   * Every size this style comes in, one at a time, e.g. 8 mm, 12 × 28 mm, US 6. If a gemstone comes in fewer sizes, say so in the body.
-   */
-  sizes?: string[] | null;
-  metal:
-    | '18K yellow gold'
-    | '18K white gold'
-    | '18K rose gold'
-    | '14K yellow gold'
-    | '14K white gold'
-    | 'Platinum'
-    | 'Sterling silver'
-    | '18K yellow gold clasp'
-    | 'Sterling silver clasp'
-    | 'Loose (unset)'
-    | 'No metal';
-  /**
-   * Other materials this style also comes in, if any.
-   */
-  otherMetals?:
-    | (
-        | '18K yellow gold'
-        | '18K white gold'
-        | '18K rose gold'
-        | '14K yellow gold'
-        | '14K white gold'
-        | 'Platinum'
-        | 'Sterling silver'
-        | '18K yellow gold clasp'
-        | 'Sterling silver clasp'
-        | 'Loose (unset)'
-        | 'No metal'
-      )[]
-    | null;
-  /**
-   * Every quality grade this style comes in. Empty: the app asks for none.
-   */
-  grades?: ('AAA' | 'AA' | 'A' | 'B')[] | null;
-  /**
-   * Optional, e.g. 1.20 ct emerald, 0.45 ct diamonds; inner length 19 cm
-   */
-  weight?: string | null;
-  moq: number;
-  unit: 'piece' | 'pair' | 'parcel' | 'strand';
-  /**
-   * Optional, in US dollars per unit (above), for every combination not listed below. Only people signed in to the VgemsAI app see it; the website and its visitors never get it. Empty: "price on request". Publish the change to apply it.
-   */
-  price?: number | null;
-  /**
-   * Optional: a price and SKU of its own for a gemstone, size, grade and material. Leave a choice empty when it doesn’t matter, e.g. only a grade for one price per grade. When several rows fit what a buyer picked, the one with the most choices filled in counts; among equals, the first.
-   */
-  variants?:
-    | {
-        stone?:
-          | (
-              | 'Emerald'
-              | 'Diamond'
-              | 'Lab-grown diamond'
-              | 'Sapphire'
-              | 'Ruby'
-              | 'Pearl'
-              | 'Tanzanite'
-              | 'Amazonite'
-              | 'Amethyst'
-              | 'Artistic jasper'
-              | 'Bamboo coral (dyed)'
-              | 'Black agate'
-              | 'Black and white onyx'
-              | 'Black line jasper'
-              | 'Black obsidian'
-              | 'Black onyx'
-              | 'Black stone'
-              | 'Blue agate'
-              | 'Blue goldstone'
-              | 'Blue lace agate'
-              | 'Botswana agate'
-              | 'Brecciated jasper'
-              | 'Butter jasper'
-              | 'Carnelian'
-              | "Cat's eye (synthetic)"
-              | 'Citrine'
-              | 'Crackle quartz'
-              | 'Crystal quartz'
-              | 'Dalmatian jasper'
-              | 'Dumortierite'
-              | 'Dyed howlite'
-              | 'Fancy agate'
-              | 'Flower jasper'
-              | 'Fluorite'
-              | 'Garnet'
-              | 'Goldstone'
-              | 'Green agate'
-              | 'Green aventurine'
-              | 'Green lace stone'
-              | 'Hematite'
-              | 'Hydrothermal citrine'
-              | 'Imitation tourmaline'
-              | 'Jadeite (B+C treated)'
-              | 'Korea jade'
-              | 'Labradorite'
-              | 'Lapis lazuli'
-              | 'Lavender agate'
-              | 'Lavender amethyst'
-              | 'Lemon new jade'
-              | 'Lemon quartz'
-              | 'Leopard skin jasper'
-              | 'Lepidolite'
-              | 'Malachite'
-              | 'Mixed stones'
-              | 'Moss agate'
-              | 'Mookaite jasper'
-              | 'Mother of pearl'
-              | 'New jade'
-              | 'Ocean jasper'
-              | 'Olive quartz'
-              | 'Peach aventurine'
-              | 'Peach stone'
-              | 'Picasso jasper'
-              | 'Picture jasper'
-              | 'Pink agate'
-              | 'Purple agate (dyed)'
-              | 'Qinghai jade'
-              | 'Rainbow fluorite'
-              | 'Red agate'
-              | 'Red aventurine'
-              | 'Red jasper'
-              | 'Red picture jasper'
-              | 'Rhodonite'
-              | 'Rose quartz'
-              | 'Rutilated quartz'
-              | 'Smoky quartz'
-              | 'Snowflake obsidian'
-              | 'Sodalite'
-              | 'South China jade'
-              | 'Three-color tiger eye'
-              | 'Tiger eye'
-              | 'Tourmaline'
-              | 'Turquoise'
-              | 'Unakite'
-              | 'White and dyed howlite'
-              | 'White howlite'
-              | 'White onyx'
-              | 'White quartz'
-              | 'Yellow calcite'
-              | 'Yellow turquoise jasper'
-              | 'Zebra jasper'
-            )
-          | null;
-        /**
-         * As in Sizes above. Empty: any.
-         */
-        size?: string | null;
-        grade?: ('AAA' | 'AA' | 'A' | 'B') | null;
-        metal?:
-          | (
-              | '18K yellow gold'
-              | '18K white gold'
-              | '18K rose gold'
-              | '14K yellow gold'
-              | '14K white gold'
-              | 'Platinum'
-              | 'Sterling silver'
-              | '18K yellow gold clasp'
-              | 'Sterling silver clasp'
-              | 'Loose (unset)'
-              | 'No metal'
-            )
-          | null;
-        /**
-         * Per unit. Empty: on request, also when the product has a price above. Never on the website.
-         */
-        price?: number | null;
-        /**
-         * Empty: the product’s SKU
-         */
-        sku?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  summary: string;
-  /**
-   * Separate paragraphs with a blank line.
-   */
-  body?: string | null;
-  /**
-   * Optional product photo: the first one in the app, and the one on the website. Without one, the website draws the piece from its gemstone and metal.
-   */
-  image?: (string | null) | Media;
-  /**
-   * Optional: the other photos of this product, in the order the VgemsAI app shows them after the one above. The website shows only the one above.
-   */
-  photos?: (string | Media)[] | null;
-  /**
-   * The company this product comes from: one of Business → Companies, from an exhibitor list, a sign-up or added by you. The VgemsAI app shows its name to everyone. Empty: none is shown.
-   */
-  company?: (string | null) | Company;
-  /**
-   * Takes the product off the website (its page, the catalog, search and Vigor AI) without unpublishing or deleting it. Publish the change to apply it; untick and publish to show it again.
-   */
-  hidden?: boolean | null;
-  /**
-   * Used in the address on the website, the same in every language. Filled in from the name when left empty; don't change it once the page is live.
-   */
-  slug: string;
-  sku: string;
-  /**
-   * Lower numbers are shown first.
-   */
-  sortOrder?: number | null;
-  /**
-   * Style code on the old website
-   */
-  legacyCode?: string | null;
-  /**
-   * What the old records suggest. Likely: photo and several records, seen 2012 or later. Old: no photo, only seen before 2010. Doubtful: inactive in the 2016 stock list.
-   */
-  legacyHint?: ('likely' | 'check' | 'old' | 'doubtful') | null;
-  /**
-   * Latest year an old record shows it
-   */
-  legacyLastSeen?: number | null;
-  /**
-   * Everything the old website knew about this style: its stones and sizes, where it was seen, the text of the old catalogs, and what the import had to guess. Not shown on the website.
-   */
-  legacyNotes?: string | null;
-  legacyImportedAt?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "vigor-services".
  */
 export interface VigorService {
@@ -3019,6 +3382,116 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: string;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'sendEdms';
+        taskID: string;
+        input:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        parent?: {
+          taskSlug?: ('inline' | 'sendEdms') | null;
+          taskID?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'sendEdms') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processingUntil?: string | null;
+  processingToken?: string | null;
+  /**
+   * Used for concurrency control. Jobs with the same key are subject to exclusive/supersedes rules.
+   */
+  concurrencyKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -3071,6 +3544,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'clients';
         value: string | Client;
+      } | null)
+    | ({
+        relationTo: 'edms';
+        value: string | Edm;
+      } | null)
+    | ({
+        relationTo: 'edm-deliveries';
+        value: string | EdmDelivery;
+      } | null)
+    | ({
+        relationTo: 'do-not-email';
+        value: string | DoNotEmail;
       } | null)
     | ({
         relationTo: 'organizations';
@@ -3256,6 +3741,7 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  addedBy?: T;
   prefix?: T;
   _objectKey?: T;
   createdBy?: T;
@@ -3769,13 +4255,136 @@ export interface ClientsSelect<T extends boolean = true> {
   businessType?: T;
   industry?: T;
   notes?: T;
+  otherContacts?: T;
+  otherCompanyNames?: T;
+  otherPhones?: T;
+  fax?: T;
+  clientCodes?: T;
+  oldWebDomains?: T;
+  unreadableEmail?: T;
+  sourceRecords?: T;
+  edm?:
+    | T
+    | {
+        receives?: T;
+        permission?: T;
+        permissionNote?: T;
+        status?: T;
+        check?:
+          | T
+          | {
+              review?: T;
+              mailDomain?: T;
+              addressType?: T;
+              notes?: T;
+              evidence?: T;
+              evidenceUrl?: T;
+              checkedAt?: T;
+            };
+        sent?: T;
+      };
   events?: T;
   chatSessions?: T;
+  clientOf?: T;
+  signup?: T;
+  earlierRecords?: T;
   companyRecord?: T;
   importance?: T;
   status?: T;
   source?: T;
   appUserId?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "edms_select".
+ */
+export interface EdmsSelect<T extends boolean = true> {
+  title?: T;
+  pageUrl?: T;
+  subject?: T;
+  preheader?: T;
+  content?: T;
+  image?: T;
+  body?: T;
+  buttonLabel?: T;
+  html?: T;
+  audience?:
+    | T
+    | {
+        to?: T;
+        countries?: T;
+        clients?: T;
+        permission?: T;
+      };
+  delivery?: T;
+  sendAt?: T;
+  sendAt_tz?: T;
+  status?: T;
+  problem?: T;
+  sentAt?: T;
+  scheduledBy?: T;
+  results?:
+    | T
+    | {
+        recipients?: T;
+        sent?: T;
+        failed?: T;
+        skipped?: T;
+        bounced?: T;
+        complained?: T;
+        unsubscribed?: T;
+      };
+  startedAt?: T;
+  recipientsAt?: T;
+  tries?: T;
+  accepted?:
+    | T
+    | {
+        bounced?: T;
+        complained?: T;
+        sent?: T;
+      };
+  deliveries?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "edm-deliveries_select".
+ */
+export interface EdmDeliveriesSelect<T extends boolean = true> {
+  edm?: T;
+  client?: T;
+  email?: T;
+  name?: T;
+  company?: T;
+  status?: T;
+  answer?: T;
+  sentAt?: T;
+  answeredAt?: T;
+  problem?: T;
+  messageId?: T;
+  claimedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "do-not-email_select".
+ */
+export interface DoNotEmailSelect<T extends boolean = true> {
+  email?: T;
+  reason?: T;
+  edm?: T;
+  note?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -3798,8 +4407,10 @@ export interface OrganizationsSelect<T extends boolean = true> {
         appUserId?: T;
         id?: T;
       };
+  products?: T;
   company?: T;
   verification?: T;
+  publishesDirectly?: T;
   verifiedBy?: T;
   verifiedAt?: T;
   requestedAt?: T;
@@ -3926,6 +4537,7 @@ export interface CompaniesSelect<T extends boolean = true> {
       };
   events?: T;
   signups?: T;
+  clients?: T;
   origins?: T;
   reviewStatus?: T;
   possibleDuplicates?: T;
@@ -4343,6 +4955,10 @@ export interface VigorProductsSelect<T extends boolean = true> {
   photos?: T;
   company?: T;
   hidden?: T;
+  appOnly?: T;
+  managedBy?: T;
+  review?: T;
+  reviewNote?: T;
   slug?: T;
   sku?: T;
   sortOrder?: T;
@@ -4450,6 +5066,46 @@ export interface VigorEventsSelect<T extends boolean = true> {
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  meta?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        parent?:
+          | T
+          | {
+              taskSlug?: T;
+              taskID?: T;
+            };
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processingUntil?: T;
+  processingToken?: T;
+  concurrencyKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5153,6 +5809,51 @@ export interface PersonalContact {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "marketing-settings".
+ */
+export interface MarketingSetting {
+  id: string;
+  /**
+   * Your own company on the company list. Clients the team adds are its clients (“Client of”).
+   */
+  ownCompany?: (string | null) | Company;
+  /**
+   * The sender people see, e.g. Vigor Gems
+   */
+  fromName?: string | null;
+  /**
+   * On a domain verified with Amazon SES, e.g. news@example.com. Empty: EMAIL_FROM_ADDRESS from the server’s .env.
+   */
+  fromAddress?: string | null;
+  /**
+   * Where answers go. Empty: the sender address.
+   */
+  replyTo?: string | null;
+  /**
+   * Your business address, at the foot of every EDM. The law requires it in many countries, so no EDM is sent without it.
+   */
+  postalAddress?: string | null;
+  /**
+   * At the foot of every EDM: why they get it
+   */
+  reason?: string | null;
+  /**
+   * How many emails go out per minute. Slow is safer: when too many addresses don’t work, the rest is stopped in time.
+   */
+  perMinute: number;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "vigor-settings".
  */
 export interface VigorSettings {
@@ -5411,6 +6112,24 @@ export interface VigorApp {
     relationTo: 'users';
     value: string | User;
   } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats".
+ */
+export interface PayloadJobsStat {
+  id: string;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -5725,6 +6444,24 @@ export interface PersonalContactSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "marketing-settings_select".
+ */
+export interface MarketingSettingsSelect<T extends boolean = true> {
+  ownCompany?: T;
+  fromName?: T;
+  fromAddress?: T;
+  replyTo?: T;
+  postalAddress?: T;
+  reason?: T;
+  perMinute?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "vigor-settings_select".
  */
 export interface VigorSettingsSelect<T extends boolean = true> {
@@ -5894,6 +6631,16 @@ export interface VigorAppSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats_select".
+ */
+export interface PayloadJobsStatsSelect<T extends boolean = true> {
+  stats?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "welcome_widget".
  */
 export interface WelcomeWidget {
@@ -5932,6 +6679,9 @@ export interface CollectionQueryWidget {
       | 'pages'
       | 'profiles'
       | 'clients'
+      | 'edms'
+      | 'edm-deliveries'
+      | 'do-not-email'
       | 'organizations'
       | 'events'
       | 'companies'
@@ -5987,6 +6737,9 @@ export interface ActivityWidget {
           | 'pages'
           | 'profiles'
           | 'clients'
+          | 'edms'
+          | 'edm-deliveries'
+          | 'do-not-email'
           | 'organizations'
           | 'events'
           | 'companies'
@@ -6021,6 +6774,14 @@ export interface UploadDropzoneWidget {
     excludedCollections?: ('media' | 'personal-photos')[] | null;
   };
   width: 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSendEdms".
+ */
+export interface TaskSendEdms {
+  input?: unknown;
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

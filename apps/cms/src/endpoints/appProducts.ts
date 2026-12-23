@@ -2,17 +2,19 @@ import type { Endpoint, PayloadRequest } from 'payload'
 
 import type { Media, Organization, VigorProduct } from '../payload-types'
 
+import { isShown } from '../vigor/companyProducts'
 import { materialsOf } from '../vigor/productVariants'
 import { refuseWithoutAppApiKey } from './appApiKey'
 
 /** Prices are in US dollars (VigorProducts' "Price (USD)") */
-const CURRENCY = 'USD'
+export const CURRENCY = 'USD'
 const DEFAULT_LOCALE = 'en'
 
 /**
  * `GET /api/app/products?locale=en` - the Vigor website's catalog for the VgemsAI app's backend
  * (awoz-api), which searches, filters and sorts it for the app: every product the website shows
- * (published in English and not hidden), in the catalog's order (Sort order), in the language
+ * (published in English and not hidden), and those only for the app, e.g. of companies that manage
+ * their own while they're verified, in the catalog's order (Sort order), in the language
  * asked for (`en`, `es`, `fr` or `zh-Hant`). Like on the website, a product shows in English until
  * its translation is published in that language (each language has its own status), and English
  * fills in any text that isn't translated.
@@ -66,9 +68,9 @@ export const appProductsEndpoint: Endpoint = {
         overrideAccess: true,
         pagination: false,
         // Nothing else of the company leaves the CMS here, e.g. its contact details
-        populate: { companies: { name: true, country: true } },
+        populate: { companies: { name: true, country: true }, organizations: { name: true } },
         sort: 'sortOrder',
-        // As the website sees them
+        // As the website sees them, and those only for the app
         where: {
           and: [{ _status: { equals: 'published' } }, { hidden: { not_equals: true } }],
         },
@@ -89,8 +91,11 @@ export const appProductsEndpoint: Endpoint = {
       where: { verification: { equals: 'verified' } },
     })
     const takesQuotes = new Set(verified.map(({ company }) => company))
+    const managers = new Map(verified.map(({ id, company }) => [id, (company ?? null) as string]))
     const byId = new Map((translated?.docs ?? []).map((product) => [String(product.id), product]))
-    const products = english.docs.map((product) => byId.get(String(product.id)) ?? product)
+    const products = english.docs
+      .filter((product) => isShown(product, managers))
+      .map((product) => byId.get(String(product.id)) ?? product)
 
     return Response.json({
       currency: CURRENCY,
@@ -171,7 +176,7 @@ const toAppImages = (req: PayloadRequest, { image, photos }: VigorProduct) => {
   return images.filter(({ url }, index) => images.findIndex((other) => other.url === url) === index)
 }
 
-const toAppImage = (req: PayloadRequest, image: VigorProduct['image']) => {
+export const toAppImage = (req: PayloadRequest, image: VigorProduct['image']) => {
   if (!image || typeof image !== 'object' || !image.url) {
     return null
   }

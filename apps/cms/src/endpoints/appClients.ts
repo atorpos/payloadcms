@@ -4,6 +4,7 @@ import { ValidationError } from 'payload'
 
 import type { Client } from '../payload-types'
 
+import { linkEarlierRecords } from '../clients/ownClients'
 import { linkClientToCompany } from '../exhibitors/signupCompanies'
 import { refuseWithoutAppApiKey } from './appApiKey'
 import { linkAppClient } from './appOrganizations'
@@ -39,7 +40,8 @@ type AppClient = {
  * address: { street, city, state, postalCode, country }, businessType, industry }`, where `appUserId`
  * is the account's ID in awoz-api. Only these fields are copied. The client starts as a lead with the
  * source "VgemsAI app"; importance, notes and status are left to the team. Its company is put on the
- * company list, or linked to it there (../exhibitors/signupCompanies.ts).
+ * company list, or linked to it there (../exhibitors/signupCompanies.ts). A client the team had already with the
+ * same email stays a record of its own, linked to this one (../clients/ownClients.ts): it's never answered here.
  *
  * Answers `201 { id }`. If a client already exists for the `appUserId`, answers `200` with its `id` instead
  * of making a second one, so awoz-api can safely try again after a lost answer. It sends one signup at a
@@ -100,6 +102,7 @@ export const appClientsEndpoint: Endpoint = {
         overrideAccess: true,
       })
       await linkClientToCompany({ client, payload: req.payload })
+      await linkEarlierRecords({ client, payload: req.payload })
       // Their company or a report may have arrived first
       await linkAppClient({ appUserId, clientId: client.id, req })
 
