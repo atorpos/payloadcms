@@ -22,6 +22,8 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const MAX_PRICES_PER_REQUEST = 1000
 /** Where awoz-api's prices may come from; "manual" is for the admin panel only */
 const SOURCES = ['api-ninjas'] as const
+/** awoz-api reads the prices again by itself after saving some (../hooks/notifyAwozApi.ts) */
+const fromAwozApi = { fromAwozApi: true }
 
 type Day = { date: string; price: number }
 
@@ -181,6 +183,7 @@ export const appMarketPricesEndpoint: Endpoint = {
         if (!existing) {
           await payload.create({
             collection: 'market-prices',
+            context: fromAwozApi,
             data: {
               date: storedDate(date),
               material,
@@ -198,6 +201,7 @@ export const appMarketPricesEndpoint: Endpoint = {
           await payload.update({
             id: existing.id,
             collection: 'market-prices',
+            context: fromAwozApi,
             data: { price, source: source as MarketPrice['source'] },
             overrideAccess: true,
           })

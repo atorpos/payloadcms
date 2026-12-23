@@ -181,7 +181,7 @@ nano .env
 | `OPENAI_API_KEY`, `OPENAI_MODEL`                            | optional, write the title, alt text, description and tags of photos with AI (see "Photos")                     |
 | `APPLE_MAPS_*`                                              | optional, team ID, key ID and private key to put events on the map with Apple Maps (see "Event locations")     |
 | `SMTP_*`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME`           | optional, send "forgot password" emails, e.g. through Amazon SES (see "Email")                                 |
-| `AWOZ_API_URL`                                              | optional, awoz-api's address, e.g. `https://api.example.com`: the app sees edits to Companies and Event exhibitors at once (see "Exhibitors") |
+| `AWOZ_API_URL`                                              | optional but recommended, awoz-api's address, e.g. `https://api.example.com`: the app shows what you change within seconds (see "What the app shows") |
 | `MARKET_NEWS_IMAGE_HOSTS`                                   | optional, where market news photos may be downloaded from, comma-separated; `upload.wikimedia.org` by default (see "Market news") |
 
 URL-encode special characters in the MongoDB password: `@` → `%40`, `:` → `%3A`, `/` → `%2F`,
@@ -940,8 +940,8 @@ To review one, filter News by Category: Market, open the draft and check:
   (only those whose name and price were on the page Claude read are kept). Delete any you don't want to show;
 - the photo, from Wikimedia Commons, and its **Picture credit** and **Credit link**, which its licence asks for.
 
-Then **Publish**. The website shows it at `/news/<slug>` with the price chart, the deals and the sources; the VgemsAI
-app's Research tab within 5 minutes. Translate it like any news article (next section).
+Then **Publish**. The website shows it at `/news/<slug>` with the price chart, the deals and the sources; so does the
+VgemsAI app's Research tab, within a few minutes (see "What the app shows"). Translate it like any news article (next section).
 
 awoz-api calls, with `X-API-Key: <APP_API_KEY>` (`src/endpoints/appMarketNews.ts`): `GET /api/app/market-news/weeks/:week`
 (has the week its article?), `POST /api/app/market-news` (saves a draft; downloads the photo, only from
@@ -1183,9 +1183,7 @@ the company's own website shows, kept only from a page of the website its list g
 suggestions). The app and the website read them through awoz-api from `GET /api/app/events/:id/exhibitors`,
 `GET /api/app/companies`, `GET /api/app/companies/:id` and `GET /api/app/companies/:id/events` (the editions it
 exhibited at, newest first), with `sort` (`src/endpoints/appCompanies.ts`), which only answer the public fields:
-never the review fields, sources, suggestions or aliases, nor new sign-ups. awoz-api caches them; with `AWOZ_API_URL` set, saving or
-deleting a company or an exhibitor here tells it to drop its cache (`src/hooks/notifyAwozApi.ts`), so the app sees
-the change at once, otherwise within 10 minutes.
+never the review fields, sources, suggestions or aliases, nor new sign-ups. awoz-api keeps copies of them (see "What the app shows").
 
 #### Companies from sign-ups
 
@@ -1365,6 +1363,27 @@ curl -H "X-API-Key: $APP_API_KEY" https://cms.example.com/api/app/events
 2. Set it as `APP_API_KEY` in this server's `.env` and as `PAYLOAD_API_KEY` on awoz-api, then redeploy both.
 
 A wrong or missing key gets `401`; while `APP_API_KEY` is empty every `/api/app/...` endpoint returns `404`.
+
+#### What the app shows
+
+awoz-api keeps copies of what it reads here, so people don't wait for the CMS. **Set `AWOZ_API_URL`** in this server's
+`.env` (awoz-api's address, e.g. `https://api.example.com`) and redeploy: whenever you save or delete something the app
+shows, `src/hooks/notifyAwozApi.ts` then tells awoz-api, and the app has it within seconds.
+
+| You change                             | What awoz-api reads again                                         |
+| -------------------------------------- | ----------------------------------------------------------------- |
+| Products                               | products, and the company's own list when it manages them           |
+| News                                   | news                                                              |
+| Events                                 | events, companies and exhibitors                                  |
+| Companies                              | companies and exhibitors, and the products that name them         |
+| Event exhibitors                       | companies and exhibitors                                          |
+| Organizations (verification, company…) | what that company sees about itself, its products, and companies  |
+| Market materials, Market prices        | market prices                                                     |
+
+Without it, or when awoz-api can't be reached (`Could not tell awoz-api what changed` in the logs), changes show 5 to 10
+minutes later while people use the app; after a quiet time, the first person can still see what was there before.
+Imports (`context: { disableRevalidate: true }`) don't tell it either. People see news and events up to 3 minutes later
+when their phone has just loaded them.
 
 #### Events
 

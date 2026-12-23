@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { loggedIn } from '../access/loggedIn'
+import { notifyAwozApi } from '../hooks/notifyAwozApi'
 
 /**
  * The raw materials the VgemsAI app's Research tab follows, such as gold and Brent crude, with their
@@ -125,6 +126,7 @@ export const MarketMaterials: CollectionConfig = {
     },
   ],
   hooks: {
+    afterChange: [notifyAwozApi('market')],
     // Its prices mean nothing without it
     afterDelete: [
       async ({ doc, req }) => {
@@ -134,6 +136,7 @@ export const MarketMaterials: CollectionConfig = {
           where: { material: { equals: doc.id } },
         })
       },
+      notifyAwozApi('market'),
     ],
   },
   labels: {

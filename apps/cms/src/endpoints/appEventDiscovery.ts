@@ -220,6 +220,8 @@ export const appEventDiscoverySaveEndpoint: Endpoint = {
       try {
         const created = await req.payload.create({
           collection: 'events',
+          // awoz-api reads the events again by itself
+          context: { fromAwozApi: true },
           data: result.data,
           overrideAccess: true,
         })

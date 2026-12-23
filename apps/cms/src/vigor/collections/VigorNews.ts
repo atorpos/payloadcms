@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { text, textarea } from 'payload/shared'
 
 import { publishedOrLoggedIn } from '../../access/publishedOrLoggedIn'
+import { notifyAwozApi } from '../../hooks/notifyAwozApi'
 import { bodyField, dayField, imageField, requiredInEnglish, slugField } from '../fields'
 import { newsCategories } from '../options'
 import { revalidateVigorAfterChange, revalidateVigorAfterDelete } from '../revalidate'
@@ -220,8 +221,8 @@ export const VigorNews: CollectionConfig = {
     },
   ],
   hooks: {
-    afterChange: [revalidateVigorAfterChange],
-    afterDelete: [revalidateVigorAfterDelete],
+    afterChange: [revalidateVigorAfterChange, notifyAwozApi('news')],
+    afterDelete: [revalidateVigorAfterDelete, notifyAwozApi('news')],
   },
   labels: {
     plural: 'News',

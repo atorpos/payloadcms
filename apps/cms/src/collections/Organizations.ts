@@ -2,6 +2,7 @@ import type { CollectionConfig, FieldAccess } from 'payload'
 
 import { loggedIn } from '../access/loggedIn'
 import { applyVerification, prepareVerification } from '../exhibitors/verifiedCompanies'
+import { notifyAwozApi, notifyAwozApiOfOrganization } from '../hooks/notifyAwozApi'
 
 /** Only awoz-api changes it: people do in the app */
 const keptByTheApp: { update: FieldAccess } = { update: () => false }
@@ -30,7 +31,8 @@ export const Organizations: CollectionConfig = {
   },
   defaultSort: 'name',
   hooks: {
-    afterChange: [applyVerification],
+    afterChange: [applyVerification, notifyAwozApiOfOrganization],
+    afterDelete: [notifyAwozApi('organizations', 'companies', 'products')],
     beforeChange: [prepareVerification],
   },
   fields: [

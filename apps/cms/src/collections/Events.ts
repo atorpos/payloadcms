@@ -3,6 +3,7 @@ import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 import { loggedIn } from '../access/loggedIn'
 import { editionOf, sameWebsite, seriesKeyOf } from '../exhibitors/eventWebsite'
 import { locateEvent } from '../hooks/locateEvent'
+import { notifyAwozApi } from '../hooks/notifyAwozApi'
 import { localDay } from '../zonedTime'
 
 /**
@@ -67,6 +68,9 @@ export const Events: CollectionConfig = {
   // Most recent first
   defaultSort: '-startDate',
   hooks: {
+    // Companies are shown with their events
+    afterChange: [notifyAwozApi('events', 'companies', 'organizations')],
+    afterDelete: [notifyAwozApi('events', 'companies', 'organizations')],
     beforeChange: [locateEvent, editionAndWebsite],
   },
   fields: [

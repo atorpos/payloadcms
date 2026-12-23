@@ -12,6 +12,7 @@ import { array, text, textarea } from 'payload/shared'
 
 import type { ProductOptions, Variant } from '../productVariants'
 
+import { notifyAwozApi } from '../../hooks/notifyAwozApi'
 import { prepareManagedProduct, validateManager } from '../companyProducts'
 import { bodyField, imageField, requiredInEnglish, slugField, sortOrderField } from '../fields'
 import { badges, gemstones, grades, metals, productCategories, units } from '../options'
@@ -503,8 +504,8 @@ export const VigorProducts: CollectionConfig = {
     },
   ],
   hooks: {
-    afterChange: [revalidateVigorAfterChange],
-    afterDelete: [revalidateVigorAfterDelete],
+    afterChange: [revalidateVigorAfterChange, notifyAwozApi('products', 'organizations')],
+    afterDelete: [revalidateVigorAfterDelete, notifyAwozApi('products', 'organizations')],
     beforeChange: [prepareManagedProduct],
   },
   labels: {
