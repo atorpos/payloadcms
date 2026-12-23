@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { loggedIn } from '../access/loggedIn'
 import { companyExhibits } from '../exhibitors/signupCompanies'
-import { notifyAwozApiAfterChange, notifyAwozApiAfterDelete } from '../hooks/notifyAwozApi'
+import { notifyAwozApi } from '../hooks/notifyAwozApi'
 
 /**
  * Which company exhibits at which event: one record per event and company (a unique index), with
@@ -34,8 +34,8 @@ export const EventExhibitors: CollectionConfig = {
   },
   defaultSort: 'listedName',
   hooks: {
-    afterChange: [companyExhibits, notifyAwozApiAfterChange],
-    afterDelete: [notifyAwozApiAfterDelete],
+    afterChange: [companyExhibits, notifyAwozApi('companies', 'organizations')],
+    afterDelete: [notifyAwozApi('companies', 'organizations')],
   },
   // A company is listed once per event
   indexes: [{ fields: ['event', 'company'], unique: true }],

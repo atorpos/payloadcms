@@ -12,7 +12,7 @@ import {
   withSources,
 } from '../exhibitors/companyMatching'
 import { unlinkSignups } from '../exhibitors/signupCompanies'
-import { notifyAwozApiAfterChange, notifyAwozApiAfterDelete } from '../hooks/notifyAwozApi'
+import { notifyAwozApi } from '../hooks/notifyAwozApi'
 
 /**
  * The company list, one record per company however many events it attends (see Event exhibitors):
@@ -133,8 +133,9 @@ export const Companies: CollectionConfig = {
   },
   defaultSort: 'name',
   hooks: {
-    afterChange: [notifyAwozApiAfterChange],
-    afterDelete: [notifyAwozApiAfterDelete, unlinkSignups],
+    // Products show their company's name
+    afterChange: [notifyAwozApi('companies', 'organizations', 'products')],
+    afterDelete: [notifyAwozApi('companies', 'organizations', 'products'), unlinkSignups],
     beforeChange: [prepareCompany],
   },
   fields: [

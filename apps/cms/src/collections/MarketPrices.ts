@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { loggedIn } from '../access/loggedIn'
+import { notifyAwozApi } from '../hooks/notifyAwozApi'
 
 /**
  * One price per material and day, for the VgemsAI app's Research tab: the day's last price, ending as its
@@ -76,6 +77,8 @@ export const MarketPrices: CollectionConfig = {
     },
   ],
   hooks: {
+    afterChange: [notifyAwozApi('market')],
+    afterDelete: [notifyAwozApi('market')],
     // Someone in the admin panel added or corrected it: awoz-api's updates must not overwrite it
     beforeChange: [({ data, req }) => (req.user ? { ...data, source: 'manual' } : data)],
   },
