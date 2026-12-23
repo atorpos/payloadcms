@@ -81,6 +81,13 @@ import {
   appVerifiedOrganizationsEndpoint,
 } from './endpoints/appOrganizationListing'
 import {
+  appOrganizationProductAddEndpoint,
+  appOrganizationProductDeleteEndpoint,
+  appOrganizationProductPhotoEndpoint,
+  appOrganizationProductSaveEndpoint,
+  appOrganizationProductsEndpoint,
+} from './endpoints/appOrganizationProducts'
+import {
   appOrganizationDeleteEndpoint,
   appOrganizationSaveEndpoint,
 } from './endpoints/appOrganizations'
@@ -353,6 +360,11 @@ export default buildConfig({
     appOrganizationEventDeleteEndpoint,
     appOrganizationEventSaveEndpoint,
     appOrganizationListingEndpoint,
+    appOrganizationProductAddEndpoint,
+    appOrganizationProductDeleteEndpoint,
+    appOrganizationProductPhotoEndpoint,
+    appOrganizationProductSaveEndpoint,
+    appOrganizationProductsEndpoint,
     appOrganizationSaveEndpoint,
     appOrganizationVerificationEndpoint,
     appVerifiedOrganizationsEndpoint,

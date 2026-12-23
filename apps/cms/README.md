@@ -1255,6 +1255,32 @@ production. Before going back to an earlier version, run `pnpm payload migrate:d
 list and the planned shows off the events, which an earlier version would show in the app as listed. Verified companies
 have no migration: organizations from before aren't verified. Specification: [Company directory](https://github.com/atorpos/VgemsAI/blob/main/docs/features/COMPANY_DIRECTORY.md).
 
+#### Products companies add themselves
+
+A verified company's admins add and change its products in the VgemsAI app (`src/vigor/companyProducts.ts`), up to 100
+with 10 photos each. You find them with your own under **Vigor website → Products**, and on the organization:
+
+- **Review: Waiting** (filter by it): the company added or changed the product. Look at it and **publish** it to approve it.
+  Until then the app shows nothing, or what was published before. awoz-api emails the sales team when a company that had
+  nothing waiting sends something.
+- To decline it, set **Review** to **Declined**, write why (the company reads it in the app) and save a draft.
+- **Business → Organizations → Publish products without review** lets a company you trust publish by itself.
+- They're **Only in the VgemsAI app**, after your own products. Untick that to show one on the Vigor website too.
+- **Managed by** says whose it is. Choose a verified company there to hand it one of your products, or empty it to take a
+  product back. Its **Company** follows.
+- When a company isn't verified any more, or is deleted in the app, its products are gone from the app and the website at
+  once. They stay here for you to delete or take back.
+
+A company's SKUs start with its number in the app, e.g. `12-R-100`, as every SKU here is unique; the company sees `R-100`.
+Its photos are drawn anew when uploaded, at most 2400 pixels, without what the camera wrote in the file, e.g. the place.
+They're in **Media** and, like all of it, public for whoever knows the address, also before you approve the product.
+
+`GET`, `POST /api/app/organizations/:id/products`, `PUT`, `DELETE …/:productId` and `POST …/:productId/photos` (one image,
+at most 5 MB) are for awoz-api, with `X-API-Key: <APP_API_KEY>`; `src/endpoints/appOrganizationProducts.ts` has the
+fields. Rollback: an earlier version shows the published ones on the website too, and changes that wait stay drafts: first
+unpublish the products with a **Managed by**. Specification:
+[Company products](https://github.com/atorpos/VgemsAI/blob/main/docs/features/COMPANY_PRODUCTS.md).
+
 **Migration:** categories were one text field; they're now a list. `src/migrations/20261117_120000_company_categories.ts`
 splits each company's text at commas and semicolons; it runs once by itself when the CMS starts in production
 (`prodMigrations`), and `pnpm payload migrate:down` joins the lists back into text. The other fields are new and

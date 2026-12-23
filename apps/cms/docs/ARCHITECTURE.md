@@ -18,7 +18,7 @@ flowchart LR
 ## Ownership
 | Domain | CMS responsibility | External boundary |
 | --- | --- | --- |
-| Vigor catalog, sites and legal pages | Localized collections/globals, publication and media | Website and app consume content |
+| Vigor catalog, sites and legal pages | Localized collections/globals, publication and media; reviewing the products verified companies add | Website and app consume content; companies change their own products through awoz-api |
 | Events and exhibitors | Events, the company list (exhibitors and sign-ups), event links, evidence, matching and discovery status | Spring Boot discovery/import caller; sign-ups arrive as clients and organizations |
 | Clients, organizations, AI chats | Selected mirrored records, AI chat history and reports; whether an organization is verified as a company on the list, which is decided here | Spring Boot owns account auth and durable business chat |
 | Clients and EDMs | The team's client records (owner: this CMS), who can get marketing emails, EDMs, deliveries and the do-not-email list | Amazon SES sends over SMTP and reports bounces through SNS |

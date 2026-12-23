@@ -11,6 +11,19 @@ export const Media: CollectionConfig = {
       type: 'text',
       required: true,
     },
+    {
+      // Such a photo is deleted with the product (src/vigor/companyProducts.ts)
+      name: 'addedBy',
+      type: 'relationship',
+      access: { create: () => false, read: ({ req }) => Boolean(req.user), update: () => false },
+      admin: {
+        condition: (data) => Boolean(data?.addedBy),
+        description: 'A company in the VgemsAI app uploaded it for one of its products',
+        position: 'sidebar',
+      },
+      index: true,
+      relationTo: 'organizations',
+    },
   ],
   upload: {
     // Used only when S3 storage is off (S3_BUCKET unset, see src/storage/s3.ts): files are then

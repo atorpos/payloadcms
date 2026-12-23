@@ -304,7 +304,8 @@ const findLink = async (req: PayloadRequest, event: string, company: string) => 
   return docs[0]
 }
 
-const findOrganization = async (req: PayloadRequest) => {
+/** By the app's ID in the path */
+export const findOrganization = async (req: PayloadRequest) => {
   const id = Number(req.routeParams?.id)
 
   if (!Number.isSafeInteger(id) || id <= 0) {
@@ -337,5 +338,6 @@ const text = (value: unknown): null | string | undefined => {
   return line.length > MAX_TEXT ? undefined : line || null
 }
 
-const problem = (status: number, message: string, code: string) =>
-  Response.json({ errors: [{ code, message }] }, { status })
+/** @param path the field it's about, if any */
+export const problem = (status: number, message: string, code: string, path?: string) =>
+  Response.json({ errors: [{ code, message, path }] }, { status })

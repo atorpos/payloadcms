@@ -16,6 +16,7 @@ Paths include Payload's /api prefix. File names are relative to src/endpoints.
 | Events | GET /api/app/events | appEvents.ts |
 | Companies | GET /api/app/companies, /api/app/events/:id/exhibitors (without unchecked sign-ups; with shows only planned by the company when `planned=true`; [spec](https://github.com/atorpos/VgemsAI/blob/main/docs/features/COMPANY_DIRECTORY.md)) | appCompanies.ts |
 | Verified companies | GET /api/app/organizations/:id/listing; POST .../verification; PUT/DELETE .../events/:eventId (verified only); GET /api/app/organizations/verified?companies= | appOrganizationListing.ts |
+| Company products | GET/POST /api/app/organizations/:id/products; PUT/DELETE .../:productId; POST .../:productId/photos (verified only; [spec](https://github.com/atorpos/VgemsAI/blob/main/docs/features/COMPANY_PRODUCTS.md)) | appOrganizationProducts.ts |
 | Exhibitor claims | POST /api/app/exhibitor-discovery/events/:id/claim and /status | appExhibitorDiscovery.ts |
 | Clients | POST /api/app/clients; GET/PATCH /api/app/clients/by-account/:appUserId (both writes link the client to its company on the list) | appClients.ts |
 | AI chats | POST /api/app/chat-messages; GET /api/app/chat-sessions/to-summarize; POST /api/app/accounts/delete | appChat.ts |
