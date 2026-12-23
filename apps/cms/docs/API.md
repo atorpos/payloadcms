@@ -27,6 +27,7 @@ Paths include Payload's /api prefix. File names are relative to src/endpoints.
 | Hockey fantasy | GET/PUT/DELETE /api/hockey/members/:appUserId/fantasy-league | hockeyFantasyLeague.ts |
 | Hockey trade articles | GET/PUT /api/hockey/trade-articles/by-trade/:tradeId; POST same path plus /publish | hockeyTradeArticles.ts |
 | Hockey push | GET /api/hockey/push-notifications/due; POST /api/hockey/push-notifications/:id/start and /result | hockeyPushNotifications.ts |
+| EDMs | GET/POST /api/edm/unsubscribe (public, by code); POST /api/edm/ses-events (Amazon SNS, signed); GET /api/edms/:id/preview, /audience; POST /api/edms/:id/test, /stop, /continue (logged-in users); [spec](features/client-edm.md) | ../edm |
 | Health | GET /api/health | health.ts |
 | Admin passkeys | GET /api/users/passkeys; POST .../register/options and /register/verify; DELETE .../:id (two-factor verified session); POST .../login/options and /login/verify (public) | ../passkeys/endpoints.ts |
 

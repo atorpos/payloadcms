@@ -112,17 +112,17 @@ export type LexicalNodes_8909F562 =
   | SerializedListItemNode<LexicalNodes_8909F562>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_B47966FF".
+ * via the `definition` "LexicalNodes_98C40E0C".
  */
-export type LexicalNodes_B47966FF =
+export type LexicalNodes_98C40E0C =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_B47966FF>
+  | SerializedParagraphNode<LexicalNodes_98C40E0C>
   | SerializedHorizontalRuleNode
   | SerializedUploadNode<'media'>
   | SerializedUploadNode<'personal-photos'>
-  | SerializedQuoteNode<LexicalNodes_B47966FF>
+  | SerializedQuoteNode<LexicalNodes_98C40E0C>
   | SerializedRelationshipNode<
       | 'users'
       | 'posts'
@@ -134,6 +134,9 @@ export type LexicalNodes_B47966FF =
       | 'pages'
       | 'profiles'
       | 'clients'
+      | 'edms'
+      | 'edm-deliveries'
+      | 'do-not-email'
       | 'organizations'
       | 'events'
       | 'companies'
@@ -155,15 +158,32 @@ export type LexicalNodes_B47966FF =
       | 'vigor-news'
       | 'vigor-events'
       | 'payload-kv'
+      | 'payload-jobs'
       | 'payload-locked-documents'
       | 'payload-preferences'
       | 'payload-migrations'
     >
-  | SerializedAutoLinkNode<LexicalNodes_B47966FF, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_B47966FF, LexicalLinkFields>
-  | SerializedListNode<LexicalNodes_B47966FF>
-  | SerializedListItemNode<LexicalNodes_B47966FF>
-  | SerializedHeadingNode<LexicalNodes_B47966FF>;
+  | SerializedAutoLinkNode<LexicalNodes_98C40E0C, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_98C40E0C, LexicalLinkFields>
+  | SerializedListNode<LexicalNodes_98C40E0C>
+  | SerializedListItemNode<LexicalNodes_98C40E0C>
+  | SerializedHeadingNode<LexicalNodes_98C40E0C>;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_6D01EFB5".
+ */
+export type LexicalNodes_6D01EFB5 =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_6D01EFB5>
+  | SerializedUploadNode<'media'>
+  | SerializedHorizontalRuleNode
+  | SerializedListNode<LexicalNodes_6D01EFB5>
+  | SerializedListItemNode<LexicalNodes_6D01EFB5>
+  | SerializedAutoLinkNode<LexicalNodes_6D01EFB5, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_6D01EFB5, LexicalLinkFields>
+  | SerializedHeadingNode<LexicalNodes_6D01EFB5, 'h2' | 'h3'>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_3DE324E4".
@@ -195,6 +215,9 @@ export interface Config {
     pages: Page;
     profiles: Profile;
     clients: Client;
+    edms: Edm;
+    'edm-deliveries': EdmDelivery;
+    'do-not-email': DoNotEmail;
     organizations: Organization;
     events: Event;
     companies: Company;
@@ -216,6 +239,7 @@ export interface Config {
     'vigor-news': VigorNewsArticle;
     'vigor-events': VigorEvent;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -226,8 +250,13 @@ export interface Config {
       photos: 'personal-photos';
     };
     clients: {
+      'edm.sent': 'edm-deliveries';
       events: 'events';
       chatSessions: 'chat-sessions';
+      earlierRecords: 'clients';
+    };
+    edms: {
+      deliveries: 'edm-deliveries';
     };
     events: {
       exhibitors: 'event-exhibitors';
@@ -235,6 +264,7 @@ export interface Config {
     companies: {
       events: 'event-exhibitors';
       signups: 'clients';
+      clients: 'clients';
     };
     'chat-sessions': {
       messages: 'chat-messages';
@@ -260,6 +290,9 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     profiles: ProfilesSelect<false> | ProfilesSelect<true>;
     clients: ClientsSelect<false> | ClientsSelect<true>;
+    edms: EdmsSelect<false> | EdmsSelect<true>;
+    'edm-deliveries': EdmDeliveriesSelect<false> | EdmDeliveriesSelect<true>;
+    'do-not-email': DoNotEmailSelect<false> | DoNotEmailSelect<true>;
     organizations: OrganizationsSelect<false> | OrganizationsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     companies: CompaniesSelect<false> | CompaniesSelect<true>;
@@ -281,6 +314,7 @@ export interface Config {
     'vigor-news': VigorNewsSelect<false> | VigorNewsSelect<true>;
     'vigor-events': VigorEventsSelect<false> | VigorEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -300,10 +334,12 @@ export interface Config {
     'personal-photos-page': PersonalPhotosPage;
     'personal-blog-page': PersonalBlogPage;
     'personal-contact': PersonalContact;
+    'marketing-settings': MarketingSetting;
     'vigor-settings': VigorSettings;
     'vigor-home': VigorHome;
     'vigor-about': VigorAbout;
     'vigor-app': VigorApp;
+    'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'personal-settings': PersonalSettingsSelect<false> | PersonalSettingsSelect<true>;
@@ -314,10 +350,12 @@ export interface Config {
     'personal-photos-page': PersonalPhotosPageSelect<false> | PersonalPhotosPageSelect<true>;
     'personal-blog-page': PersonalBlogPageSelect<false> | PersonalBlogPageSelect<true>;
     'personal-contact': PersonalContactSelect<false> | PersonalContactSelect<true>;
+    'marketing-settings': MarketingSettingsSelect<false> | MarketingSettingsSelect<true>;
     'vigor-settings': VigorSettingsSelect<false> | VigorSettingsSelect<true>;
     'vigor-home': VigorHomeSelect<false> | VigorHomeSelect<true>;
     'vigor-about': VigorAboutSelect<false> | VigorAboutSelect<true>;
     'vigor-app': VigorAppSelect<false> | VigorAppSelect<true>;
+    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'en' | 'es' | 'fr' | 'zh-Hant';
   widgets: {
@@ -329,7 +367,13 @@ export interface Config {
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      sendEdms: TaskSendEdms;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -1213,7 +1257,7 @@ export interface Profile {
    */
   headline?: string | null;
   photo?: (string | null) | Media;
-  bio?: LexicalRichText<LexicalNodes_B47966FF> | null;
+  bio?: LexicalRichText<LexicalNodes_98C40E0C> | null;
   links?:
     | {
         platform: 'github' | 'linkedin' | 'youtube' | 'x' | 'website' | 'other';
@@ -1313,6 +1357,84 @@ export interface Client {
    */
   industry?: string | null;
   notes?: string | null;
+  otherContacts?: string[] | null;
+  otherCompanyNames?: string[] | null;
+  otherPhones?: string[] | null;
+  fax?: string | null;
+  /**
+   * The client’s codes there, e.g. C-1024. You can search for them.
+   */
+  clientCodes?: string[] | null;
+  oldWebDomains?: string[] | null;
+  /**
+   * An address that isn’t one as written: correct it and put it under Email
+   */
+  unreadableEmail?: string | null;
+  /**
+   * The files and rows it was in
+   */
+  sourceRecords?: string[] | null;
+  /**
+   * Marketing emails from your own company. Another company in the VgemsAI app needs its own permission.
+   */
+  edm?: {
+    /**
+     * Tick the contacts an EDM may go to. Listed under Marketing → EDM Contacts.
+     */
+    receives?: boolean | null;
+    /**
+     * Whether they agreed to marketing emails from you. Many countries require it, e.g. Canada, the UK and the EU. “Do not contact” always wins.
+     */
+    permission?: ('notDocumented' | 'agreed' | 'doNotContact') | null;
+    /**
+     * How and when they agreed, e.g. “Gave a card for our mailing list, March 2027”
+     */
+    permissionNote?: string | null;
+    /**
+     * Worked out from the fields here and the do-not-email list
+     */
+    status?: ('ready' | 'notChosen' | 'noEmail' | 'doNotContact' | 'doNotEmail') | null;
+    check?: {
+      review?:
+        | (
+            | 'onSite'
+            | 'likelyActive'
+            | 'matchingSite'
+            | 'verifyCompany'
+            | 'reviewContact'
+            | 'alternative'
+            | 'correctEmail'
+            | 'holdDomain'
+            | 'wrongAddress'
+            | 'doNotContact'
+            | 'noEmail'
+          )
+        | null;
+      mailDomain?: ('found' | 'notFound' | 'noMx' | 'rejects' | 'parked' | 'notResolved' | 'inconclusive') | null;
+      addressType?: ('shared' | 'administrative' | 'other') | null;
+      /**
+       * What to look at, e.g. an earlier bounce
+       */
+      notes?: string | null;
+      /**
+       * What shows the company is active
+       */
+      evidence?: string | null;
+      /**
+       * The page the address is on
+       */
+      evidenceUrl?: string | null;
+      checkedAt?: string | null;
+    };
+    /**
+     * The EDMs sent to them, newest first
+     */
+    sent?: {
+      docs?: (string | EdmDelivery)[];
+      hasNextPage?: boolean;
+      totalDocs?: number;
+    };
+  };
   /**
    * Events where you met or worked with this client (set on the event).
    */
@@ -1330,6 +1452,22 @@ export interface Client {
     totalDocs?: number;
   };
   /**
+   * The company on the list (Business → Companies) whose client this is: your own, set under Marketing → Settings, or also others. Empty for people who only signed up in the VgemsAI app.
+   */
+  clientOf?: (string | Company)[] | null;
+  /**
+   * The record of their sign-up in the VgemsAI app or on the website, found by the same email. What they change there is there.
+   */
+  signup?: (string | null) | Client;
+  /**
+   * Client records from before they signed up, with the same email
+   */
+  earlierRecords?: {
+    docs?: (string | Client)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
    * Their company on the company list (Business → Companies). Set when they sign up or change their company, by the name, country and website they entered: it doesn’t show they work there.
    */
   companyRecord?: (string | null) | Company;
@@ -1337,7 +1475,10 @@ export interface Client {
    * How important this client is to the business
    */
   importance?: ('5' | '4' | '3' | '2' | '1') | null;
-  status: 'lead' | 'active' | 'inactive';
+  /**
+   * Not confirmed: an old client; whether the business still exists isn’t known
+   */
+  status: 'lead' | 'active' | 'inactive' | 'unconfirmed';
   /**
    * How you found them, e.g. a referral or an event
    */
@@ -1346,6 +1487,157 @@ export interface Client {
    * Signed up in the VgemsAI app: the ID of their account there. Set by the app.
    */
   appUserId?: number | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Who got which EDM, and what came back
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "edm-deliveries".
+ */
+export interface EdmDelivery {
+  id: string;
+  edm: string | Edm;
+  client?: (string | null) | Client;
+  email: string;
+  name?: string | null;
+  company?: string | null;
+  status: 'waiting' | 'sending' | 'sent' | 'failed' | 'skipped' | 'unknown';
+  answer?: ('bounced' | 'complained' | 'unsubscribed') | null;
+  sentAt?: string | null;
+  answeredAt?: string | null;
+  problem?: string | null;
+  messageId?: string | null;
+  claimedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Marketing emails to your clients. Write one, look at it under Preview, send yourself a test, then choose who gets it and when.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "edms".
+ */
+export interface Edm {
+  id: string;
+  /**
+   * For your team only, e.g. Christmas 2026
+   */
+  title: string;
+  /**
+   * The web page of this EDM, e.g. https://www.example.com/edm/christmas. The photo, the button and “View in browser” in the email open it.
+   */
+  pageUrl?: string | null;
+  /**
+   * You can write {{name}} and {{company}}, or {{name|there}} for when there’s no name.
+   */
+  subject: string;
+  /**
+   * What mail apps show after the subject in the list of emails
+   */
+  preheader?: string | null;
+  content: 'write' | 'html';
+  /**
+   * Optional, at the top
+   */
+  image?: (string | null) | Media;
+  body?: LexicalRichText<LexicalNodes_6D01EFB5> | null;
+  /**
+   * Opens the EDM page. Empty: no button.
+   */
+  buttonLabel?: string | null;
+  /**
+   * From your designer, with the styles on each element and full image addresses. {{page}} is the EDM page and {{unsubscribe}} the unsubscribe link; your address and the unsubscribe link are added at the end in any case.
+   */
+  html?: string | null;
+  /**
+   * Only contacts marked “Can receive EDMs” (Marketing → EDM Contacts), and never an address on the do-not-email list.
+   */
+  audience: {
+    to: 'all' | 'countries' | 'chosen';
+    /**
+     * As on the clients, e.g. Hong Kong. Press Enter after each.
+     */
+    countries?: string[] | null;
+    clients?: (string | Client)[] | null;
+    /**
+     * Many countries only allow marketing emails to people who agreed, or to existing customers under conditions, e.g. Canada, the UK, the EU, Australia and Singapore. Who chose this is kept with the EDM.
+     */
+    permission?: ('agreed' | 'marked') | null;
+  };
+  delivery: 'draft' | 'now' | 'scheduled';
+  sendAt?: string | null;
+  sendAt_tz?: SupportedTimezones;
+  status: 'draft' | 'queued' | 'sending' | 'paused' | 'sent' | 'failed';
+  problem?: string | null;
+  sentAt?: string | null;
+  /**
+   * Who chose to send it, to whom
+   */
+  scheduledBy?: (string | null) | User;
+  results?: {
+    /**
+     * Who it goes to
+     */
+    recipients?: number | null;
+    /**
+     * Taken by the mail server
+     */
+    sent?: number | null;
+    /**
+     * Not taken by the mail server
+     */
+    failed?: number | null;
+    /**
+     * They unsubscribed or changed meanwhile
+     */
+    skipped?: number | null;
+    /**
+     * The address doesn’t work: never sent to again
+     */
+    bounced?: number | null;
+    /**
+     * Never sent to again
+     */
+    complained?: number | null;
+    /**
+     * Never sent to again
+     */
+    unsubscribed?: number | null;
+  };
+  startedAt?: string | null;
+  recipientsAt?: string | null;
+  tries?: number | null;
+  accepted?: {
+    bounced?: number | null;
+    complained?: number | null;
+    sent?: number | null;
+  };
+  /**
+   * One line per contact
+   */
+  deliveries?: {
+    docs?: (string | EdmDelivery)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -1627,9 +1919,17 @@ export interface Company {
     totalDocs?: number;
   };
   /**
-   * People who signed up with this company’s name. That isn’t checked: it doesn’t show they work there. Never shown in the app.
+   * Clients at this company, and people who signed up with its name. That isn’t checked: it doesn’t show they work there. Never shown in the app.
    */
   signups?: {
+    docs?: (string | Client)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * The clients of this company (“Client of” on a client): your own company’s are those you manage here. Never shown in the app.
+   */
+  clients?: {
     docs?: (string | Client)[];
     hasNextPage?: boolean;
     totalDocs?: number;
@@ -1802,6 +2102,32 @@ export interface ChatMessage {
   outputTokens?: number | null;
   durationMs?: number | null;
   expiresAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Addresses that get no EDMs. Unsubscribing, a bounce or a spam complaint adds one by itself. Only take one off when that person asks for your emails again.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "do-not-email".
+ */
+export interface DoNotEmail {
+  id: string;
+  email: string;
+  reason: 'unsubscribed' | 'bounced' | 'complained' | 'asked';
+  /**
+   * The EDM they answered this way
+   */
+  edm?: (string | null) | Edm;
+  note?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -3019,6 +3345,116 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: string;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'sendEdms';
+        taskID: string;
+        input:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        parent?: {
+          taskSlug?: ('inline' | 'sendEdms') | null;
+          taskID?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'sendEdms') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processingUntil?: string | null;
+  processingToken?: string | null;
+  /**
+   * Used for concurrency control. Jobs with the same key are subject to exclusive/supersedes rules.
+   */
+  concurrencyKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -3071,6 +3507,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'clients';
         value: string | Client;
+      } | null)
+    | ({
+        relationTo: 'edms';
+        value: string | Edm;
+      } | null)
+    | ({
+        relationTo: 'edm-deliveries';
+        value: string | EdmDelivery;
+      } | null)
+    | ({
+        relationTo: 'do-not-email';
+        value: string | DoNotEmail;
       } | null)
     | ({
         relationTo: 'organizations';
@@ -3769,13 +4217,136 @@ export interface ClientsSelect<T extends boolean = true> {
   businessType?: T;
   industry?: T;
   notes?: T;
+  otherContacts?: T;
+  otherCompanyNames?: T;
+  otherPhones?: T;
+  fax?: T;
+  clientCodes?: T;
+  oldWebDomains?: T;
+  unreadableEmail?: T;
+  sourceRecords?: T;
+  edm?:
+    | T
+    | {
+        receives?: T;
+        permission?: T;
+        permissionNote?: T;
+        status?: T;
+        check?:
+          | T
+          | {
+              review?: T;
+              mailDomain?: T;
+              addressType?: T;
+              notes?: T;
+              evidence?: T;
+              evidenceUrl?: T;
+              checkedAt?: T;
+            };
+        sent?: T;
+      };
   events?: T;
   chatSessions?: T;
+  clientOf?: T;
+  signup?: T;
+  earlierRecords?: T;
   companyRecord?: T;
   importance?: T;
   status?: T;
   source?: T;
   appUserId?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "edms_select".
+ */
+export interface EdmsSelect<T extends boolean = true> {
+  title?: T;
+  pageUrl?: T;
+  subject?: T;
+  preheader?: T;
+  content?: T;
+  image?: T;
+  body?: T;
+  buttonLabel?: T;
+  html?: T;
+  audience?:
+    | T
+    | {
+        to?: T;
+        countries?: T;
+        clients?: T;
+        permission?: T;
+      };
+  delivery?: T;
+  sendAt?: T;
+  sendAt_tz?: T;
+  status?: T;
+  problem?: T;
+  sentAt?: T;
+  scheduledBy?: T;
+  results?:
+    | T
+    | {
+        recipients?: T;
+        sent?: T;
+        failed?: T;
+        skipped?: T;
+        bounced?: T;
+        complained?: T;
+        unsubscribed?: T;
+      };
+  startedAt?: T;
+  recipientsAt?: T;
+  tries?: T;
+  accepted?:
+    | T
+    | {
+        bounced?: T;
+        complained?: T;
+        sent?: T;
+      };
+  deliveries?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "edm-deliveries_select".
+ */
+export interface EdmDeliveriesSelect<T extends boolean = true> {
+  edm?: T;
+  client?: T;
+  email?: T;
+  name?: T;
+  company?: T;
+  status?: T;
+  answer?: T;
+  sentAt?: T;
+  answeredAt?: T;
+  problem?: T;
+  messageId?: T;
+  claimedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "do-not-email_select".
+ */
+export interface DoNotEmailSelect<T extends boolean = true> {
+  email?: T;
+  reason?: T;
+  edm?: T;
+  note?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -3926,6 +4497,7 @@ export interface CompaniesSelect<T extends boolean = true> {
       };
   events?: T;
   signups?: T;
+  clients?: T;
   origins?: T;
   reviewStatus?: T;
   possibleDuplicates?: T;
@@ -4450,6 +5022,46 @@ export interface VigorEventsSelect<T extends boolean = true> {
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  meta?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        parent?:
+          | T
+          | {
+              taskSlug?: T;
+              taskID?: T;
+            };
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processingUntil?: T;
+  processingToken?: T;
+  concurrencyKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5153,6 +5765,51 @@ export interface PersonalContact {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "marketing-settings".
+ */
+export interface MarketingSetting {
+  id: string;
+  /**
+   * Your own company on the company list. Clients the team adds are its clients (“Client of”).
+   */
+  ownCompany?: (string | null) | Company;
+  /**
+   * The sender people see, e.g. Vigor Gems
+   */
+  fromName?: string | null;
+  /**
+   * On a domain verified with Amazon SES, e.g. news@example.com. Empty: EMAIL_FROM_ADDRESS from the server’s .env.
+   */
+  fromAddress?: string | null;
+  /**
+   * Where answers go. Empty: the sender address.
+   */
+  replyTo?: string | null;
+  /**
+   * Your business address, at the foot of every EDM. The law requires it in many countries, so no EDM is sent without it.
+   */
+  postalAddress?: string | null;
+  /**
+   * At the foot of every EDM: why they get it
+   */
+  reason?: string | null;
+  /**
+   * How many emails go out per minute. Slow is safer: when too many addresses don’t work, the rest is stopped in time.
+   */
+  perMinute: number;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "vigor-settings".
  */
 export interface VigorSettings {
@@ -5411,6 +6068,24 @@ export interface VigorApp {
     relationTo: 'users';
     value: string | User;
   } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats".
+ */
+export interface PayloadJobsStat {
+  id: string;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -5725,6 +6400,24 @@ export interface PersonalContactSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "marketing-settings_select".
+ */
+export interface MarketingSettingsSelect<T extends boolean = true> {
+  ownCompany?: T;
+  fromName?: T;
+  fromAddress?: T;
+  replyTo?: T;
+  postalAddress?: T;
+  reason?: T;
+  perMinute?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "vigor-settings_select".
  */
 export interface VigorSettingsSelect<T extends boolean = true> {
@@ -5894,6 +6587,16 @@ export interface VigorAppSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats_select".
+ */
+export interface PayloadJobsStatsSelect<T extends boolean = true> {
+  stats?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "welcome_widget".
  */
 export interface WelcomeWidget {
@@ -5932,6 +6635,9 @@ export interface CollectionQueryWidget {
       | 'pages'
       | 'profiles'
       | 'clients'
+      | 'edms'
+      | 'edm-deliveries'
+      | 'do-not-email'
       | 'organizations'
       | 'events'
       | 'companies'
@@ -5987,6 +6693,9 @@ export interface ActivityWidget {
           | 'pages'
           | 'profiles'
           | 'clients'
+          | 'edms'
+          | 'edm-deliveries'
+          | 'do-not-email'
           | 'organizations'
           | 'events'
           | 'companies'
@@ -6021,6 +6730,14 @@ export interface UploadDropzoneWidget {
     excludedCollections?: ('media' | 'personal-photos')[] | null;
   };
   width: 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSendEdms".
+ */
+export interface TaskSendEdms {
+  input?: unknown;
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

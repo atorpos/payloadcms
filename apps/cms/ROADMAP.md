@@ -13,5 +13,6 @@ Proposed priorities for owner review, not authorization or committed release dat
 | P2 | Upstream upgrade and production-image reproducibility | Minimize fork divergence and verify local-package Docker builds | Proposed |
 | P2 | Content localization and accessible admin UX | Improve site-specific content workflows and operator usability | Proposed |
 | P2 | [Passkey sign-in for the admin panel](docs/features/passkey-login.md) | Phishing-resistant sign-in that still satisfies admin 2FA | In progress |
+| P1 | [Clients from the old database, and EDMs](docs/features/client-edm.md) | The CMS replaces the local client database and sends its marketing emails | In progress |
 
 Use [feature template](docs/features/TEMPLATE.md) for substantial work; link approved feature docs/issues/PRs here. Status: Proposed, Approved, In progress, Verified, Released, Deferred. Keep one canonical cross-repository contract and coordinate deployment; a merge is not evidence of production release.

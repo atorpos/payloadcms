@@ -29,6 +29,7 @@ import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Profiles } from './collections/Profiles'
 import { Users } from './collections/Users'
+import { edmCollections, edmEndpoints, edmGlobals, edmJobs } from './edm'
 import { smtpAdapter } from './email/smtp'
 import {
   appAccountDeleteEndpoint,
@@ -188,6 +189,8 @@ export default buildConfig({
     components: {
       // The NHL Data group: screens for the HockeyPoolCap API's NHL data (src/components/NhlData)
       afterNavLinks: [
+        // Clients' marketing emails (src/edm), with a screen of the contacts who can get them
+        '/components/Marketing/MarketingNavLinks#MarketingNavLinks',
         '/components/NhlData/NhlNavLinks#NhlNavLinks',
         // The Hockolic app's accounts, kept in the HockeyPoolCap API (src/components/HockeyAccounts)
         '/components/HockeyAccounts/AccountNavLinks#AccountNavLinks',
@@ -195,6 +198,12 @@ export default buildConfig({
       // "Sign in with a passkey" under the login form (src/passkeys)
       afterLogin: ['/components/PasskeyLogin#PasskeyLogin'],
       views: {
+        // The clients an EDM can go to (src/edm/eligibility.ts)
+        edmContacts: {
+          Component: '/components/Marketing/EdmContactsView#EdmContactsView',
+          exact: true,
+          path: '/edm-contacts',
+        },
         // The app's accounts: read and changed through the HockeyPoolCap API's /api/v1/admin/users endpoints
         // (src/endpoints/hockeyAccounts.ts); nothing about them is stored here
         hockeyAccount: {
@@ -273,6 +282,7 @@ export default buildConfig({
     Pages,
     Profiles,
     Clients,
+    ...edmCollections,
     Organizations,
     Events,
     Companies,
@@ -350,6 +360,7 @@ export default buildConfig({
     appPushNotificationsDueEndpoint,
     appPushNotificationStartEndpoint,
     appPushNotificationResultEndpoint,
+    ...edmEndpoints,
     healthEndpoint,
     hockeyAccountPasskeyDeleteEndpoint,
     hockeyAccountPasswordResetEndpoint,
@@ -395,7 +406,9 @@ export default buildConfig({
     nhlPlayerStatsSaveEndpoint,
     nhlTeamSaveEndpoint,
   ],
-  globals: [...personalGlobals, ...vigorGlobals],
+  globals: [...personalGlobals, ...edmGlobals, ...vigorGlobals],
+  // Sends the EDMs that are due
+  jobs: edmJobs,
   // Only fields marked `localized: true` have a version per language; see src/locales.ts
   // Lets MongoDB delete VgemsAI app chats after 90 days, and adds the Research tab's materials the first time
   onInit: async (payload) => {
