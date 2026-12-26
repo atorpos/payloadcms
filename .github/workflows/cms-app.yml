@@ -1,0 +1,40 @@
+# Checks the deployable CMS in apps/cms, which isn't part of Payload's own workflows: its tests and types. No secrets,
+# no database, nothing outside is called.
+name: cms app
+
+on:
+  pull_request:
+    paths: ['apps/cms/**', '.github/workflows/cms-app.yml']
+  push:
+    branches: [op-uat-mongodb]
+    paths: ['apps/cms/**', '.github/workflows/cms-app.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cms-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/cms
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/cms
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: corepack enable
+      # The versions are pinned in package.json; the app has no lockfile of its own (README, "Local development")
+      - run: pnpm install --no-frozen-lockfile --ignore-scripts
+      - run: pnpm test
+      - run: pnpm exec tsc --noEmit -p tsconfig.json
+      - name: Check the deploy scripts
+        run: for script in deploy/*.sh; do bash -n "$script"; done

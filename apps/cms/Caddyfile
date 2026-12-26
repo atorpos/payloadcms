@@ -6,6 +6,8 @@
 	encode zstd gzip
 
 	header {
+		# Browsers that came over HTTPS only use HTTPS for a year. They ignore it over plain HTTP (:80).
+		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		X-Frame-Options SAMEORIGIN
 		Referrer-Policy strict-origin-when-cross-origin
