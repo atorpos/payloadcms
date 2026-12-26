@@ -10,6 +10,7 @@ allowBuilds:
 # Versions with security fixes that Payload's packages don't ask for yet. Drop a line once they do.
 # Must stay the last block: scripts/pack-local-packages.mjs adds its overrides below it.
 overrides:
+  dompurify: 3.5.0
   happy-dom: 21.0.4
   mongoose: 9.13.6
   sharp: 0.35.6
