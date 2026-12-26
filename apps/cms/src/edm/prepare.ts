@@ -10,7 +10,7 @@ import { APIError, ValidationError } from 'payload'
 import type { Edm, MarketingSetting } from '../payload-types'
 
 import { findAudience, recipientsOf } from './audience'
-import { MAX_HTML_BYTES } from './limits'
+import { htmlProblem } from './limits'
 import { hasContent, renderEdm } from './render'
 import { canSendEmail } from './send'
 
@@ -71,12 +71,10 @@ const problemWith = async ({
     unsubscribeUrl: '',
   })
 
-  if (Buffer.byteLength(html) > MAX_HTML_BYTES) {
-    return {
-      message:
-        'The email is too long: Gmail cuts off its end, with the unsubscribe link. Shorten it.',
-      path: edm.content === 'html' ? 'html' : 'body',
-    }
+  const problem = htmlProblem(html)
+
+  if (problem) {
+    return { message: problem, path: edm.content === 'html' ? 'html' : 'body' }
   }
 
   const audience = await findAudience({ edm, payload })

@@ -54,6 +54,7 @@ docker compose config --quiet
 Generate artifacts when relevant; inspect git diff. For a specific test: node --test tests/companyMatching.test.ts (from apps/cms). Existing tests cover matching, event websites, Flickr, offer codes and trade articles. Add targeted tests for new contracts, permissions and errors; use mock external services and synthetic fixtures. Unit tests do not establish real MongoDB behavior or production Docker compatibility.
 - Local published-canary builds are not equivalent to the production image built from branch packages. For upstream changes follow root build/test guidance and the app README's local packaging or isolated Docker build. Never run production compose/deploy commands as verification.
 - Test anonymous, admin, integration-key and unauthorized cases; account/site isolation; draft/published state; migrations/TTL; concurrency/idempotency; provider failures. Verify generated types, import map and relevant UI accessibility manually when needed.
+- .github/workflows/cms.yml runs the types, unit tests and a build with the npm packages on pull requests that change apps/cms. Pin a newer version of a package that Payload depends on under `overrides` in pnpm-workspace.yaml, which must stay its last block, and drop it once Payload asks for that version.
 - Never claim tests, builds or deployment passed unless executed; report exact commands/results and blockers.
 
 ## Operations and delivery

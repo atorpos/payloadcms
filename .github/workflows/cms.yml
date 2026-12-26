@@ -1,0 +1,51 @@
+# Checks the CMS app (apps/cms) on pull requests that change it, and on its branch: types, unit tests and a build. It
+# uses the Payload packages from npm, not this branch's packages/, has no secrets and deploys nothing.
+name: cms
+
+on:
+  pull_request:
+    paths:
+      - 'apps/cms/**'
+      - '.github/workflows/cms.yml'
+  push:
+    branches: [op-uat-mongodb]
+    paths:
+      - 'apps/cms/**'
+      - '.github/workflows/cms.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cms-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Types, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/cms
+    env:
+      DO_NOT_TRACK: 1
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install pnpm, the version of the Dockerfile
+        run: npm install -g "pnpm@$(sed -n 's/^ARG PNPM_VERSION=//p' Dockerfile)"
+      # The app has no lockfile of its own: the Docker build makes one too
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm exec tsc --noEmit -p .
+      - run: pnpm test
+      # Needs no database
+      - run: pnpm build
+        env:
+          PAYLOAD_SECRET: only-for-this-build

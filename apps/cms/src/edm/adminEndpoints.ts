@@ -1,9 +1,10 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 
-import type { Edm } from '../payload-types'
+import type { Edm, MarketingSetting } from '../payload-types'
 
 import { findAudience, recipientsOf } from './audience'
 import { blockedEmails, normalizeEmail } from './eligibility'
+import { htmlProblem } from './limits'
 import { missingSetting } from './prepare'
 import { hasContent, renderEdm } from './render'
 import { continueEdm, sendOne, stopEdm } from './send'
@@ -13,7 +14,8 @@ import { continueEdm, sendOne, stopEdm } from './send'
  * asked for their two-factor code. All work on the EDM as it was last saved.
  *
  *   GET  /api/edms/:id/preview    the email as HTML, with an example contact
- *   GET  /api/edms/:id/audience   { recipients, withoutPermission, countries: [{ name, count }], missing }
+ *   GET  /api/edms/:id/audience   { recipients, withoutPermission, countries: [{ name, count }], missing, problem }:
+ *                                 `missing` in the settings, `problem` with the email itself
  *   POST /api/edms/:id/test       { to }: sends it to one address
  *   POST /api/edms/:id/stop       no further emails; 409 when it isn't going out
  *   POST /api/edms/:id/continue   goes on with a stopped one; 409 when it isn't stopped
@@ -50,6 +52,24 @@ const findEdm = async (req: PayloadRequest): Promise<Edm | Response> => {
 const settingsOf = (req: PayloadRequest) =>
   req.payload.findGlobal({ slug: 'marketing-settings', depth: 0, overrideAccess: false, req })
 
+/** The email as the example contact would get it, with links that lead nowhere */
+const exampleHtml = ({
+  edm,
+  req,
+  settings,
+}: {
+  edm: Edm
+  req: PayloadRequest
+  settings: MarketingSetting
+}) =>
+  renderEdm({
+    contact: EXAMPLE,
+    edm,
+    serverURL: req.payload.config.serverURL ?? '',
+    settings,
+    unsubscribeUrl: '#',
+  }).html
+
 const previewEndpoint: Endpoint = {
   handler: async (req) => {
     const edm = await findEdm(req)
@@ -58,21 +78,15 @@ const previewEndpoint: Endpoint = {
       return edm
     }
 
-    const { html } = renderEdm({
-      contact: EXAMPLE,
-      edm,
-      serverURL: req.payload.config.serverURL ?? '',
-      settings: await settingsOf(req),
-      // Leads nowhere
-      unsubscribeUrl: '#',
-    })
+    const html = exampleHtml({ edm, req, settings: await settingsOf(req) })
 
     return new Response(html, {
       headers: {
         'Cache-Control': 'no-store',
-        // Pasted HTML, on the admin panel's own address: nothing in it may run or reach the panel
+        // Pasted HTML, on the admin panel's own address: nothing in it may run or reach the panel. Images inside the
+        // HTML itself (data:) don't show, as in Gmail.
         'Content-Security-Policy':
-          "sandbox allow-popups; default-src 'none'; img-src https: http: data:; style-src 'unsafe-inline'; font-src https: data:",
+          "sandbox allow-popups; default-src 'none'; img-src https: http:; style-src 'unsafe-inline'; font-src https: data:",
         'Content-Type': 'text/html; charset=utf-8',
         'Referrer-Policy': 'no-referrer',
         'X-Content-Type-Options': 'nosniff',
@@ -92,6 +106,7 @@ const audienceEndpoint: Endpoint = {
     }
 
     const { payload } = req
+    const settings = await settingsOf(req)
     const audience = await findAudience({ edm, payload })
     const recipients = recipientsOf({ audience, edm })
     const countries = new Map<string, number>()
@@ -107,7 +122,8 @@ const audienceEndpoint: Endpoint = {
         .sort((a, b) => b.count - a.count)
         .slice(0, MAX_COUNTRIES),
       inAudience: audience.length,
-      missing: missingSetting({ payload, settings: await settingsOf(req) }),
+      missing: missingSetting({ payload, settings }),
+      problem: hasContent(edm) ? htmlProblem(exampleHtml({ edm, req, settings })) : null,
       recipients: recipients.length,
       withoutPermission: recipients.filter(({ hasAgreed }) => !hasAgreed).length,
     })
@@ -140,6 +156,12 @@ const testEndpoint: Endpoint = {
     }
     if (!hasContent(edm)) {
       return problem(409, 'The email is still empty.')
+    }
+
+    const wrong = htmlProblem(exampleHtml({ edm, req, settings }))
+
+    if (wrong) {
+      return problem(409, wrong)
     }
     if ((await blockedEmails({ emails: [to], payload })).has(to)) {
       return problem(409, 'That address is on the do-not-email list.')

@@ -77,7 +77,8 @@ function main() {
 }
 
 /**
- * Replaces the generated `overrides` block at the end of the app's pnpm-workspace.yaml.
+ * Replaces the generated `overrides` at the end of the app's pnpm-workspace.yaml, below the ones
+ * kept there by hand.
  * Overrides apply to direct and transitive dependencies, so both `payload` in package.json and
  * e.g. `@payloadcms/translations` required by `@payloadcms/ui` resolve to the local tarballs.
  */
@@ -85,11 +86,13 @@ function writeOverrides({ overrides }) {
   const workspaceFile = path.join(appDir, 'pnpm-workspace.yaml')
   const existing = fs.readFileSync(workspaceFile, 'utf8').split(OVERRIDES_MARKER)[0].trimEnd()
 
+  // YAML allows a key once: with overrides kept by hand, which are the file's last block, these go on from there
+  const hasOverrides = /^overrides:$/m.test(existing)
+
   const lines = [
     existing,
-    '',
-    OVERRIDES_MARKER,
-    'overrides:',
+    ...(hasOverrides ? [] : ['', 'overrides:']),
+    `  ${OVERRIDES_MARKER}`,
     ...Object.entries(overrides).map(([name, spec]) => `  '${name}': '${spec}'`),
     '',
   ]

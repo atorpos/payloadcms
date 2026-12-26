@@ -1977,7 +1977,31 @@ decide that for you: it keeps who chose what.
 SES watches how many addresses bounce (it wants less than 5 %) and how many people press "Spam" (less than 0.1 %), for the
 whole account: above that it can stop **all** its emails, the app's sign-in codes too. Let SES report them to the CMS:
 
-1. In the AWS console, **SNS → Topics → Create topic**: Standard, in the same region as SES.
+1. In the AWS console, **SNS → Topics → Create topic**: Standard, in the same region as SES. Under **Access policy**, let
+   SES publish to it, with your region, account ID, topic and the name of the configuration set of step 4:
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Sid": "AllowSES",
+         "Effect": "Allow",
+         "Principal": { "Service": "ses.amazonaws.com" },
+         "Action": "sns:Publish",
+         "Resource": "arn:aws:sns:us-east-1:111122223333:edm-reports",
+         "Condition": {
+           "StringEquals": {
+             "AWS:SourceAccount": "111122223333",
+             "AWS:SourceArn": "arn:aws:ses:us-east-1:111122223333:configuration-set/edm"
+           }
+         }
+       }
+     ]
+   }
+   ```
+
+   “Policy Error: null” means that a value is wrong, mostly that `Resource` isn't this topic's own ARN.
 2. Add its ARN to `.env` as `SES_EVENTS_TOPIC_ARN` and run `./deploy/deploy.sh`.
 3. On the topic: **Create subscription**, protocol HTTPS, endpoint `https://<your CMS>/api/edm/ses-events`, raw message
    delivery **off**. The CMS confirms it by itself within a minute (**Status: Confirmed**).
@@ -2010,6 +2034,11 @@ earlier EDMs stop working.
 
 In the subject and the text, `{{name}}` and `{{company}}` are the contact's; `{{name|there}}` says what to write without a
 name. In pasted HTML, `{{page}}` is the EDM page and `{{unsubscribe}}` the unsubscribe link.
+
+Images need an address of their own, `https://…`: from **Media** here, or your website. Images inside the HTML itself
+(`src="data:image/…"`, as some design tools export them) aren't shown by Gmail and Outlook. The CMS says so in the EDM's
+sidebar once it's saved, and doesn't send such an email, not even as a test; nor one over 100 KB, whose end, with the
+unsubscribe link, Gmail cuts off.
 
 ## Troubleshooting
 

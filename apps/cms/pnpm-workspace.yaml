@@ -1,8 +1,16 @@
 # Makes apps/cms its own pnpm workspace root, separate from the monorepo workspace.
-# The Docker build appends `overrides` here that point payload/@payloadcms/* at
+# The Docker build adds `overrides` at the end of this file that point payload/@payloadcms/* at
 # tarballs packed from this branch's packages/ sources.
 verifyDepsBeforeRun: false
 allowBuilds:
   esbuild: true
   sharp: true
   unrs-resolver: true
+
+# Versions with security fixes that Payload's packages don't ask for yet. Drop a line once they do.
+# Must stay the last block: scripts/pack-local-packages.mjs adds its overrides below it.
+overrides:
+  happy-dom: 21.0.4
+  mongoose: 9.13.6
+  sharp: 0.35.6
+  undici: 7.30.1
