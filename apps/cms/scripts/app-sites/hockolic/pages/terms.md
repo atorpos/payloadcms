@@ -8,7 +8,7 @@ effectiveDate: 2026-11-29
 description: The terms for using the Hockolic app for iPhone and iPad, its Game Day App Clip, your optional account and the Hockolic Pro subscription.
 ---
 
-These Terms of Use ("Terms") are an agreement between you and **[ADD LEGAL NAME]** ("we", "us") for using Hockolic, the app for iPhone and iPad, its Game Day App Clip, the Hockolic server that provides its data, and your account if you create one (together, "Hockolic"). By downloading or using Hockolic, you agree to these Terms and to our Privacy Policy at **[ADD PRIVACY POLICY LINK]**, which explains how we handle your information. If you don't agree, please don't use Hockolic.
+These Terms of Use ("Terms") are an agreement between you and **[ADD LEGAL NAME]** ("we", "us") for using Hockolic, the app for iPhone and iPad, its Game Day App Clip, the Hockolic server that provides its data, and your account if you create one (together, "Hockolic"). By downloading or using Hockolic, you agree to these Terms and to our Privacy Policy at https://www.altawoz.com/hockolic/privacy, which explains how we handle your information. If you don't agree, please don't use Hockolic.
 
 ## Who can use Hockolic
 
