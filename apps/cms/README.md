@@ -227,11 +227,22 @@ curl -s localhost/api/health       # {"database":"up","status":"ok"}
 
 **Backups**
 
-- Database, on the MongoDB EC2 (or schedule it with cron):
-  `mongodump --uri 'mongodb://admin:<pw>@127.0.0.1:27017/?authSource=admin' --db payload --archive=payload-$(date +%F).gz --gzip`
-- Uploaded media, on the app EC2 (only while uploads are stored locally, not in S3):
-  `docker run --rm -v payload-cms_media:/media -v "$PWD":/backup busybox tar czf /backup/media-$(date +%F).tgz -C /media .`
-- Or snapshot both EBS volumes with AWS Backup. With S3 storage, turn on bucket versioning instead.
+`deploy/backup.sh` backs up the database (`DATABASE_URL`, wherever MongoDB runs) and, while uploads are stored on this
+server rather than in S3, the media. It checks that each backup can be read and deletes those older than 14 days. Run
+it once by hand on the app server, then nightly from cron (`crontab -e`):
+
+```bash
+./deploy/backup.sh
+```
+
+```
+15 4 * * * $HOME/payloadcms/apps/cms/deploy/backup.sh >> $HOME/backups/cms.log 2>&1
+```
+
+- `BACKUP_S3_URI` in `.env` also copies each one to a private S3 bucket (needs the AWS CLI and permission to write
+  there). Without it, losing the server loses its backups.
+- `./deploy/backup.sh --restore` prints the commands that restore one. Try them on a spare database now and then.
+- With S3 storage for uploads, turn on the bucket's versioning: the script leaves those files out.
 
 ## Image sizes
 
@@ -459,7 +470,7 @@ An **App page** belongs to an app and has a **Kind**: *Terms of Use* and *Privac
 table of contents, *Story* shows its date and is an article for search engines. A **Menu label** puts it in the app
 site's menu, in **Order**. Its slug is unique within its app, so every app can have its own `terms`.
 
-The first version of Hockolic's site, Terms of Use and launch story is in `scripts/app-sites/hockolic/`. To add it, as
+The first version of Hockolic's site, Terms of Use, Privacy Policy, Support page and launch story is in `scripts/app-sites/hockolic/`. To add it, as
 drafts, on the app server:
 
 ```bash
@@ -468,8 +479,8 @@ cd ~/payloadcms/apps/cms
 ./deploy/import-app-sites.sh
 ```
 
-It lists what to fill in before publishing (the App Store ID, and in the Terms of Use your legal name, contact email,
-mailing address, privacy policy link and governing law). Fill those in under **Personal website → App sites / App
+It lists what to fill in before publishing (the App Store ID, and in the Terms of Use, the Privacy Policy and Support
+your legal name, contact email, mailing address and governing law). Fill those in under **Personal website → App sites / App
 pages**, then **Publish** the site and each page. What exists already is skipped; `--update` saves the text here as new
 drafts instead. Another app: add a folder like `hockolic/` (`site.json`, `icon.png`, `pages/*.md`).
 

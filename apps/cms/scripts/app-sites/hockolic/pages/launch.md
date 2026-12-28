@@ -27,7 +27,7 @@ Every trade deadline, the same questions come up in group chats and hockey pools
 
 Hockolic is backed by its own server, which imports the NHL's public data every night (standings, rosters, games and every player's stats) and keeps the contract and draft pick records that the cap math needs. Fantasy points are counted on the server from every game, so a player traded away keeps the points he earned with your team. Trades go through a pipeline of checks before they reach your phone: detected, verified against official sources, applied, and cap-checked.
 
-Your privacy was part of the design from the start. You don't need an account, mock trades stay on your iPhone, and usage analytics are off unless you turn them on. If you do sign in, you can protect the app with Face ID and sign in with a passkey or two-step sign-in.
+Your privacy was part of the design from the start. You don't need an account, mock trades stay on your iPhone unless you share or sync them, and usage analytics are off unless you turn them on. If you do sign in, you can protect the app with Face ID and sign in with a passkey or two-step sign-in.
 
 ## New in Hockolic 1.1
 
