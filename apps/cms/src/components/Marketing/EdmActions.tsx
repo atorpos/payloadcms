@@ -20,6 +20,7 @@ type Audience = {
   countries: { count: number; name: string }[]
   inAudience: number
   missing: null | string
+  problem: null | string
   recipients: number
   withoutPermission: number
 }
@@ -175,6 +176,7 @@ export function EdmActions() {
             </p>
           )}
           {audience.missing && <p className={`${baseClass}__problem`}>{audience.missing}</p>}
+          {audience.problem && <p className={`${baseClass}__problem`}>{audience.problem}</p>}
         </div>
       )}
       {problem && (

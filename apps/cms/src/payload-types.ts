@@ -850,7 +850,7 @@ export interface Edm {
    */
   buttonLabel?: string | null;
   /**
-   * From your designer, with the styles on each element and full image addresses. {{page}} is the EDM page and {{unsubscribe}} the unsubscribe link; your address and the unsubscribe link are added at the end in any case.
+   * From your designer, with the styles on each element and full image addresses (https://…, not images inside the HTML). {{page}} is the EDM page and {{unsubscribe}} the unsubscribe link; your address and the unsubscribe link are added at the end in any case.
    */
   html?: string | null;
   /**

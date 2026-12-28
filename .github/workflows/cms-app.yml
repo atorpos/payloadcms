@@ -1,5 +1,5 @@
-# Checks the deployable CMS in apps/cms, which isn't part of Payload's own workflows: its tests and types. No secrets,
-# no database, nothing outside is called.
+# Checks the deployable CMS in apps/cms, which isn't part of Payload's own workflows: its tests, types and a build with
+# the Payload packages from npm, not this branch's packages/. No secrets, no database, nothing outside is called.
 name: cms app
 
 on:
@@ -24,11 +24,11 @@ jobs:
       run:
         working-directory: apps/cms
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
           sparse-checkout: apps/cms
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
       - run: corepack enable
@@ -36,5 +36,9 @@ jobs:
       - run: pnpm install --no-frozen-lockfile --ignore-scripts
       - run: pnpm test
       - run: pnpm exec tsc --noEmit -p tsconfig.json
+      - run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+          PAYLOAD_SECRET: only-for-this-build
       - name: Check the deploy scripts
         run: for script in deploy/*.sh; do bash -n "$script"; done

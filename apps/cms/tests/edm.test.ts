@@ -9,7 +9,7 @@ import { after, before, test } from 'node:test'
 import type { MarketingSetting } from '../src/payload-types.ts'
 
 import { edmStatusOf } from '../src/edm/eligibility.ts'
-import { tooManyProblems } from '../src/edm/limits.ts'
+import { htmlProblem, MAX_HTML_BYTES, tooManyProblems } from '../src/edm/limits.ts'
 import { hasContent, renderEdm, unknownPlaceholders } from '../src/edm/render.ts'
 import { answersIn, isSignedBySns, isSnsUrl, signedText } from '../src/edm/snsMessage.ts'
 import { createUnsubscribeToken, readUnsubscribeToken } from '../src/edm/unsubscribeToken.ts'
@@ -109,6 +109,24 @@ test('pasted HTML always ends with the address and the unsubscribe link', () => 
   })
   assert.match(html, /<a href="https:\/\/www\.example\.com\/\?a=1&amp;b=2">x/)
   assert.match(html, /<a href="https:\/\/cms\.example\.com\/api\/edm\/unsubscribe\?c=code">y/)
+})
+
+test('an email that would arrive broken', () => {
+  const pasted = (html: string) => htmlProblem(render({ content: 'html', html }).html)
+  const image = '<img src="data:image/png;base64,iVBORw0KGgo=">'
+
+  assert.equal(
+    pasted('<p>Data: image/s of our stand</p><img src="https://www.example.com/a.jpg">'),
+    null,
+  )
+  assert.match(pasted(`<p>Hello</p>${image}`)!, /^An image is inside the HTML/)
+  assert.match(
+    pasted(`${image}<div style="background:url(DATA:image/svg+xml,%3Csvg)">`)!,
+    /^2 images are/,
+  )
+  // Bytes, not characters: Chinese has three each
+  assert.match(pasted('珠'.repeat(MAX_HTML_BYTES / 3))!, /^The email is too long, 10\d KB/)
+  assert.equal(pasted('a'.repeat(MAX_HTML_BYTES / 3)), null)
 })
 
 test('a replacement with $ is only text', () => {
